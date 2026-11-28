@@ -104,7 +104,7 @@
       "She came last, so why did the coach say she won?",
       "What can you do better now than last year?"
     ],
-    "beh": "O",
+    "beh": "R",
     "mom": "A"
   },
   {
@@ -199,8 +199,7 @@
       "What does Carlos mean: 'the important thing is to play'?",
       "Do you have more fun when you win, or when you play well?"
     ],
-    "beh": "J",
-    "mom": "A"
+    "beh": "J"
   },
   {
     "id": "it-s-okay-it-shows-you-cared",
@@ -307,7 +306,7 @@
       "How does this boy make you feel about the things you find hard?",
       "Who could you cheer on like he does?"
     ],
-    "beh": "R",
+    "beh": "O",
     "mom": "C"
   },
   {
@@ -449,7 +448,7 @@
       "What do you think gives her so much determination?",
       "What would you do if something made your sport much harder?"
     ],
-    "beh": "R",
+    "beh": "O",
     "mom": "C"
   },
   {
@@ -1000,7 +999,7 @@
       "What does he show us about doing what we love?",
       "What would you never let stop you from doing what you love?"
     ],
-    "beh": "R",
+    "beh": "O",
     "mom": "C"
   },
   {
@@ -1202,7 +1201,7 @@
       "What does this baby show us about never giving up?",
       "What's something you keep trying even when it's hard?"
     ],
-    "beh": "R",
+    "beh": "O",
     "mom": "C"
   },
   {
