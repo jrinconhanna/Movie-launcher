@@ -71,7 +71,10 @@
   .chip .n { color:var(--muted); font-size:12px; margin-left:4px; }
   .chip.on .n { color:inherit; opacity:.7; }
   .chip.dis { opacity:.4; }
-  .rlab { font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); align-self:center; flex:0 0 auto; }
+  .trow { display:flex; align-items:center; }
+  .trow[hidden] { display:none; }
+  .trow .chips { flex:1; min-width:0; margin-left:0; padding-left:8px; }
+  .rlab { flex:0 0 72px; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); padding-bottom:8px; }
   .p-tag { color:var(--muted); font-size:14px; margin:2px 0 0; }
   .p-tag:empty { display:none; }
   .item.dim { opacity:.35; filter:grayscale(1); }
@@ -110,8 +113,8 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     <div class="seg" id="seg"><button data-p="Discover">Discover</button><button data-p="Shared">Shared</button></div>
     <div class="chips" id="chips"></div>
     <div class="wf" id="wf"></div>
-    <div class="chips tagrow" id="fb" hidden></div>
-    <div class="chips tagrow" id="fm" hidden></div>
+    <div class="trow" id="fbr" hidden><span class="rlab">Behavior</span><div class="chips tagrow" id="fb"></div></div>
+    <div class="trow" id="fmr" hidden><span class="rlab">Moment</span><div class="chips tagrow" id="fm"></div></div>
     </div>
     <div id="items"></div>
     <button class="link" id="chg">Change Chrissi's number</button>
@@ -174,12 +177,12 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   }
 
   const BEH = [['L','💕','Love','Love each other up'],['T','🚦','Truth','Tell the truth, hear the truth'],['F','⏩','First','First things first'],['O','🏆','Own it','Own it, raise the bar'],['R','💪','Resilient','Be resilient, stand together'],['J','☀️','Joy','Find joy, give thanks']];
-  const MOM = [['K','🤝','Kind','Being kind and humble'],['Hi','🤥','Hides','Hides things or doesn\u2019t tell the truth'],['D','🌀','Distracted','Distracted, can\u2019t focus'],['P','😤','Practise','Doesn\u2019t want to practise'],['E','🥦','Eat/sleep','Doesn\u2019t want to eat well or sleep'],['C','🙅','I can\u2019t','Says \u201cI can\u2019t\u201d'],['S','😨','Scared','Scared or nervous'],['Q','🏳️','Quit','Wants to quit because it\u2019s hard'],['A','😡','Losing','Losing badly or angry'],['H','😄','Laugh','Just needs a laugh']];
-  const BMAP = { L:['K'], T:['Hi'], F:['D'], O:['P','E','C'], R:['S','Q','A'], J:['H'] };
+  const MOM = [['K','🤝','Kind','Being kind and humble'],['Hi','🤥','Hides','Hides things or doesn\u2019t tell the truth'],['D','🌀','Distracted','Distracted, can\u2019t focus'],['P','😤','Practise','Doesn\u2019t want to practise'],['E','🥦','Eat/sleep','Doesn\u2019t want to eat well or sleep'],['C','🙅','I can\u2019t','Says \u201cI can\u2019t\u201d'],['S','😨','Scared','Scared or nervous'],['Q','🏳️','Quit','Wants to quit because it\u2019s hard'],['U','😞','Upset','Upset after losing'],['A','😡','Angry','Angry'],['H','😄','Laugh','Just needs a laugh']];
+  const BMAP = { L:['K'], T:['Hi'], F:['D'], O:['P','E','C'], R:['S','Q','U','A'], J:['H'] };
   let beh = (() => { try { return localStorage.getItem('insp-beh') || 'all'; } catch { return 'all'; } })();
   let mom = (() => { try { return localStorage.getItem('insp-mom') || 'all'; } catch { return 'all'; } })();
   const atlasBase = () => VIDEOS.filter(x => x.cat === 'Atlas Inspiration' && !x.excl);
-  const tagRow = (list, cur, key, label, pool, field) => `<span class="rlab">${label}</span><button class="chip ${cur === 'all' ? 'on' : ''}" data-${key}="all">All</button>` +
+  const tagRow = (list, cur, key, label, pool, field) => `<button class="chip ${cur === 'all' ? 'on' : ''}" data-${key}="all">All</button>` +
     list.map(t => { const n = pool.filter(x => x[field] === t[0]).length; return `<button class="chip ${cur === t[0] ? 'on' : ''} ${n ? '' : 'dis'}" data-${key}="${t[0]}">${t[1]} ${t[2]}<span class="n">${n}</span></button>`; }).join('');
   const PEOPLE = [['all','All'],['atlas','Atlas'],['chrissi','Chrissi'],['me','Me']];
   const SUBS = [['all','All'],['Chrissi Resilience','Resilience'],['Chrissi Education','Education']];
@@ -201,10 +204,10 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     $('chips').innerHTML = PEOPLE.map(p => `<button class="chip ${p[0] === person ? 'on' : ''}" data-p2="${p[0]}">${p[1]}</button>`).join('');
     $('wf').hidden = parent === 'Shared' || person !== 'chrissi';
     const showT = parent !== 'Shared' && person === 'atlas';
-    $('fb').hidden = !showT; $('fm').hidden = !showT || beh === 'all';
+    $('fbr').hidden = !showT; $('fmr').hidden = !showT || beh === 'all';
     if (showT) { const b = atlasBase(); $('fb').innerHTML = tagRow(BEH, beh, 'beh', 'Behavior', b, 'beh');
       if (beh !== 'all') { const inB = b.filter(x => x.beh === beh), ms = [...BMAP[beh].map(k => MOM.find(t => t[0] === k)), ...MOM.filter(t => !BMAP[beh].includes(t[0]) && inB.some(x => x.mom === t[0]))]; $('fm').innerHTML = tagRow(ms, mom, 'mom', 'Moment', inB, 'mom'); } }
-      ['fb','fm'].forEach(r => { const on = $(r).querySelector('.chip.on'); if (on && !$(r).hidden) on.scrollIntoView({ block:'nearest', inline:'nearest' }); });
+      ['fb','fm'].forEach(r => { const on = $(r).querySelector('.chip.on'); if (on && !$(r + 'r').hidden) on.scrollIntoView({ block:'nearest', inline:'nearest' }); });
     $('wf').innerHTML = SUBS.map(c => `<button class="${c[0] === sub ? 'on' : ''}" data-sub="${c[0]}">${c[1]}</button>`).join('');
     const list = visible(), sm = sharedMap(), isShared = parent === 'Shared';
     $('count').textContent = '(' + list.length + ')';
