@@ -308,7 +308,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
   var P2ON = !/[?&]v241\b/.test(location.search); // V2.4.2 Watching/Next by kind: live 12 Nov (?v241 shows the old shelves)
   var learn = [], learnDone = [], learnWatch = [], forder = {}, vorder = {}; // vorder: your video order per playlist (?next) // forder: your folder order per Tech level ('' = Tech › All), synced via Trakt
   var SHELVES = AFTER ? ['Movies', 'Series', 'Docs'] : ['Watch Next', 'Movies', 'Series', 'Docs'];
-  var INSP = STAGE; /* staging 28 Nov: Inspiration tab (last in Discover); embeds inspiration.html — live on Javier's go */ var inspN = 0, inspFrame = null;
+  var INSP = true; /* staging 28 Nov: Inspiration tab (last in Discover); embeds inspiration.html — live on Javier's go */ var inspN = 0, inspFrame = null;
   if (INSP) fetch('data/inspiration.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { inspN = d.length; if (typeof renderTabs === 'function' && top === 'Discover') renderTabs(); try { if (top === 'Discover' && sessionStorage.getItem('mlInsp') === '1') inspOpen(); } catch (e) {} /* staging 28 Nov: a refresh inside Inspiration reopens it */ }).catch(function () {});
   var TOP = ['Watching', 'Next', 'Discover'], top = 'Watching'; if (STAGE) try { var tS = sessionStorage.getItem('mlTop'); if (TOP.indexOf(tS) >= 0) top = tS; } catch (e) {} /* staging 28 Nov: a refresh keeps the top tab (this browser tab only; a fresh open starts on Watching) */
   var items = [], unmatched = [], updated = '';
