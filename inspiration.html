@@ -198,7 +198,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     if (parent === 'Shared') return VIDEOS.filter(x => sm[x.id]).sort((a, b) => sm[b.id].localeCompare(sm[a.id]));
     if (person === 'atlas' || person === 'chrissi') return atlasBase().filter(x => (beh === 'all' || x.beh === beh) && (beh === 'all' || mom === 'all' || x.mom === mom)).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
     return VIDEOS.filter(x => person === 'atlas' ? x.cat === 'Atlas'
-      : person === 'chrissi' ? (x.cat === 'Chrissi' && !x.excl) : true).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
+      : person === 'chrissi' ? (x.cat === 'Chrissi' && !x.excl) : person === 'me' ? x.cat === 'Javi' : true).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
   }
   function renderList() {
     document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.p === parent));
