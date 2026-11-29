@@ -66,6 +66,19 @@
   .wf { display:flex; gap:8px; margin:0 0 10px; }
   .wf button { font-size:13px; padding:5px 11px; border-radius:999px; color:var(--muted); }
   .wf button.on { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+  .tagrow { padding-bottom:8px; }
+  .tagrow .chip { font-size:13px; padding:5px 11px; }
+  .chip .num { color:var(--muted); font-size:11px; font-weight:600; margin-right:5px; vertical-align:1px; }
+  .chip.on .num { color:inherit; opacity:.7; }
+  .chip .n { color:var(--muted); font-size:12px; margin-left:4px; }
+  .chip.on .n { color:inherit; opacity:.7; }
+  .chip.dis { opacity:.4; }
+  .trow { display:flex; align-items:center; }
+  .trow[hidden] { display:none; }
+  .trow .chips { flex:1; min-width:0; margin-left:0; padding-left:8px; }
+  .rlab { flex:0 0 72px; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); padding-bottom:8px; }
+  .p-tag { color:var(--muted); font-size:14px; margin:2px 0 0; }
+  .p-tag:empty { display:none; }
   .item.dim { opacity:.35; filter:grayscale(1); }
   /* player */
   #player[hidden], #list[hidden] { display:none; }
@@ -102,6 +115,8 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     <div class="seg" id="seg"><button data-p="Discover">Discover</button><button data-p="Shared">Shared</button></div>
     <div class="chips" id="chips"></div>
     <div class="wf" id="wf"></div>
+    <div class="trow" id="fbr" hidden><span class="rlab">Behavior</span><div class="chips tagrow" id="fb"></div></div>
+    <div class="trow" id="fmr" hidden><span class="rlab">Moment</span><div class="chips tagrow" id="fm"></div></div>
     </div>
     <div id="items"></div>
     <button class="link" id="chg">Change Chrissi's number</button>
@@ -110,6 +125,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     <div class="pbar"><button class="back" id="back">‹ Back</button></div>
     <div class="stage"><video id="v" playsinline controls preload="metadata"></video></div>
     <div class="p-ttl" id="pt"></div>
+    <div class="p-tag" id="ptag"></div>
     <p class="p-desc" id="pd"></p>
     <div class="qs" id="qs"></div>
     <div class="who" id="who"></div>
@@ -162,6 +178,14 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     getNum() ? go() : askNum(go);
   }
 
+  const BEH = [['L','💕','Love','Love each other up'],['T','🚦','Truth','Tell the truth, hear the truth'],['F','⏩','First','First things first'],['O','🏆','Own it','Own it, raise the bar'],['R','💪','Resilient','Be resilient, stand together'],['J','☀️','Joy','Find joy, give thanks']];
+  const MOM = [['K','🤝','Kind','Being kind and humble'],['Hi','🤥','Hides','Hides things or doesn\u2019t tell the truth'],['D','🌀','Distracted','Distracted, can\u2019t focus'],['P','😤','Practise','Doesn\u2019t want to practise'],['E','🌅','Routines','Doesn\u2019t stick to his routine (eating, sleeping, mornings)'],['C','🙅','I can\u2019t','Says \u201cI can\u2019t\u201d'],['S','😨','Scared','Scared or nervous'],['Q','🏳️','Quit','Wants to quit because it\u2019s hard'],['U','😞','Losing','Upset after losing'],['A','😡','Angry','Angry'],['H','😄','Laugh','Just needs a laugh']];
+  const BMAP = { L:['K'], T:['Hi'], F:['D','E'], O:['P','C'], R:['S','Q','U','A'], J:['H'] };
+  let beh = (() => { try { return localStorage.getItem('insp-beh') || 'all'; } catch { return 'all'; } })();
+  let mom = (() => { try { return localStorage.getItem('insp-mom') || 'all'; } catch { return 'all'; } })();
+  const atlasBase = () => VIDEOS.filter(x => x.cat === 'Atlas Inspiration' && !x.excl);
+  const tagRow = (list, cur, key, label, pool, field) => `<button class="chip ${cur === 'all' ? 'on' : ''}" data-${key}="all">All</button>` +
+    list.map((t, i) => { const n = pool.filter(x => x[field] === t[0]).length; return `<button class="chip ${cur === t[0] ? 'on' : ''} ${n ? '' : 'dis'}" data-${key}="${t[0]}">${key === 'beh' ? `<span class="num">${i + 1}</span>` : ''}${t[1]} ${t[2]}<span class="n">${n}</span></button>`; }).join('');
   const PEOPLE = [['all','All'],['atlas','Atlas'],['chrissi','Chrissi'],['me','Me']];
   const SUBS = [['all','All'],['Chrissi Resilience','Resilience'],['Chrissi Education','Education']];
   const ls = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
@@ -172,6 +196,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   function visible() {
     const sm = sharedMap();
     if (parent === 'Shared') return VIDEOS.filter(x => sm[x.id]).sort((a, b) => sm[b.id].localeCompare(sm[a.id]));
+    if (person === 'atlas') return atlasBase().filter(x => (beh === 'all' || x.beh === beh) && (beh === 'all' || mom === 'all' || x.mom === mom)).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
     return VIDEOS.filter(x => person === 'atlas' ? x.cat === 'Atlas Inspiration'
       : person === 'chrissi' ? (x.cat.startsWith('Chrissi') && (sub === 'all' || x.cat === sub)) : true).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
   }
@@ -180,6 +205,11 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     $('chips').hidden = parent === 'Shared';
     $('chips').innerHTML = PEOPLE.map(p => `<button class="chip ${p[0] === person ? 'on' : ''}" data-p2="${p[0]}">${p[1]}</button>`).join('');
     $('wf').hidden = parent === 'Shared' || person !== 'chrissi';
+    const showT = parent !== 'Shared' && person === 'atlas';
+    $('fbr').hidden = !showT; $('fmr').hidden = !showT || beh === 'all';
+    if (showT) { const b = atlasBase(); $('fb').innerHTML = tagRow(BEH, beh, 'beh', 'Behavior', b, 'beh');
+      if (beh !== 'all') { const inB = b.filter(x => x.beh === beh), ms = [...BMAP[beh].map(k => MOM.find(t => t[0] === k)), ...MOM.filter(t => !BMAP[beh].includes(t[0]) && inB.some(x => x.mom === t[0]))]; $('fm').innerHTML = tagRow(ms, mom, 'mom', 'Moment', inB, 'mom'); } }
+      ['fb','fm'].forEach(r => { const on = $(r).querySelector('.chip.on'); if (on && !$(r + 'r').hidden) on.scrollIntoView({ block:'nearest', inline:'nearest' }); });
     $('wf').innerHTML = SUBS.map(c => `<button class="${c[0] === sub ? 'on' : ''}" data-sub="${c[0]}">${c[1]}</button>`).join('');
     const list = visible(), sm = sharedMap(), isShared = parent === 'Shared';
     $('count').textContent = '(' + list.length + ')';
@@ -195,6 +225,8 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   }
   $('seg').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; parent = b.dataset.p; try { localStorage.setItem('insp-parent', parent); } catch {} renderList(); });
   $('wf').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (!b) return; sub = b.dataset.sub; try { localStorage.setItem('insp-sub', sub); } catch {} renderList(); });
+  $('fb').addEventListener('click', e => { const c = e.target.closest('[data-beh]'); if (!c) return; beh = c.dataset.beh; mom = 'all'; try { localStorage.setItem('insp-beh', beh); localStorage.setItem('insp-mom', 'all'); } catch {} renderList(); });
+  $('fm').addEventListener('click', e => { const c = e.target.closest('[data-mom]'); if (!c) return; mom = c.dataset.mom; try { localStorage.setItem('insp-mom', mom); } catch {} renderList(); });
   $('chips').addEventListener('click', e => { const c = e.target.closest('[data-p2]'); if (!c) return; person = c.dataset.p2; try { localStorage.setItem('insp-person', person); } catch {} renderList(); scrollTo(0, 0); });
   $('rnd').onclick = () => { const sm = sharedMap(), l = visible().filter(x => !isDim(x.id)), pool = l.filter(x => !sm[x.id]).length ? l.filter(x => !sm[x.id]) : l; if (pool.length) location.hash = 'v=' + pool[Math.floor(Math.random() * pool.length)].id; };
 
@@ -220,7 +252,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     cur = VIDEOS.find(x => x.id === id) || null;
     const v = $('v');
     if (!cur) { v.pause(); v.removeAttribute('src'); v.load(); $('player').hidden = true; $('list').hidden = false; renderList(); requestAnimationFrame(() => scrollTo(0, listY)); return; }
-    $('pt').textContent = cur.title; $('pd').textContent = cur.desc || ''; $('qs').innerHTML = (cur.q || []).length ? '<div class="qh">Talk about it</div><ul>' + cur.q.map(q => '<li>' + esc(q) + '</li>').join('') + '</ul>' : '';
+    $('pt').textContent = cur.title; { const b = BEH.find(t => t[0] === cur.beh), m = MOM.find(t => t[0] === cur.mom); $('ptag').textContent = [b && b[1] + ' ' + b[3], m && m[1] + ' ' + m[3]].filter(Boolean).join('  ·  '); } $('pd').textContent = cur.desc || ''; $('qs').innerHTML = (cur.q || []).length ? '<div class="qh">Talk about it</div><ul>' + cur.q.map(q => '<li>' + esc(q) + '</li>').join('') + '</ul>' : '';
     v.poster = `covers/insp/${cur.id}.jpg`; v.src = cur.link + '&raw=1';
     paintW(); paintS(); $('list').hidden = true; $('player').hidden = false; scrollTo(0, 0);
     v.play().catch(() => {});

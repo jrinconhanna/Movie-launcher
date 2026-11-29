@@ -88,7 +88,9 @@
     "q": [
       "The coach says 'I'm the problem, not the distraction.' What distracts you most when something is hard?",
       "What helps you stay calm and wait for the right moment?"
-    ]
+    ],
+    "beh": "F",
+    "mom": "D"
   },
   {
     "id": "awesome-coach-winning-is-being-better-today-than-yesterday-e",
@@ -99,9 +101,11 @@
     "link": "https://www.dropbox.com/scl/fi/47mp33ix8wjjm3kk90xw0/Awesome-Coach-Winning-is-being-better-today-than-yesterday-every-day-Frank-Dick.mp4?rlkey=wzku22j2py5addadrgaurp8p3",
     "added": "2026-11-28",
     "q": [
-      "She came last but ran her best time ever. What would your personal world record be today?",
-      "Why does Frank say beating others slowly isn't really winning?"
-    ]
+      "She came last, so why did the coach say she won?",
+      "What can you do better now than last year?"
+    ],
+    "beh": "R",
+    "mom": "U"
   },
   {
     "id": "this-man-lost-everything-in-a-fire-but-cries-with-joy-when-h",
@@ -151,9 +155,11 @@
     "link": "https://www.dropbox.com/scl/fi/40wzw0mld4g34w9at6z79/Steph-Curry-is-so-unreal.mp4?rlkey=9tzstlhla3iq5zu3as7ozwrac",
     "added": "2026-11-07",
     "q": [
-      "Why do you think Steph practices so much, even though he's already the best?",
+      "Steph practises shooting while something tries to distract him. What distracts you when you play?",
       "What's one thing you'd like to practice every day?"
-    ]
+    ],
+    "beh": "F",
+    "mom": "D"
   },
   {
     "id": "why-showing-up-beats-talent-michael-bloomberg",
@@ -192,7 +198,8 @@
     "q": [
       "What does Carlos mean: 'the important thing is to play'?",
       "Do you have more fun when you win, or when you play well?"
-    ]
+    ],
+    "beh": "J"
   },
   {
     "id": "it-s-okay-it-shows-you-cared",
@@ -270,7 +277,9 @@
     "q": [
       "What do you do when nobody is watching that makes you better?",
       "What is one thing you could practice on your own this week?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "P"
   },
   {
     "id": "how-japanese-kid-eat-in-the-school",
@@ -296,7 +305,9 @@
     "q": [
       "How does this boy make you feel about the things you find hard?",
       "Who could you cheer on like he does?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "C"
   },
   {
     "id": "after-missing-out-on-an-olympic-medal-her-father-s-comfortin",
@@ -346,9 +357,11 @@
     "link": "https://www.dropbox.com/scl/fi/81ah2qpco5p0km1a0hw6v/Bend-your-knees-Noah.mp4?rlkey=hyvwriwgdq90t60pgankgurgc",
     "added": "2026-09-13",
     "q": [
-      "Why is it important to listen to good advice, even when it's hard?",
+      "Noah said 'I'm scared' and then 'I got this.' When did you feel like that?",
       "What's something you got better at by trying again and again?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "P"
   },
   {
     "id": "floyd-mayweather-got-emotional-reacting-to-one-of-the-only-l",
@@ -359,9 +372,11 @@
     "link": "https://www.dropbox.com/scl/fi/pcjghwgb9nutebk7hxnmv/Floyd-Mayweather-got-EMOTIONAL-reacting-to-one-of-the-only-losses-of-his-boxing-career.mp4?rlkey=h7xavgocy7imvko3sfgbugu8n",
     "added": "2026-09-13",
     "q": [
-      "What did the coach say that you liked the most?",
-      "What would you tell your team if you were the coach?"
-    ]
+      "What did the coach want from his team?",
+      "How can you show great energy in training?"
+    ],
+    "beh": "O",
+    "mom": "P"
   },
   {
     "id": "little-league-coach-talking-to-his-team-down-11-2-when-thing",
@@ -374,7 +389,9 @@
     "q": [
       "What do you do when your team is losing badly?",
       "What does 'when things get tough, get tougher' mean to you?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "U"
   },
   {
     "id": "young-skater-learns-valuable-lesson-never-give-up",
@@ -387,7 +404,9 @@
     "q": [
       "How many times would you try before giving up?",
       "What did it feel like the last time you finally did something hard?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "Q"
   },
   {
     "id": "his-biggest-lesson-coaching-his-son-don-t-make-your-ceiling-",
@@ -413,7 +432,9 @@
     "q": [
       "How many times do you think he fell before he made it?",
       "What are you practicing right now that you want to get perfect?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "P"
   },
   {
     "id": "she-have-the-determination-that-most-of-us-lack-of-ice-skati",
@@ -426,11 +447,13 @@
     "q": [
       "What do you think gives her so much determination?",
       "What would you do if something made your sport much harder?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "C"
   },
   {
     "id": "display-of-the-virginity-skill-by-female-shaolin-disciples",
-    "title": "Display of the Virginity Skill by Female Shaolin Disciples",
+    "title": "Shaolin disciples show their skills",
     "cat": "Atlas Inspiration",
     "dur": 75,
     "desc": "",
@@ -439,7 +462,9 @@
     "q": [
       "How many hours of training do you think this takes?",
       "What skill would you like to train for years to master?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "P"
   },
   {
     "id": "weekly-meal-prep-as-a-family-of-5-from-a-full-time-working-m",
@@ -463,9 +488,11 @@
     "link": "https://www.dropbox.com/scl/fi/3i4m8dng57psfrlwuh8jr/The-cutest-lemonade-stand-Is-back-at-the-US-Open.mp4?rlkey=mlqabkir00z93iwdj3l1pqq1a",
     "added": "2026-08-30",
     "q": [
-      "Why do you think the players stopped to buy lemonade?",
-      "If you had a stand, what would you sell and how?"
-    ]
+      "The kids gave lemonade away for free. How do you think the players felt?",
+      "What could you make or give someone to make their day?"
+    ],
+    "beh": "L",
+    "mom": "K"
   },
   {
     "id": "boy-with-no-legs-and-1-arm",
@@ -502,9 +529,11 @@
     "link": "https://www.dropbox.com/scl/fi/dj8kuv7vsgizz8bm23yce/Big-Courage-in-a-Little-Body.mp4?rlkey=i3soloi6p8iv24g4yd3vjtht6",
     "added": "2026-08-21",
     "q": [
-      "What's the bravest thing you have ever done?",
+      "What's something hard you did even though you wanted to stop?",
       "What helps you be brave when you're scared?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "Q"
   },
   {
     "id": "a-teaching-method-that-created-multiple-geniuses-give-the-pr",
@@ -569,7 +598,9 @@
     "q": [
       "Why do you think Steph never stops running on the court?",
       "What helps you keep going when you're tired?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "Q"
   },
   {
     "id": "these-handles-at-his-age-are-not-normal",
@@ -582,7 +613,8 @@
     "q": [
       "How do you think he got this good so young?",
       "How much would you need to practice to do that?"
-    ]
+    ],
+    "beh": "O"
   },
   {
     "id": "won-it-all-but-am-not-the-best-says-kaka-cristiano-is-the-be",
@@ -595,7 +627,9 @@
     "q": [
       "Why do you think Kaka says Cristiano is the best, even though he won everything too?",
       "Is it hard to say someone else is better than you?"
-    ]
+    ],
+    "beh": "L",
+    "mom": "K"
   },
   {
     "id": "carlos-alcaraz-and-rune-double-at-age-13-proof-that-techniqu",
@@ -608,7 +642,9 @@
     "q": [
       "What do you notice about how they play at 13?",
       "What skill could you start building now, while you're young?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "P"
   },
   {
     "id": "carlos-alcaraz-at-age-7-the-technique-still-is-the-same",
@@ -621,7 +657,9 @@
     "q": [
       "Carlos had good technique at 7. Why does starting early help?",
       "What would you like to be really good at when you're older?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "P"
   },
   {
     "id": "cristiano-ronaldo-took-time-to-greet-his-youngest-fans-with-",
@@ -634,7 +672,9 @@
     "q": [
       "How do you think those kids felt when Ronaldo greeted them?",
       "How can you make someone feel special today?"
-    ]
+    ],
+    "beh": "L",
+    "mom": "K"
   },
   {
     "id": "determined-mother-doesn-t-let-lack-of-arms-stop-her",
@@ -658,9 +698,11 @@
     "link": "https://www.dropbox.com/scl/fi/mthwdli4z5bm0fe5tst6f/Dad-build-resilience.mp4?rlkey=9nxvwrrrcecrboz6wq44oufzi",
     "added": "2026-07-22",
     "q": [
-      "What does 'resilience' mean to you?",
+      "Who helps you keep going when something is hard?",
       "What's something hard you kept trying until you could do it?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "Q"
   },
   {
     "id": "novak-djokovic-my-wife-is-the-greatest-friend-partner-leader",
@@ -686,7 +728,9 @@
     "q": [
       "How do you think they got so fast at maths?",
       "Would you like to try a mental maths challenge together?"
-    ]
+    ],
+    "beh": "F",
+    "mom": "D"
   },
   {
     "id": "one-of-the-best-mental-thing-khabib-ever-heard",
@@ -697,9 +741,11 @@
     "link": "https://www.dropbox.com/scl/fi/h0pqf9hzct6bwn989bixu/One-of-the-best-mental-thing-Khabib-ever-heard.mp4?rlkey=9pnqkoerfbf8o3b7cmxax25b4",
     "added": "2026-07-17",
     "q": [
-      "What did Khabib learn that you liked?",
-      "What do you tell yourself when things get hard?"
-    ]
+      "What does nobody see before the big games?",
+      "What's something you worked really hard on and got better at?"
+    ],
+    "beh": "O",
+    "mom": "P"
   },
   {
     "id": "how-haaland-stays-completely-unfazed-by-obvious-physical-att",
@@ -712,7 +758,9 @@
     "q": [
       "How does Haaland stay calm when others push him?",
       "What can you do to stay calm when someone annoys you?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "A"
   },
   {
     "id": "it-s-so-true-my-mother-would-say-they-have-to-make-hard-time",
@@ -751,7 +799,8 @@
     "q": [
       "What makes Haaland so fast and so good?",
       "What could you train to get faster?"
-    ]
+    ],
+    "beh": "O"
   },
   {
     "id": "erling-haaland-explains-why-he-chose-to-play-for-norway-inst",
@@ -763,8 +812,9 @@
     "added": "2026-07-11",
     "q": [
       "Why did Haaland choose Norway?",
-      "What does it mean to be loyal to where you come from?"
-    ]
+      "Where do you feel most at home?"
+    ],
+    "beh": "L"
   },
   {
     "id": "haaland-do-i-want-to-do-it-no-will-i-do-it-yes-because-it-s-",
@@ -777,7 +827,9 @@
     "q": [
       "What's something you don't want to do but know is good for you?",
       "How can you tell yourself 'yes' like Haaland?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "P"
   },
   {
     "id": "kid-has-an-awesome-skill-already",
@@ -790,7 +842,9 @@
     "q": [
       "How do you think he learned this?",
       "What skill would you love to show everyone one day?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "P"
   },
   {
     "id": "ronaldo-was-so-good-they-had-to-wait-till-he-was-41-to-sland",
@@ -816,7 +870,8 @@
     "q": [
       "What do you think he does to get so strong and quick?",
       "What's your favorite way to train?"
-    ]
+    ],
+    "beh": "O"
   },
   {
     "id": "preaching-thierry-henry-on-training-football",
@@ -829,7 +884,9 @@
     "q": [
       "What did Thierry Henry say about training that you agree with?",
       "How do you train when no coach is watching?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "P"
   },
   {
     "id": "millenials-and-zoomers-will-not-be-disrespected",
@@ -855,7 +912,9 @@
     "q": [
       "How do you think she learned to land like that at 4?",
       "What would you like to learn to do perfectly?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "C"
   },
   {
     "id": "venezuelan-dad-lost-his-son-in-the-earthquake",
@@ -894,7 +953,9 @@
     "q": [
       "How did the dad help his son enjoy football without seeing it?",
       "How could you help someone enjoy something they can't do easily?"
-    ]
+    ],
+    "beh": "L",
+    "mom": "K"
   },
   {
     "id": "this-9-year-old-took-on-the-tallest-climbing-structure-in-th",
@@ -906,8 +967,10 @@
     "added": "2026-06-26",
     "q": [
       "Would you climb that? What would you feel?",
-      "How do you think her dad helped her be brave?"
-    ]
+      "She kept saying 'I am strong, I can do this.' What could you say when you're scared?"
+    ],
+    "beh": "R",
+    "mom": "S"
   },
   {
     "id": "practice-makes-perfect-playing-the-drums",
@@ -920,7 +983,9 @@
     "q": [
       "How long do you think he practiced to play like this?",
       "What would you like to practice until you're really good?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "P"
   },
   {
     "id": "his-disability-could-not-stop-him-from-doing-what-he-liked",
@@ -933,7 +998,9 @@
     "q": [
       "What does he show us about doing what we love?",
       "What would you never let stop you from doing what you love?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "C"
   },
   {
     "id": "sonya-curry-s-book-about-raising-stars",
@@ -972,7 +1039,8 @@
     "q": [
       "What should we do if there's an earthquake?",
       "How can we help people who lose their homes?"
-    ]
+    ],
+    "excl": true
   },
   {
     "id": "a-father-cultivating-problem-solving-skills-in-his-child-fro",
@@ -985,7 +1053,9 @@
     "q": [
       "Why do you think the dad didn't just help him?",
       "What problem would you like to try solving on your own?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "Q"
   },
   {
     "id": "brandon-marshall-criticized-for-disciplining-his-son-by-maki",
@@ -998,7 +1068,8 @@
     "q": [
       "Do you think running at 2 AM was a good punishment? Why or why not?",
       "What's a fair way to fix it when you don't listen?"
-    ]
+    ],
+    "excl": true
   },
   {
     "id": "this-kid-has-guts-i-will-pass",
@@ -1011,7 +1082,9 @@
     "q": [
       "Would you do what he did? Why or why not?",
       "What's the difference between being brave and being careless?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "S"
   },
   {
     "id": "meet-the-6-year-old-whose-morning-routine-is-going-viral",
@@ -1023,8 +1096,10 @@
     "added": "2026-06-21",
     "q": [
       "Which part of his morning routine would you like to try?",
-      "What would your perfect morning routine look like?"
-    ]
+      "When something is hard, Ayan tells himself 'I can do anything.' What could you tell yourself?"
+    ],
+    "beh": "F",
+    "mom": "E"
   },
   {
     "id": "dwyane-wade-asks-his-father-to-join-him-on-stage-during-his-",
@@ -1037,7 +1112,8 @@
     "q": [
       "Why do you think Dwyane wanted his dad on stage with him?",
       "Who would you invite on stage if you won something big?"
-    ]
+    ],
+    "beh": "L"
   },
   {
     "id": "south-korean-defender-shin-min-ha-s-brutal-training-routine-",
@@ -1050,7 +1126,9 @@
     "q": [
       "Why does he train so hard for physical duels?",
       "What part of your game would you like to make stronger?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "P"
   },
   {
     "id": "for-always-making-us-believe-in-ourselves",
@@ -1063,7 +1141,9 @@
     "q": [
       "Who makes you believe in yourself?",
       "How can you make a friend believe in themselves?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "C"
   },
   {
     "id": "coaching-a-little-girl-through-fear",
@@ -1076,7 +1156,9 @@
     "q": [
       "What helped the girl get through her fear?",
       "What do you do when you're scared to try something?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "S"
   },
   {
     "id": "jason-wilson-helping-this-young-man-channel-his-anger-and-fe",
@@ -1089,7 +1171,9 @@
     "q": [
       "What do you do with your anger when you feel it?",
       "How can anger or fear become strength?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "A"
   },
   {
     "id": "the-way-this-coach-encourages-a-young-cheerleader-who-got-to",
@@ -1102,7 +1186,9 @@
     "q": [
       "What did the coach do that helped her keep going?",
       "How can we encourage someone who is nervous?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "S"
   },
   {
     "id": "sheer-will-little-baby-no-hands",
@@ -1115,7 +1201,9 @@
     "q": [
       "What does this baby show us about never giving up?",
       "What's something you keep trying even when it's hard?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "C"
   },
   {
     "id": "nobody-could-convince-the-kittens-the-dog-was-safe-until-mum",
@@ -1128,7 +1216,9 @@
     "q": [
       "Why did the kittens trust the dog only after their mum did?",
       "Who do you trust when you're not sure if something is safe?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "S"
   },
   {
     "id": "everyone-feels-fear-sometimes",
@@ -1141,7 +1231,9 @@
     "q": [
       "What makes you feel scared sometimes?",
       "What helps you feel brave again?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "S"
   },
   {
     "id": "coach-explaining-football-academy-rejection",
@@ -1154,7 +1246,9 @@
     "q": [
       "How would you feel if you heard 'your time here is over'?",
       "What could you do the next day to keep chasing your dream?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "U"
   },
   {
     "id": "brain-cancer-dying-to-live-living-to-die-in-4-minutes-charlo",
