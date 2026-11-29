@@ -183,7 +183,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   const BMAP = { L:['K','Dc','Es'], T:['Hi','Bl','Hr','Df'], F:['Pr','D','Ov','E'], O:['C','P','Lt','Hf','Rf'], R:['S','Q','U','A'], J:['Np','H','Cm','G','Cp'] };
   let beh = (() => { try { return localStorage.getItem('insp-beh') || 'all'; } catch { return 'all'; } })();
   let mom = (() => { try { return localStorage.getItem('insp-mom') || 'all'; } catch { return 'all'; } })();
-  const atlasBase = () => VIDEOS.filter(x => x.cat === 'Atlas Inspiration' && !x.excl);
+  const atlasBase = () => VIDEOS.filter(x => x.cat === 'Atlas' && !x.excl);
   const tagRow = (list, cur, key, label, pool, field) => `<button class="chip ${cur === 'all' ? 'on' : ''}" data-${key}="all">All</button>` +
     list.map((t, i) => { const n = pool.filter(x => x[field] === t[0]).length; return `<button class="chip ${cur === t[0] ? 'on' : ''} ${n ? '' : 'dis'}" data-${key}="${t[0]}">${key === 'beh' ? `<span class="num">${i + 1}</span>` : ''}${t[1]} ${t[2]}<span class="n">${n}</span></button>`; }).join('');
   const PEOPLE = [['all','All'],['atlas','Atlas'],['chrissi','Chrissi'],['me','Me']];
@@ -197,14 +197,14 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     const sm = sharedMap();
     if (parent === 'Shared') return VIDEOS.filter(x => sm[x.id]).sort((a, b) => sm[b.id].localeCompare(sm[a.id]));
     if (person === 'atlas') return atlasBase().filter(x => (beh === 'all' || x.beh === beh) && (beh === 'all' || mom === 'all' || x.mom === mom)).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
-    return VIDEOS.filter(x => person === 'atlas' ? x.cat === 'Atlas Inspiration'
-      : person === 'chrissi' ? (x.cat.startsWith('Chrissi') && (sub === 'all' || x.cat === sub)) : true).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
+    return VIDEOS.filter(x => person === 'atlas' ? x.cat === 'Atlas'
+      : person === 'chrissi' ? x.cat === 'Chrissi' : true).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
   }
   function renderList() {
     document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.p === parent));
     $('chips').hidden = parent === 'Shared';
     $('chips').innerHTML = PEOPLE.map(p => `<button class="chip ${p[0] === person ? 'on' : ''}" data-p2="${p[0]}">${p[1]}</button>`).join('');
-    $('wf').hidden = parent === 'Shared' || person !== 'chrissi';
+    $('wf').hidden = true;
     const showT = parent !== 'Shared' && person === 'atlas';
     $('fbr').hidden = !showT; $('fmr').hidden = !showT || beh === 'all';
     if (showT) { const b = atlasBase(); $('fb').innerHTML = tagRow(BEH, beh, 'beh', 'Behavior', b, 'beh');
