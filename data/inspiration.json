@@ -10,7 +10,9 @@
     "q": [
       "What did 'in sickness and in health' mean to you when we said it, and what does it mean now?",
       "What does looking after each other look like on a hard day for us?"
-    ]
+    ],
+    "beh": "L",
+    "mom": "Dc"
   },
   {
     "id": "a-wife-helps-her-blind-husband-follow-their-son-s-game-by-tr",
@@ -23,7 +25,9 @@
     "q": [
       "What small way could we 'trace the game' for each other when one of us is struggling?",
       "When did you last feel really looked after by me?"
-    ]
+    ],
+    "beh": "L",
+    "mom": "Dc"
   },
   {
     "id": "broker-tried-to-shame-zlatan-ibrahimovi-over-ikea-furniture",
@@ -36,7 +40,9 @@
     "q": [
       "Where are we paying to look rich instead of spending smart?",
       "What's one 'IKEA choice' we could make this month?"
-    ]
+    ],
+    "beh": "J",
+    "mom": "Cp"
   },
   {
     "id": "this-is-why-kids-need-their-fathers-around-each-parent-has-t",
@@ -49,7 +55,9 @@
     "q": [
       "How do we each show up differently for the kids, and does it work?",
       "Where do we need to back each other up more when one of us sets a rule?"
-    ]
+    ],
+    "beh": "L",
+    "mom": "K"
   },
   {
     "id": "would-you-live-for-your-child",
@@ -62,7 +70,9 @@
     "q": [
       "Which 'would you live for them' question hit home the most?",
       "What's one change we could make this year that's for the kids, not just for us?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "Rf"
   },
   {
     "id": "overcoming-your-biggest-fears-like-a-champ",
@@ -75,7 +85,9 @@
     "q": [
       "RJ shouted 'Here I come!' to be brave. What could you shout when you're scared?",
       "What's something you were scared of that you can do now?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "S"
   },
   {
     "id": "stay-focused-on-the-problem-not-the-distractions",
@@ -118,7 +130,9 @@
     "q": [
       "He lost his house, but cried with joy for a kitten. What would we be most grateful to still have?",
       "What do we treat as 'everything' that isn't really?"
-    ]
+    ],
+    "beh": "J",
+    "mom": "G"
   },
   {
     "id": "the-winning-streak",
@@ -131,7 +145,9 @@
     "q": [
       "What's one small thing from today we could call a win, the way he does with the coffee or the far-away parking spot?",
       "He says he's grateful for his brain tumor. Is there something hard in your life you could see as working for you?"
-    ]
+    ],
+    "beh": "J",
+    "mom": "G"
   },
   {
     "id": "boy-files-a-formal-complaint-with-his-parents-over-his-genet",
@@ -144,7 +160,10 @@
     "q": [
       "What would our kids 'complain' to us about one day?",
       "How do we teach that what you're born with matters less than what you do with it?"
-    ]
+    ],
+    "beh": "T",
+    "mom": "Bl",
+    "excl": true
   },
   {
     "id": "steph-curry-is-so-unreal",
@@ -185,7 +204,9 @@
     "q": [
       "What 'bondage' or habit would we most like to break free from?",
       "Where does discipline feel like freedom for you, not a rule?"
-    ]
+    ],
+    "beh": "F",
+    "mom": "Pr"
   },
   {
     "id": "the-important-thing-is-not-to-win-it-s-to-play-carlos-alcara",
@@ -212,7 +233,9 @@
     "q": [
       "When did someone make you feel okay after you got upset?",
       "How do we want to respond when our kids care so much it hurts?"
-    ]
+    ],
+    "beh": "J",
+    "mom": "G"
   },
   {
     "id": "effect-of-learned-helplessness-in-real-time-building-up-conf",
@@ -225,7 +248,9 @@
     "q": [
       "Where have we stopped trying because we 'learned' we can't?",
       "How do we help our kids believe they can again after failing?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "C"
   },
   {
     "id": "the-difference-between-a-real-successful-couple-vs-an-ordina",
@@ -238,7 +263,9 @@
     "q": [
       "Which of these habits do we already have as a couple?",
       "What's one thing we could start doing differently this week?"
-    ]
+    ],
+    "beh": "L",
+    "mom": "Dc"
   },
   {
     "id": "morgan-housel-the-secret-to-a-happy-life-might-be-wanting-le",
@@ -251,7 +278,9 @@
     "q": [
       "What could we want less of, and be happier?",
       "What do we already have that we forget to enjoy?"
-    ]
+    ],
+    "beh": "J",
+    "mom": "Cp"
   },
   {
     "id": "ben-affleck-tells-travis-and-jason-kelce-that-he-realized-pe",
@@ -264,7 +293,9 @@
     "q": [
       "Who are the people who stay when things go badly for us?",
       "How much do we let the world's opinion change how we feel?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "U"
   },
   {
     "id": "grit-is-build-on-the-days-nobody-is-watching",
@@ -292,7 +323,9 @@
     "q": [
       "What surprised you most about how these kids eat and help?",
       "Which of these habits could we try at home?"
-    ]
+    ],
+    "beh": "F",
+    "mom": "E"
   },
   {
     "id": "the-best-little-motivator-boy-no-legs",
@@ -320,7 +353,9 @@
     "q": [
       "How do we want our kids to feel when they lose in front of us?",
       "Do they know our pride isn't about winning?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "U"
   },
   {
     "id": "blogger-exposes-working-conditions-at-a-textile-factory-in-c",
@@ -333,7 +368,9 @@
     "q": [
       "How does this change how you think about what we buy?",
       "What are we grateful for in our own working conditions?"
-    ]
+    ],
+    "beh": "J",
+    "mom": "G"
   },
   {
     "id": "12-months-of-brotherly-love-and-the-hugs-only-get-sweeter",
@@ -346,7 +383,9 @@
     "q": [
       "What makes a brother or sister relationship this close?",
       "How do we grow that kind of love in our family?"
-    ]
+    ],
+    "beh": "L",
+    "mom": "Dc"
   },
   {
     "id": "bend-your-knees-noah",
@@ -419,7 +458,9 @@
     "q": [
       "Where might we be putting our own ceiling on our kids?",
       "When should we step back and let 'his way' be the right way?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "C"
   },
   {
     "id": "practice-makes-perfect-bicycle-jump",
@@ -477,7 +518,9 @@
     "q": [
       "Which of her meal-prep ideas could work for us?",
       "How could the whole family help make the week easier?"
-    ]
+    ],
+    "beh": "F",
+    "mom": "Ov"
   },
   {
     "id": "the-cutest-lemonade-stand-is-back-at-the-us-open",
@@ -505,7 +548,9 @@
     "q": [
       "What does this boy teach us about what's possible?",
       "How do we stop our kids from seeing limits where there are none?"
-    ]
+    ],
+    "beh": "J",
+    "mom": "G"
   },
   {
     "id": "tj-watt-and-jj-watt-s-childhood-diet-parents-feed-your-kids-",
@@ -518,7 +563,9 @@
     "q": [
       "What do we want our kids eating to grow strong?",
       "What one change could we make to our family meals?"
-    ]
+    ],
+    "beh": "F",
+    "mom": "E"
   },
   {
     "id": "big-courage-in-a-little-body",
@@ -546,7 +593,9 @@
     "q": [
       "How could we give our kids the problem before the answer?",
       "Where do we rescue too quickly instead of letting them figure it out?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "Q"
   },
   {
     "id": "scared-puppy-gets-love-from-big-loving-dog",
@@ -559,7 +608,9 @@
     "q": [
       "What helps a scared little one feel safe?",
       "How can we be the 'big loving dog' when our kids are scared?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "S"
   },
   {
     "id": "a-psychiatrist-said-to-this-mother-when-you-feel-the-urge-to",
@@ -572,7 +623,9 @@
     "q": [
       "What could be our 'dance' instead of yelling?",
       "What usually triggers us to raise our voice?"
-    ]
+    ],
+    "beh": "L",
+    "mom": "Es"
   },
   {
     "id": "she-s-pure-and-whole-now-woman-with-cancer-had-a-baby",
@@ -585,7 +638,9 @@
     "q": [
       "What moves you most about this story?",
       "What do we want to make sure we say to each other, while we can?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "U"
   },
   {
     "id": "stephen-curry-he-keeps-going-and-going-and-going",
@@ -687,7 +742,9 @@
     "q": [
       "What does this mother teach us about excuses?",
       "What feels hard for us that we could tackle with this determination?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "C"
   },
   {
     "id": "dad-build-resilience",
@@ -715,7 +772,9 @@
     "q": [
       "Which of Novak's words would we like to say about each other?",
       "What makes each of us a good 'doubles partner'?"
-    ]
+    ],
+    "beh": "L",
+    "mom": "Dc"
   },
   {
     "id": "mental-arithmetic-competition-of-the-2026-zhongzhou-cup",
@@ -773,7 +832,9 @@
     "q": [
       "How can we make hard times a little sweeter for each other?",
       "What did our own mothers teach us about hard times?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "U"
   },
   {
     "id": "sam-neill-on-what-he-learnt-from-his-parents",
@@ -786,7 +847,9 @@
     "q": [
       "What would we want our kids to say they learnt from us?",
       "What did we learn from our parents that we want to pass on?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "Q"
   },
   {
     "id": "haaland-is-very-fast-and-very-good",
@@ -857,7 +920,9 @@
     "q": [
       "How do we handle it when people criticize someone we admire?",
       "What can we learn from how long Ronaldo stayed at the top?"
-    ]
+    ],
+    "beh": "J",
+    "mom": "Cp"
   },
   {
     "id": "blake-corum-is-going-to-be-a-problem-this-season",
@@ -899,7 +964,9 @@
     "q": [
       "What kind of respect do we want our kids to show, and to expect?",
       "Where's the line between standing up for yourself and being rude?"
-    ]
+    ],
+    "beh": "T",
+    "mom": "Df"
   },
   {
     "id": "4-year-old-performing-the-perfect-landing",
@@ -927,7 +994,9 @@
     "q": [
       "What moves you most in this story?",
       "How do we hold each other close, knowing how fragile life is?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "U"
   },
   {
     "id": "chris-johnson-one-of-only-9-players-to-rush-for-2-000-yards-",
@@ -940,7 +1009,9 @@
     "q": [
       "What does Chris Johnson's story make you feel about time and health?",
       "What would we do differently if we knew time was short?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "U"
   },
   {
     "id": "a-father-created-a-handmade-cardboard-football-pitch-for-his",
@@ -1013,7 +1084,9 @@
     "q": [
       "Which of Sonya Curry's ideas do we already do?",
       "What's one idea from her we want to try with our kids?"
-    ]
+    ],
+    "beh": "O",
+    "mom": "Hf"
   },
   {
     "id": "before-kanye-west-became-famous-his-mother-tried-teaching-hi",
@@ -1026,7 +1099,9 @@
     "q": [
       "How do we keep our kids humble when they do well?",
       "What would we want to tell them before success comes?"
-    ]
+    ],
+    "beh": "T",
+    "mom": "Hr"
   },
   {
     "id": "building-gets-progressively-worse-down-the-stairwell-after-t",
@@ -1261,7 +1336,9 @@
     "q": [
       "What does Charlotte teach us about how to spend our days?",
       "What would we stop worrying about if we lived like her?"
-    ]
+    ],
+    "beh": "J",
+    "mom": "G"
   },
   {
     "id": "this-parenting-mistake-ruins-your-kids-brains-how-to-raise-m",
@@ -1274,7 +1351,9 @@
     "q": [
       "Which of these points do we recognize in ourselves?",
       "What's one change we could make with the kids this week?"
-    ]
+    ],
+    "beh": "L",
+    "mom": "Dc"
   },
   {
     "id": "a-test-to-measure-how-good-your-father-was",
@@ -1287,7 +1366,9 @@
     "q": [
       "What did our own fathers do well, and what do we want to do differently?",
       "How would our kids answer this test about us?"
-    ]
+    ],
+    "beh": "L",
+    "mom": "Dc"
   },
   {
     "id": "the-miracle-man-of-9-11-how-he-survived-the-twin-towers-coll",
@@ -1300,7 +1381,9 @@
     "q": [
       "What kept him going when it looked hopeless?",
       "What would we hold on to in a moment like that?"
-    ]
+    ],
+    "beh": "R",
+    "mom": "U"
   },
   {
     "id": "the-longer-you-hold-on-to-things-the-heavier-they-become-lea",
@@ -1313,6 +1396,8 @@
     "q": [
       "What are we holding on to that's getting heavier?",
       "What could we each 'put down' this week?"
-    ]
+    ],
+    "beh": "F",
+    "mom": "Ov"
   }
 ]

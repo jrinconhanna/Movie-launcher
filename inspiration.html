@@ -183,7 +183,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   const BMAP = { L:['K','Dc','Es'], T:['Hi','Bl','Hr','Df'], F:['Pr','D','Ov','E'], O:['C','P','Lt','Hf','Rf'], R:['S','Q','U','A'], J:['Np','H','Cm','G','Cp'] };
   let beh = (() => { try { return localStorage.getItem('insp-beh') || 'all'; } catch { return 'all'; } })();
   let mom = (() => { try { return localStorage.getItem('insp-mom') || 'all'; } catch { return 'all'; } })();
-  const atlasBase = () => VIDEOS.filter(x => x.cat === 'Atlas' && !x.excl);
+  const atlasBase = () => VIDEOS.filter(x => x.cat === (person === 'chrissi' ? 'Chrissi' : 'Atlas') && !x.excl);
   const tagRow = (list, cur, key, label, pool, field) => `<button class="chip ${cur === 'all' ? 'on' : ''}" data-${key}="all">All</button>` +
     list.map((t, i) => { const n = pool.filter(x => x[field] === t[0]).length; return `<button class="chip ${cur === t[0] ? 'on' : ''} ${n ? '' : 'dis'}" data-${key}="${t[0]}">${key === 'beh' ? `<span class="num">${i + 1}</span>` : ''}${t[1]} ${t[2]}<span class="n">${n}</span></button>`; }).join('');
   const PEOPLE = [['all','All'],['atlas','Atlas'],['chrissi','Chrissi'],['me','Me']];
@@ -196,16 +196,16 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   function visible() {
     const sm = sharedMap();
     if (parent === 'Shared') return VIDEOS.filter(x => sm[x.id]).sort((a, b) => sm[b.id].localeCompare(sm[a.id]));
-    if (person === 'atlas') return atlasBase().filter(x => (beh === 'all' || x.beh === beh) && (beh === 'all' || mom === 'all' || x.mom === mom)).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
+    if (person === 'atlas' || person === 'chrissi') return atlasBase().filter(x => (beh === 'all' || x.beh === beh) && (beh === 'all' || mom === 'all' || x.mom === mom)).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
     return VIDEOS.filter(x => person === 'atlas' ? x.cat === 'Atlas'
-      : person === 'chrissi' ? x.cat === 'Chrissi' : true).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
+      : person === 'chrissi' ? (x.cat === 'Chrissi' && !x.excl) : true).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
   }
   function renderList() {
     document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.p === parent));
     $('chips').hidden = parent === 'Shared';
     $('chips').innerHTML = PEOPLE.map(p => `<button class="chip ${p[0] === person ? 'on' : ''}" data-p2="${p[0]}">${p[1]}</button>`).join('');
     $('wf').hidden = true;
-    const showT = parent !== 'Shared' && person === 'atlas';
+    const showT = parent !== 'Shared' && (person === 'atlas' || person === 'chrissi');
     $('fbr').hidden = !showT; $('fmr').hidden = !showT || beh === 'all';
     if (showT) { const b = atlasBase(); $('fb').innerHTML = tagRow(BEH, beh, 'beh', 'Behavior', b, 'beh');
       if (beh !== 'all') { const inB = b.filter(x => x.beh === beh), ms = [...BMAP[beh].map(k => MOM.find(t => t[0] === k)), ...MOM.filter(t => !BMAP[beh].includes(t[0]) && inB.some(x => x.mom === t[0]))]; $('fm').innerHTML = tagRow(ms, mom, 'mom', 'Moment', inB, 'mom'); } }
@@ -227,7 +227,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   $('wf').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (!b) return; sub = b.dataset.sub; try { localStorage.setItem('insp-sub', sub); } catch {} renderList(); });
   $('fb').addEventListener('click', e => { const c = e.target.closest('[data-beh]'); if (!c) return; beh = c.dataset.beh; mom = 'all'; try { localStorage.setItem('insp-beh', beh); localStorage.setItem('insp-mom', 'all'); } catch {} renderList(); });
   $('fm').addEventListener('click', e => { const c = e.target.closest('[data-mom]'); if (!c) return; mom = c.dataset.mom; try { localStorage.setItem('insp-mom', mom); } catch {} renderList(); });
-  $('chips').addEventListener('click', e => { const c = e.target.closest('[data-p2]'); if (!c) return; person = c.dataset.p2; try { localStorage.setItem('insp-person', person); } catch {} renderList(); scrollTo(0, 0); });
+  $('chips').addEventListener('click', e => { const c = e.target.closest('[data-p2]'); if (!c) return; if (person !== c.dataset.p2) { beh = 'all'; mom = 'all'; try { localStorage.setItem('insp-beh', 'all'); localStorage.setItem('insp-mom', 'all'); } catch {} } person = c.dataset.p2; try { localStorage.setItem('insp-person', person); } catch {} renderList(); scrollTo(0, 0); });
   $('rnd').onclick = () => { const sm = sharedMap(), l = visible().filter(x => !isDim(x.id)), pool = l.filter(x => !sm[x.id]).length ? l.filter(x => !sm[x.id]) : l; if (pool.length) location.hash = 'v=' + pool[Math.floor(Math.random() * pool.length)].id; };
 
   $('items').addEventListener('click', e => {
