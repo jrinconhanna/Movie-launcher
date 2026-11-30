@@ -25,7 +25,7 @@ with sync_playwright() as p:
         btn(pg, "Next"); cdp = ctx.new_cdp_session(pg); tag = "[phone" + (" live]" if not q else "]")
         c0 = chip(pg)
         if not q:
-            swipe(pg, cdp, 300, 80); rec(f"C9 {tag} live is unchanged: swipe does nothing", chip(pg) == c0, (c0, chip(pg))); rec(f"C8 {tag} no page errors", not errs, errs); ctx.close(); continue
+            swipe(pg, cdp, 300, 80); rec(f"C9 {tag} live (30 Nov): swipe left goes to the next chip", (c0, chip(pg)) == ("Docs", "Series"), (c0, chip(pg))); rec(f"C8 {tag} no page errors", not errs, errs); ctx.close(); continue
         swipe(pg, cdp, 300, 80); rec(f"C1 {tag} swipe left goes to the next chip", (c0, chip(pg)) == ("Docs", "Series"), (c0, chip(pg)))
         rec(f"C2 {tag} swipe does what a tap does: same chip pressed, same list", pg.evaluate("document.querySelectorAll('.p2chips [aria-pressed=\"true\"]').length")==1)
         swipe(pg, cdp, 80, 300); rec(f"C3 {tag} swipe right goes back", chip(pg) == "Docs", chip(pg))

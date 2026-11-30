@@ -97,7 +97,8 @@ with sync_playwright() as p:
             rec(f"O2 [{size}] it opens that series' page in Discover", pg.evaluate("t=>!!document.querySelector('.serp') && document.querySelector('.sp-top b').textContent===t", ms["title"]))
         else: rec(f"O1 [{size}] series row found in Next", False)
         pg.evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith('Watching')).click()"); pg.wait_for_timeout(300)
-        r = pg.evaluate("t=>{const e=[...document.querySelectorAll('.nowc, .p2list > *')].find(e=>e.textContent.includes(t)); if(!e) return null; const b=e.getBoundingClientRect(); return [b.x+b.width*0.7,b.y+b.height/2]}", ms["title"])
+        pg.evaluate("t=>{const e=[...document.querySelectorAll('.nowc, .p2list .p2r')].find(e=>e.textContent.includes(t)); if(e) e.scrollIntoView({block:'center',inline:'start'})}", ms["title"]); pg.wait_for_timeout(400)  # 30 Nov: Docs/Series rows can sit on a slot's 2nd page
+        r = pg.evaluate("t=>{const e=[...document.querySelectorAll('.nowc, .p2list .p2r')].find(e=>e.textContent.includes(t)); if(!e) return null; const b=e.getBoundingClientRect(); return [b.x+b.width*0.7,b.y+b.height/2]}", ms["title"])
         if r:
             pg.mouse.click(r[0], r[1], button="right"); pg.wait_for_timeout(150)
             rec(f"O3 [{size}] Watching: the series' menu has ↗ Open series", pg.evaluate("[...document.querySelectorAll('#p2menu button')].some(b=>b.textContent==='↗ Open series')"))

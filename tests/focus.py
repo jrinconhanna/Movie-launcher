@@ -10,7 +10,7 @@ with sync_playwright() as p:
         img = pg.evaluate("(()=>{const c=document.querySelector('.nowc .im'); return getComputedStyle(c).backgroundImage + ' ' + (c.querySelector('img')?.src||'')})()")
         hasf = pg.evaluate("fetch('library.json').then(r=>r.json()).then(d=>d.learn.some(v=>v.category==='TOC'&&v.sframe))")
         if q: rec(f"F1 {tag} GSP card shows a real frame from the video" + ("" if hasf else " (frames not built yet: skipped)"), (not hasf) or ("s10.jpg" in img), img)
-        else: rec(f"F1 {tag} live: GSP picture unchanged (no frame)", "s10.jpg" not in img, img)
+        else: rec(f"F1 {tag} live (30 Nov): GSP card shows a real frame from the video", "s10.jpg" in img, img)
         if q == "?staging&focus":
             g = lambda: pg.evaluate("(()=>{const c=document.querySelector('.nowc');return {bar:getComputedStyle(c,'::before').display, word:!!c.querySelector('.tocw'), small:c.querySelector('.bd small').textContent, nudge:[...c.querySelectorAll('.p2nudge')].filter(n=>n.offsetParent).length}})()")
             r1 = g(); rec(f"F2 {tag} opens on 'Amber word + left': no bar, amber TOC, count '· N left', no nudge line", r1["bar"] == "none" and r1["word"] and " left" in r1["small"] and r1["nudge"] == 0, r1)

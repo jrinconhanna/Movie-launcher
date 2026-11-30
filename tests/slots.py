@@ -25,7 +25,7 @@ with sync_playwright() as p:
         pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_selector(".p2list", timeout=8000)
         pg.evaluate(SEED, LISTS); pg.reload(); pg.wait_for_selector(".p2list", timeout=8000); pg.wait_for_timeout(300)
         if not q:
-            rec(f"S9 {tag} live is unchanged: no slots, no empty Movie row", pg.evaluate("!document.querySelector('.p2slot, .p2empty')"))
+            rec(f"S9 {tag} live (30 Nov): slots on, Movie shows its empty slot", pg.evaluate("!!document.querySelector('.p2slot') && !!document.querySelector('.p2empty')"))
             rec(f"S8 {tag} no page errors", not errs, errs); pg.close(); continue
         now = pg.evaluate("document.querySelector('.nowc b')?.textContent")
         rec(f"S1 {tag} Docu and Series each sit in one slot row with 2 pages", ids(pg, ".p2slot .p2r") == LISTS["Docu-series"] + LISTS["Series"][:2], ids(pg, ".p2slot .p2r"))

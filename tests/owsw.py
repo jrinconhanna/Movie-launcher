@@ -23,6 +23,6 @@ with sync_playwright() as p:
     pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_selector(".p2list"); btn(pg, "Next"); btn(pg, "Series"); pg.wait_for_timeout(200)
     rec("O9 plain staging: white line + waiting at 70%", st()[:2] == ["rgb(242, 241, 238)", "0.7"], st())
     pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_selector(".p2list"); btn(pg, "Next"); btn(pg, "Series"); pg.wait_for_timeout(200)
-    rec("O10 live unchanged: red, no dim", st()[:2] == ["rgb(214, 60, 60)", "1"], st())
+    rec("O10 live (30 Nov): white line + waiting at 70%", st()[:2] == ["rgb(242, 241, 238)", "0.7"], st())
     rec("O6 no page errors", not errs, errs); b.close()
 print(f"{sum(R)}/{len(R)} passed")

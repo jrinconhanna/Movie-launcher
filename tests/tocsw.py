@@ -13,7 +13,7 @@ with sync_playwright() as p:
         pg.reload(); pg.wait_for_selector(".p2list"); rec(f"K3 [{size}] the pick survives a reload", pg.evaluate("document.querySelector('#tocsw span').textContent")=="Blue")
         if size=="phone": pg.screenshot(path="/tmp/toc.png")
         pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_selector(".p2list"); rec(f"K4 [{size}] plain staging: no switcher; TOC line is amber, 4px", not pg.evaluate("document.getElementById('tocsw')") and pg.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.nowc.istoc'),'::before');return c.backgroundColor+' '+c.width})()")=="rgb(245, 185, 66) 4px", pg.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.nowc.istoc'),'::before');return c.backgroundColor+' '+c.width})()"))
-        pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_selector(".p2list"); rec(f"K6 [{size}] live: TOC line still purple", pg.evaluate("getComputedStyle(document.querySelector('.nowc.istoc'),'::before').backgroundColor")=="rgb(160, 124, 240)")
+        pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_selector(".p2list"); rec(f"K6 [{size}] live (30 Nov): no bar on the TOC card", pg.evaluate("getComputedStyle(document.querySelector('.nowc.istoc'),'::before').display") == "none")
         rec(f"K5 [{size}] no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed")

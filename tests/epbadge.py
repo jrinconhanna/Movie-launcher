@@ -39,7 +39,8 @@ with sync_playwright() as p:
             btn(pg, "Next"); btn(pg, "Series"); n = pg.evaluate("(()=>{const d=document.querySelector('.p2list [data-id=\"i:tv|Murder She Wrote\"]'); return [...d.querySelectorAll('.badge')].map(b=>b.textContent)})()")
             rec(f"E16 {tag} plain staging: Next shows the episode chip only", n == ["S1 E11"], n)
         else:
-            rec(f"E5 {tag} live unchanged: badge still 'S1 E11 · …'", mu and mu[0].startswith("S1 E11"), mu)
+            lv = pg.evaluate("(()=>{const d=document.querySelector('.p2list [data-id=\"i:tv|Murder She Wrote\"]'); return [...d.querySelectorAll('.badge')].map(b=>b.textContent)})()")
+            rec(f"E5 {tag} live (30 Nov): Side by side on Watching (time, then episode)", lv == ["45m", "S1 E11"], lv)
         rec(f"E6 {tag} no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed")

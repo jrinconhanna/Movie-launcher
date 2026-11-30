@@ -22,7 +22,7 @@ with sync_playwright() as p:
         pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_selector(".nowc.istoc"); pg.wait_for_timeout(300); ps = lk()
         rec(f"C7 [{size}] plain staging: no bar, red outline, amber title + count", ps["bar"] == "none" and "214, 60, 60" in ps["sh"] and ps["title"] == A and ps["cnt"] == A, ps)
         pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_selector(".nowc.istoc"); pg.wait_for_timeout(300)
-        rec(f"C8 [{size}] live unchanged: bar on the card, white title", pg.evaluate("getComputedStyle(document.querySelector('.nowc.istoc'),'::before').display") != "none" and pg.evaluate("getComputedStyle(document.querySelector('.nowc.istoc b')).color") != A)
+        rec(f"C8 [{size}] live (30 Nov): no bar, amber title", pg.evaluate("getComputedStyle(document.querySelector('.nowc.istoc'),'::before').display") == "none" and pg.evaluate("getComputedStyle(document.querySelector('.nowc.istoc b')).color") == A)
         rec(f"C5 [{size}] no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed")
