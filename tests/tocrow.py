@@ -15,12 +15,13 @@ with sync_playwright() as p:
         def look():
             return pg.evaluate("(()=>{const r=document.querySelector('.p2r.top'),v=r.querySelector('.p2v'),b=getComputedStyle(r,'::before');return {bar:b.display==='none'?0:Math.round(parseFloat(b.height)), pic:Math.round(v.getBoundingClientRect().height), sh:getComputedStyle(v).boxShadow, after:getComputedStyle(v,'::after').content}})()")
         res = {}
-        for i, n in enumerate(["Bar", "ByPic", "Glow", "Outline", "Under", "Tag"]):
+        for i, n in enumerate(["Bar", "ByPic", "Glow", "Outline", "Under", "Tag", "GlowBar"]):
             pg.click(f"#nwsw.trsw button >> nth={i}"); pg.wait_for_timeout(150); res[n] = look()
             if size == "phone": pg.evaluate("document.querySelector('.p2r.top').scrollIntoView({block:'center'})"); pg.wait_for_timeout(100); r = pg.evaluate("(()=>{const b=document.querySelector('.p2r.top').getBoundingClientRect();return [b.top,b.height]})()"); pg.screenshot(path=f"/tmp/tr_{n}.png", clip={"x": 0, "y": max(0, r[0] - 40), "width": 390, "height": r[1] + 80})
         rec(f"T3 [{size}] Bar by picture: the bar is as tall as the picture", abs(res["ByPic"]["bar"] - res["ByPic"]["pic"]) <= 2, res["ByPic"])
         rec(f"T4 [{size}] Glow / Outline: amber around the picture, no bar", res["Glow"]["bar"] == 0 and "245, 185, 66" in res["Glow"]["sh"] and "245, 185, 66" in res["Outline"]["sh"], (res["Glow"], res["Outline"]))
         rec(f"T5 [{size}] Bar under picture / TOC tag", res["Under"]["after"] != "none" and "TOC" in res["Tag"]["after"], (res["Under"], res["Tag"]))
+        rec(f"T7 [{size}] Glow + bar by picture: picture-high bar and amber glow", abs(res["GlowBar"]["bar"] - res["GlowBar"]["pic"]) <= 2 and "245, 185, 66" in res["GlowBar"]["sh"], res["GlowBar"])
         rec(f"T6 [{size}] no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed")
