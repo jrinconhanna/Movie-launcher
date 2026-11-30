@@ -1,0 +1,40 @@
+# Fast area test (30 Nov): Next, swipe left/right (or ← / →) moves between chips; chips still work (staging)
+import http.server, socketserver, threading, os, time
+from playwright.sync_api import sync_playwright
+T0 = time.time()
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+class Q(http.server.SimpleHTTPRequestHandler):
+    def __init__(s, *a, **k): super().__init__(*a, directory=ROOT, **k)
+    def log_message(s, *a): pass
+srv = socketserver.TCPServer(("127.0.0.1", 0), Q); P = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+R = []
+def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
+def btn(pg, label): pg.evaluate("l=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith(l))?.click()", label); pg.wait_for_timeout(250)
+def chip(pg): return pg.evaluate("document.querySelector('.p2chips [aria-pressed=\"true\"]')?.firstChild.textContent.trim()")
+def swipe(pg, cdp, x0, x1, y0=500, y1=500):
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x0, "y": y0}]})
+    for i in range(1, 6): cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x0 + (x1 - x0) * i / 5, "y": y0 + (y1 - y0) * i / 5}]})
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); pg.wait_for_timeout(350)
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    for q in ["?staging", ""]:
+        ctx = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True); pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_selector(".p2list", timeout=8000)
+        pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('proto2')); d.chip='Docu-series'; localStorage.setItem('proto2', JSON.stringify(d));})()"); pg.reload(); pg.wait_for_selector(".p2list")
+        btn(pg, "Next"); cdp = ctx.new_cdp_session(pg); tag = "[phone" + (" live]" if not q else "]")
+        c0 = chip(pg)
+        if not q:
+            swipe(pg, cdp, 300, 80); rec(f"C9 {tag} live is unchanged: swipe does nothing", chip(pg) == c0, (c0, chip(pg))); rec(f"C8 {tag} no page errors", not errs, errs); ctx.close(); continue
+        swipe(pg, cdp, 300, 80); rec(f"C1 {tag} swipe left goes to the next chip", (c0, chip(pg)) == ("Docs", "Series"), (c0, chip(pg)))
+        rec(f"C2 {tag} the list slides in", pg.evaluate("document.querySelector('.p2list').classList.contains('swl')"))
+        swipe(pg, cdp, 80, 300); rec(f"C3 {tag} swipe right goes back", chip(pg) == "Docs", chip(pg))
+        swipe(pg, cdp, 200, 160, 300, 650); rec(f"C4 {tag} an up/down scroll doesn't change the chip", chip(pg) == "Docs", chip(pg))
+        btn(pg, "Tech"); rec(f"C5 {tag} tapping a chip still works", chip(pg) == "Tech", chip(pg))
+        swipe(pg, cdp, 80, 300); rec(f"C6 {tag} at the first chip a right swipe stays put", chip(pg) == "Tech", chip(pg))
+        for _ in range(8): swipe(pg, cdp, 300, 80)
+        rec(f"C7 {tag} at the last chip it stops (no wrap), and the chip is in view", pg.evaluate("(()=>{const c=document.querySelector('.p2chips'),o=c.querySelector('[aria-pressed=\"true\"]'),a=c.getBoundingClientRect(),r=o.getBoundingClientRect();return o===c.lastElementChild && r.right<=a.right+1})()"), chip(pg))
+        pg.keyboard.press("ArrowLeft"); rec(f"C10 {tag} ← goes to the previous chip", chip(pg) != "Other" and chip(pg) is not None, chip(pg))
+        rec(f"C8 {tag} no page errors", not errs, errs); ctx.close()
+    b.close()
+print(f"{sum(R)}/{len(R)} passed · {time.time()-T0:.0f}s")
