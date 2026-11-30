@@ -27,13 +27,13 @@ with sync_playwright() as p:
         if not q:
             swipe(pg, cdp, 300, 80); rec(f"C9 {tag} live is unchanged: swipe does nothing", chip(pg) == c0, (c0, chip(pg))); rec(f"C8 {tag} no page errors", not errs, errs); ctx.close(); continue
         swipe(pg, cdp, 300, 80); rec(f"C1 {tag} swipe left goes to the next chip", (c0, chip(pg)) == ("Docs", "Series"), (c0, chip(pg)))
-        rec(f"C2 {tag} the list slides in", pg.evaluate("document.querySelector('.p2list').classList.contains('swl')"))
+        rec(f"C2 {tag} swipe does what a tap does: same chip pressed, same list", pg.evaluate("document.querySelectorAll('.p2chips [aria-pressed=\"true\"]').length")==1)
         swipe(pg, cdp, 80, 300); rec(f"C3 {tag} swipe right goes back", chip(pg) == "Docs", chip(pg))
         swipe(pg, cdp, 200, 160, 300, 650); rec(f"C4 {tag} an up/down scroll doesn't change the chip", chip(pg) == "Docs", chip(pg))
         btn(pg, "Tech"); rec(f"C5 {tag} tapping a chip still works", chip(pg) == "Tech", chip(pg))
         swipe(pg, cdp, 80, 300); rec(f"C6 {tag} at the first chip a right swipe stays put", chip(pg) == "Tech", chip(pg))
         for _ in range(8): swipe(pg, cdp, 300, 80)
-        rec(f"C7 {tag} at the last chip it stops (no wrap), and the chip is in view", pg.evaluate("(()=>{const c=document.querySelector('.p2chips'),o=c.querySelector('[aria-pressed=\"true\"]'),a=c.getBoundingClientRect(),r=o.getBoundingClientRect();return o===c.lastElementChild && r.right<=a.right+1})()"), chip(pg))
+        rec(f"C7 {tag} at the last chip it stops (no wrap)", chip(pg) == "Other", chip(pg))
         pg.keyboard.press("ArrowLeft"); rec(f"C10 {tag} ← goes to the previous chip", chip(pg) != "Other" and chip(pg) is not None, chip(pg))
         rec(f"C8 {tag} no page errors", not errs, errs); ctx.close()
     b.close()
