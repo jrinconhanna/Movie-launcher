@@ -1,0 +1,52 @@
+name: Whatbox codec check (read-only)
+
+# 30 Nov: reads only the header of every video under files/Javi on Whatbox (ffprobe)
+# and saves what's inside (video/audio codec, size, bitrate, length) to data/codecs.txt.
+# Nothing on Whatbox is changed. Runs when this file is pushed, or by hand.
+
+on:
+  push:
+    paths: [".github/workflows/whatbox-codecs.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: whatbox-codecs
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up the key
+        env:
+          KEY: ${{ secrets.WHATBOX_SSH_KEY }}
+        run: |
+          test -n "$KEY" || { echo "Secret WHATBOX_SSH_KEY is missing"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/whatbox && chmod 600 ~/.ssh/whatbox
+          ssh-keyscan -H kiwi.whatbox.ca >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Read every video header on Whatbox (read-only)
+        run: |
+          cat > /tmp/probe.sh <<'EOF'
+          cd files/Javi || exit 1
+          echo "RUN $(date -u '+%Y-%m-%d %H:%M UTC')"
+          find . -type f \( -iname '*.mp4' -o -iname '*.mkv' -o -iname '*.avi' -o -iname '*.m4v' -o -iname '*.mov' -o -iname '*.mpeg' -o -iname '*.mpg' -o -iname '*.wmv' -o -iname '*.ts' -o -iname '*.webm' \) -print0 | sort -z | while IFS= read -r -d '' f; do
+            printf 'FILE\t%s\n' "$f"
+            nice -n 15 ffprobe -v error -show_entries format=duration,bit_rate,format_name:stream=codec_type,codec_name,profile,width,height,pix_fmt,channels -of compact "$f" 2>&1 | head -12
+          done
+          echo "END $(date -u '+%Y-%m-%d %H:%M UTC')"
+          EOF
+          ssh -i ~/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 javierrincon@kiwi.whatbox.ca 'bash -s' < /tmp/probe.sh > data/codecs.txt
+          rm -f ~/.ssh/whatbox
+          grep -c '^FILE' data/codecs.txt; tail -1 data/codecs.txt
+      - name: Save
+        run: |
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add data/codecs.txt
+          git commit -m "Whatbox codec check (read-only)" || exit 0
+          git pull --rebase -q && git push
