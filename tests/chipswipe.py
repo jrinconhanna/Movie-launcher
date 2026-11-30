@@ -38,6 +38,8 @@ with sync_playwright() as p:
         sl0 = pg.evaluate("document.querySelector('.p2chips').scrollLeft"); swipe(pg, cdp, 80, 300); pg.wait_for_timeout(500)
         rec(f"C13 {tag} Other → Movies: the bar stays where it is", chip(pg) == "Movies" and pg.evaluate("document.querySelector('.p2chips').scrollLeft") == sl0, (chip(pg), sl0, pg.evaluate("document.querySelector('.p2chips').scrollLeft")))
         swipe(pg, cdp, 300, 80); pg.wait_for_timeout(500); rec(f"C14 {tag} Movies → Other: the bar stays where it is", chip(pg) == "Other" and pg.evaluate("document.querySelector('.p2chips').scrollLeft") == sl0)
+        for _ in range(5): swipe(pg, cdp, 80, 300)
+        pg.wait_for_timeout(500); rec(f"C15 {tag} going back to the first chip slides it into view, aligned left", chip(pg) == "Tech" and pg.evaluate("(()=>{const c=document.querySelector('.p2chips'),o=c.querySelector('[aria-pressed=\"true\"]');return o.getBoundingClientRect().left>=c.getBoundingClientRect().left})()"), (chip(pg), pg.evaluate("document.querySelector('.p2chips').scrollLeft")))
         pg.evaluate("document.querySelector('.p2chips').scrollLeft=0"); pg.wait_for_timeout(100); btn(pg, "Tech"); pg.wait_for_timeout(400); rec(f"C12 {tag} a visible chip doesn't move the bar", pg.evaluate("document.querySelector('.p2chips').scrollLeft") == 0)
         btn(pg, "Docs"); pg.keyboard.press("ArrowLeft"); rec(f"C10 {tag} ← goes to the previous chip", chip(pg) == "Playlists", chip(pg))
         rec(f"C8 {tag} no page errors", not errs, errs); ctx.close()
