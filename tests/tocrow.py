@@ -26,6 +26,9 @@ with sync_playwright() as p:
         nb = res["NoBar"]; rec(f"T9 [{size}] Glow + amber progress, no bar: no bar, glow, amber fill + count, light amber track, picture lines up", nb["bar"] == 0 and "245, 185, 66" in nb["sh"] and nb["prog"] == "rgb(245, 185, 66)" and nb["count"] == "rgb(245, 185, 66)" and "245, 185, 66, 0.18" in nb["track"] and nb["left"] == pg.evaluate("Math.round(document.querySelectorAll('.p2list .p2v')[1].getBoundingClientRect().left)"), nb)
         ed = res["Edge"]; rec(f"T10 [{size}] Edge on picture: amber left edge inside the picture, no side bar, picture lines up", ed["bar"] == 0 and ed["edge"] == "5px rgb(245, 185, 66)" and ed["left"] == nb["left"] and ed["prog"] == "rgb(245, 185, 66)", ed)
         tt = res["Title"]; rec(f"T11 [{size}] Edge + glow + amber progress + title: title amber too", tt["title"] == "rgb(245, 185, 66)" and tt["edge"] == ed["edge"] and res["Edge"]["title"] != "rgb(245, 185, 66)", tt)
+        pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_selector(".p2list"); pg.wait_for_timeout(300)
+        if pg.evaluate("document.querySelector('.p2r.top')?.dataset.id") == "f:TOC/GSP Series":
+            ps = look(); rec(f"T12 [{size}] plain staging: the picked look (edge, glow, amber title + progress)", ps["bar"] == 0 and ps["edge"].startswith("5px") and ps["title"] == "rgb(245, 185, 66)", ps)
         rec(f"T6 [{size}] no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed")
