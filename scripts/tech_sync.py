@@ -67,6 +67,7 @@ def main():
 
 def frames(items):
     """Grab one frame per listed video (at its second) on Whatbox, copy it back and cut it to the 16:9 tile."""
+    items = list(items); items = [it for it in items if it.get("src_frame")] + [{"src_frame": it["src_sframe"], "frame_at": it["sframe_at"], "frame": it["sframe"]} for it in items if it.get("src_sframe")]  # 30 Nov: staging frames (TOC) ride the same grab
     need = [it for it in items if it.get("src_frame") and not os.path.exists(os.path.join(ROOT, it["frame"]))]
     print("%d frames to grab" % len(need))
     if not need:

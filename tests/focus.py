@@ -8,8 +8,9 @@ with sync_playwright() as p:
         pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_selector(".p2list")
         pg.evaluate(SEED, LISTS); pg.reload(); pg.wait_for_selector(".p2list"); pg.wait_for_timeout(400); tag = "[" + (q or "live") + "]"
         img = pg.evaluate("(()=>{const c=document.querySelector('.nowc .im'); return getComputedStyle(c).backgroundImage + ' ' + (c.querySelector('img')?.src||'')})()")
-        if q: rec(f"F1 {tag} GSP card uses its hand-made cover", "covers/learn/gsp-series/" in img, img)
-        else: rec(f"F1 {tag} live: GSP cover unchanged", "covers/learn/gsp-series/" not in img, img)
+        hasf = pg.evaluate("fetch('library.json').then(r=>r.json()).then(d=>d.learn.some(v=>v.category==='TOC'&&v.sframe))")
+        if q: rec(f"F1 {tag} GSP card shows a real frame from the video" + ("" if hasf else " (frames not built yet: skipped)"), (not hasf) or ("s10.jpg" in img), img)
+        else: rec(f"F1 {tag} live: GSP picture unchanged (no frame)", "s10.jpg" not in img, img)
         if q == "?staging&focus":
             g = lambda: pg.evaluate("(()=>{const c=document.querySelector('.nowc');return {bar:getComputedStyle(c,'::before').display, word:!!c.querySelector('.tocw'), small:c.querySelector('.bd small').textContent, nudge:[...c.querySelectorAll('.p2nudge')].filter(n=>n.offsetParent).length}})()")
             r1 = g(); rec(f"F2 {tag} opens on 'Amber word + left': no bar, amber TOC, count '· N left', no nudge line", r1["bar"] == "none" and r1["word"] and " left" in r1["small"] and r1["nudge"] == 0, r1)

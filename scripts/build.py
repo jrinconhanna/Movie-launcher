@@ -312,6 +312,8 @@ def main():
         for it in tech_items(open(tf, encoding="utf-8").readlines()):
             it.pop("src_cover", None); it.pop("src_folder", None); it.pop("src_fcov", None); it.pop("src_frame", None); it.pop("frame_at", None)
             if it.get("frame") and not os.path.exists(os.path.join(ROOT, it["frame"])): it.pop("frame")
+            it.pop("src_sframe", None); it.pop("sframe_at", None)
+            if it.get("sframe") and not os.path.exists(os.path.join(ROOT, it["sframe"])): it.pop("sframe")
             it["fcov"] = [c if c and os.path.exists(os.path.join(ROOT, c)) else None for c in it.get("fcov", [])]
             if it.get("cover") and not os.path.exists(os.path.join(ROOT, it["cover"])): it.pop("cover")
             if it.get("folder") and not os.path.exists(os.path.join(ROOT, it["folder"])): it.pop("folder")

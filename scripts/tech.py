@@ -223,6 +223,7 @@ ONLY = ["1- Steve Jobs/1) 1976-1984 (Apple I & Mac)/", "1- Steve Jobs/2) 1985-19
 
 # Covers from a frame of the video (V2.4.1), Reforge first, one week at a time, at 3 s (title card).
 # Frames live only in the launcher (covers/t/<id>f.jpg); nothing is written to Whatbox or the Mac. A .png always wins.
+SFRAMES = {"2- TOC/1- GSP Series/": 10, "2- TOC/2- TOC Case Studies/": 120, "2- TOC/3- TOC Videos/": 120}  # 30 Nov, staging: a real frame from inside every TOC video (seconds in); shown only with ?staging (field sframe)
 FRAMES = {"4- Reforge/1- AI Strategy/": 3, "4- Reforge/2- Retention & Engagement/": "nb"}  # AI Strategy at 3 s; R&E = first non-black frame (11 Nov; its 3 s copies are kept as <id>f.jpg)
 
 
@@ -249,6 +250,8 @@ def tech_items(lines):
         if not it.get("src_cover"):
             at = next((s for pre, s in FRAMES.items() if rel.startswith(pre)), None)
             if at is not None: it["src_frame"], it["frame_at"], it["frame"] = rel, at, "covers/t/%s%s.jpg" % (h(rel), "n" if at == "nb" else "f")
+        at2 = next((s2 for pre, s2 in SFRAMES.items() if rel.startswith(pre)), None)
+        if at2 is not None: it["src_sframe"], it["sframe_at"], it["sframe"] = rel, at2, "covers/t/%ss%d.jpg" % (h(rel), at2)
         # a cover for each folder on the way down (folder.jpg in that folder on Whatbox)
         it["src_fcov"], it["fcov"] = [], []
         for dd in it.pop("tdirs"):
