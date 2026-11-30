@@ -13,9 +13,9 @@ with sync_playwright() as p:
         rec(f"T1 [{size}] the TOC row is in the list (not playing)", top == "f:TOC/GSP Series", top)
         rec(f"T2 [{size}] no 'left to finish' anywhere", not pg.evaluate("[...document.querySelectorAll('.p2nudge')].some(n=>n.offsetParent)"))
         def look():
-            return pg.evaluate("(()=>{const r=document.querySelector('.p2r.top'),v=r.querySelector('.p2v'),b=getComputedStyle(r,'::before');return {bar:b.display==='none'?0:Math.round(parseFloat(b.height)), pic:Math.round(v.getBoundingClientRect().height), sh:getComputedStyle(v).boxShadow, after:getComputedStyle(v,'::after').content, prog:getComputedStyle(r.querySelector('.p2cp .cb i')).backgroundColor}})()")
+            return pg.evaluate("(()=>{const r=document.querySelector('.p2r.top'),v=r.querySelector('.p2v'),b=getComputedStyle(r,'::before');return {bar:b.display==='none'?0:Math.round(parseFloat(b.height)), pic:Math.round(v.getBoundingClientRect().height), sh:getComputedStyle(v).boxShadow, after:getComputedStyle(v,'::after').content, prog:getComputedStyle(r.querySelector('.p2cp .cb i')).backgroundColor, track:getComputedStyle(r.querySelector('.p2cp .cb')).backgroundColor, count:getComputedStyle(r.querySelector('.p2cp')).color, left:Math.round(v.getBoundingClientRect().left)}})()")
         res = {}
-        for i, n in enumerate(["Bar", "ByPic", "Glow", "Outline", "Under", "Tag", "GlowBar", "Amber"]):
+        for i, n in enumerate(["Bar", "ByPic", "Glow", "Outline", "Under", "Tag", "GlowBar", "Amber", "NoBar"]):
             pg.click(f"#nwsw.trsw button >> nth={i}"); pg.wait_for_timeout(150); res[n] = look()
             if size == "phone": pg.evaluate("document.querySelector('.p2r.top').scrollIntoView({block:'center'})"); pg.wait_for_timeout(100); r = pg.evaluate("(()=>{const b=document.querySelector('.p2r.top').getBoundingClientRect();return [b.top,b.height]})()"); pg.screenshot(path=f"/tmp/tr_{n}.png", clip={"x": 0, "y": max(0, r[0] - 40), "width": 390, "height": r[1] + 80})
         rec(f"T3 [{size}] Bar by picture: the bar is as tall as the picture", abs(res["ByPic"]["bar"] - res["ByPic"]["pic"]) <= 2, res["ByPic"])
@@ -23,6 +23,7 @@ with sync_playwright() as p:
         rec(f"T5 [{size}] Bar under picture / TOC tag", res["Under"]["after"] != "none" and "TOC" in res["Tag"]["after"], (res["Under"], res["Tag"]))
         rec(f"T7 [{size}] Glow + bar by picture: picture-high bar and amber glow", abs(res["GlowBar"]["bar"] - res["GlowBar"]["pic"]) <= 2 and "245, 185, 66" in res["GlowBar"]["sh"], res["GlowBar"])
         rec(f"T8 [{size}] Glow + bar + amber progress: count bar turns amber", res["Amber"]["prog"] == "rgb(245, 185, 66)" and res["GlowBar"]["prog"] != "rgb(245, 185, 66)", (res["Amber"], res["GlowBar"]["prog"]))
+        nb = res["NoBar"]; rec(f"T9 [{size}] Glow + amber progress, no bar: no bar, glow, amber fill + count, light amber track, picture lines up", nb["bar"] == 0 and "245, 185, 66" in nb["sh"] and nb["prog"] == "rgb(245, 185, 66)" and nb["count"] == "rgb(245, 185, 66)" and "245, 185, 66, 0.18" in nb["track"] and nb["left"] == pg.evaluate("Math.round(document.querySelectorAll('.p2list .p2v')[1].getBoundingClientRect().left)"), nb)
         rec(f"T6 [{size}] no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed")
