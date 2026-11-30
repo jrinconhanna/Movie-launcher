@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Player test · Movie Launcher</title>
+<style>
+/* 30 Nov spike: the launcher's own player, streaming through Jellyfin (hidden backend). Not linked from the launcher. */
+:root { --bg:#0b0b0c; --surface:#1c1c1e; --fg:#f2f1ee; --muted:#9a9893; --line:#262628; --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif; color-scheme:dark; }
+* { box-sizing:border-box; min-width:0; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 var(--font); padding:calc(14px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 40px max(14px, env(safe-area-inset-left)); max-width:760px; margin-inline:auto; }
+h1 { font-size:22px; margin:4px 0 2px; } .sub { color:var(--muted); font-size:13px; margin:0 0 16px; }
+.box { background:var(--surface); border-radius:14px; padding:14px; margin:0 0 14px; }
+label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
+input { width:100%; font:16px var(--font); padding:10px 12px; border-radius:10px; border:1px solid #333; background:#111; color:var(--fg); }
+button { font:600 14px var(--font); border:0; border-radius:999px; padding:10px 16px; background:#f2f1ee; color:#111; cursor:pointer; min-height:40px; }
+button.ghost { background:#2a2a2e; color:var(--fg); } button:disabled { opacity:.4; }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+video { width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; display:block; }
+.t { font-weight:600; } .m { color:var(--muted); font-size:13px; }
+.res { font-size:13px; margin-top:6px; white-space:pre-line; } .ok { color:#5fbf86; } .bad { color:#e5645a; } .wait { color:var(--muted); }
+#log { font:12px ui-monospace,Menlo,monospace; color:var(--muted); white-space:pre-wrap; max-height:220px; overflow:auto; background:#111; border-radius:10px; padding:10px; }
+.hide { display:none; }
+</style>
+</head>
+<body>
+<h1>Player test</h1>
+<p class="sub">The launcher's own player, playing your files through Jellyfin on Whatbox. Nothing here changes your library.</p>
+
+<div class="box" id="login">
+  <div class="t">1 · Connect to Jellyfin (once per device)</div>
+  <label for="srv">Jellyfin address (from Whatbox)</label><input id="srv" placeholder="https://…" autocomplete="url" inputmode="url">
+  <label for="usr">Jellyfin username</label><input id="usr" autocomplete="username" autocapitalize="off">
+  <label for="pw">Jellyfin password</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="row"><button id="go">Connect</button><span class="m" id="lmsg"></span></div>
+  <p class="m">Only a sign-in key is kept on this device (like the Trakt login); the password isn't saved.</p>
+</div>
+
+<div class="box hide" id="who"><div class="row" style="margin:0"><span class="m" id="whotxt"></span><button class="ghost" id="out">Disconnect</button></div></div>
+
+<div class="box hide" id="playerbox">
+  <div class="t" id="nowt">Pick a test below</div><div class="m" id="nowm"></div>
+  <div style="margin-top:10px"><video id="v" controls playsinline preload="metadata" x-webkit-airplay="allow"></video></div>
+</div>
+
+<div id="tests"></div>
+
+<div class="box hide" id="logbox"><div class="row" style="margin:0 0 8px"><span class="t">Results</span><button class="ghost" id="copy">Copy for Claude</button></div><div id="log"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+<script>
+{
+const TESTS = [
+  { k: 'movie', q: 'Apollo 13', why: 'Movie · mp4 that should play as is' },
+  { k: 'toc', q: 'Managing People', why: 'TOC talk (GSP 7) · mp4' },
+  { k: 'opus', q: 'Oddworld Inhabitants', why: 'Doc with Opus audio (Icons 1x01)' },
+  { k: 'mkv', q: 'Grand Coulee Dam', why: 'Doc in mkv (Modern Marvels 1x01)' },
+  { k: 'avi', q: 'Alfredo Di Stefano', why: 'Old avi (Real Madrid 100 años)' }
+];
+const $ = id => document.getElementById(id), v = $('v');
+const LS = { get(k) { try { return JSON.parse(localStorage.getItem('jf_' + k)); } catch (e) { return null; } }, set(k, x) { try { localStorage.setItem('jf_' + k, JSON.stringify(x)); } catch (e) {} }, del(k) { try { localStorage.removeItem('jf_' + k); } catch (e) {} } };
+let S = LS.get('s'); /* {srv, token, uid, name} */
+let dev = LS.get('dev'); if (!dev) { dev = 'ml-' + Math.random().toString(36).slice(2, 10); LS.set('dev', dev); }
+const AUTH = t => 'MediaBrowser Client="Movie Launcher", Device="' + (/iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : 'Mac') + '", DeviceId="' + dev + '", Version="0.1"' + (t ? ', Token="' + t + '"' : '');
+const lines = [];
+function log(s) { lines.push(new Date().toTimeString().slice(0, 8) + '  ' + s); $('log').textContent = lines.join('\n'); $('logbox').classList.remove('hide'); }
+async function api(path, opt = {}) {
+  const r = await fetch(S.srv + path, Object.assign({}, opt, { headers: Object.assign({ 'Authorization': AUTH(S.token), 'Content-Type': 'application/json' }, opt.headers || {}) }));
+  if (!r.ok) throw new Error(r.status + ' ' + r.statusText);
+  return r.status === 204 ? null : r.json().catch(() => null);
+}
+function showWho() {
+  const on = !!(S && S.token); $('login').classList.toggle('hide', on); $('who').classList.toggle('hide', !on); $('playerbox').classList.toggle('hide', !on);
+  if (on) $('whotxt').textContent = 'Connected as ' + S.name + ' · ' + S.srv.replace(/^https?:\/\//, '');
+  renderTests();
+}
+$('go').onclick = async () => {
+  const srv = $('srv').value.trim().replace(/\/+$/, ''), u = $('usr').value.trim(), p = $('pw').value;
+  if (!/^https?:\/\//.test(srv) || !u) { $('lmsg').textContent = 'Address and username are needed'; return; }
+  $('lmsg').textContent = 'Connecting…';
+  try {
+    const r = await fetch(srv + '/Users/AuthenticateByName', { method: 'POST', headers: { 'Authorization': AUTH(), 'Content-Type': 'application/json' }, body: JSON.stringify({ Username: u, Pw: p }) });
+    if (!r.ok) throw new Error(r.status === 401 ? 'wrong username or password' : r.status + ' ' + r.statusText);
+    const d = await r.json(); S = { srv, token: d.AccessToken, uid: d.User.Id, name: d.User.Name }; LS.set('s', S); $('pw').value = ''; $('lmsg').textContent = ''; log('Connected to ' + srv + ' as ' + S.name); showWho();
+  } catch (e) { $('lmsg').textContent = 'Could not connect: ' + e.message; log('Connect failed: ' + e.message); }
+};
+$('out').onclick = () => { LS.del('s'); S = null; stopReport(); v.removeAttribute('src'); v.load(); showWho(); };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(navigator.userAgent + '\n' + lines.join('\n')); $('copy').textContent = 'Copied'; } catch (e) { $('copy').textContent = 'Select the text and copy'; } setTimeout(() => $('copy').textContent = 'Copy for Claude', 2000); };
+
+const found = {}, result = {};
+function renderTests() {
+  const on = !!(S && S.token);
+  $('tests').innerHTML = TESTS.map(t => '<div class="box" data-k="' + t.k + '"><div class="t"></div><div class="m"></div><div class="res wait"></div><div class="row">' +
+    '<button data-m="hls"' + (on ? '' : ' disabled') + '>Play</button><button class="ghost" data-m="direct"' + (on ? '' : ' disabled') + '>Direct file</button><button class="ghost" data-m="audio"' + (on ? '' : ' disabled') + '>Audio only</button></div></div>').join('');
+  TESTS.forEach(t => { const b = document.querySelector('[data-k="' + t.k + '"]'); b.querySelector('.t').textContent = t.q; b.querySelector('.m').textContent = t.why; b.querySelector('.res').textContent = result[t.k] || (on ? 'Not tried yet' : 'Connect first');
+    b.querySelectorAll('button').forEach(x => x.onclick = () => play(t, x.dataset.m)); });
+}
+function setRes(k, txt, cls) { result[k] = txt; const r = document.querySelector('[data-k="' + k + '"] .res'); if (r) { r.textContent = txt; r.className = 'res ' + cls; } }
+async function find(t) {
+  if (found[t.k]) return found[t.k];
+  const d = await api('/Users/' + S.uid + '/Items?Recursive=true&Limit=5&Fields=MediaSources,Path&IncludeItemTypes=Movie,Episode,Video&searchTerm=' + encodeURIComponent(t.q));
+  const it = d && d.Items && d.Items[0]; if (!it) throw new Error('not found in Jellyfin (library still scanning?)');
+  const full = await api('/Users/' + S.uid + '/Items/' + it.Id); return (found[t.k] = full);
+}
+let hls = null, rep = null, cur = null;
+function stopReport() { if (rep) clearInterval(rep); rep = null; if (cur) { report('Stopped'); cur = null; } }
+function ticks() { return Math.round((v.currentTime || 0) * 1e7); }
+function report(kind) { if (!cur) return; api('/Sessions/Playing' + (kind === 'Start' ? '' : '/' + kind), { method: 'POST', body: JSON.stringify({ ItemId: cur.id, MediaSourceId: cur.ms, PositionTicks: ticks(), IsPaused: v.paused, PlayMethod: cur.method, PlaySessionId: cur.ps, CanSeek: true }) }).catch(e => log('Report ' + kind + ' failed: ' + e.message)); }
+async function play(t, mode) {
+  stopReport(); if (hls) { hls.destroy(); hls = null; }
+  setRes(t.k, 'Looking it up…', 'wait');
+  let it; try { it = await find(t); } catch (e) { setRes(t.k, '✕ ' + e.message, 'bad'); log(t.q + ': ' + e.message); return; }
+  const ms = (it.MediaSources && it.MediaSources[0]) || { Id: it.Id }, src = ms.MediaStreams || [], vs = src.find(s => s.Type === 'Video'), as = src.filter(s => s.Type === 'Audio');
+  const info = (ms.Container || '?') + ' · video ' + (vs ? vs.Codec : '?') + ' · audio ' + (as.map(a => a.Codec).join('+') || '?');
+  const ps = 'ml' + Date.now(), key = 'api_key=' + encodeURIComponent(S.token);
+  let url, method = mode === 'direct' ? 'DirectPlay' : 'Transcode';
+  if (mode === 'direct') url = S.srv + '/Videos/' + it.Id + '/stream?static=true&MediaSourceId=' + ms.Id + '&' + key;
+  else if (mode === 'audio') url = S.srv + '/Audio/' + it.Id + '/universal?UserId=' + S.uid + '&MediaSourceId=' + ms.Id + '&Container=mp3,aac,m4a&AudioCodec=aac&TranscodingContainer=ts&TranscodingProtocol=hls&MaxStreamingBitrate=192000&PlaySessionId=' + ps + '&' + key;
+  else url = S.srv + '/Videos/' + it.Id + '/master.m3u8?MediaSourceId=' + ms.Id + '&VideoCodec=h264,hevc&AudioCodec=aac,mp3&AudioStreamIndex=' + (as[0] ? as[0].Index : 1) + '&SegmentContainer=mp4&MaxStreamingBitrate=8000000&PlaySessionId=' + ps + '&' + key;
+  const resume = (it.UserData && it.UserData.PlaybackPositionTicks) || 0;
+  $('nowt').textContent = it.Name + (it.SeriesName ? ' · ' + it.SeriesName : ''); $('nowm').textContent = { hls: 'Play (Jellyfin decides: as is or converted)', direct: 'Direct file, no Jellyfin conversion', audio: 'Audio only' }[mode] + ' · ' + info + (resume ? ' · resumes at ' + Math.round(resume / 6e8) + ' min' : '');
+  setRes(t.k, 'Loading… (' + info + ')', 'wait'); log(t.q + ' · ' + mode + ' · ' + info);
+  const t0 = Date.now(); let settled = false;
+  const ok = () => { if (settled) return; settled = true; const s = ((Date.now() - t0) / 1000).toFixed(1); setRes(t.k, '✓ Plays (' + mode + ', started in ' + s + ' s) · ' + info, 'ok'); log(t.q + ' · ' + mode + ' · ✓ playing after ' + s + ' s'); };
+  const bad = msg => { if (settled) return; settled = true; setRes(t.k, '✕ Did not play (' + mode + '): ' + msg + ' · ' + info, 'bad'); log(t.q + ' · ' + mode + ' · ✕ ' + msg); };
+  v.onplaying = ok; v.onerror = () => bad((v.error && ('media error ' + v.error.code)) || 'error');
+  v.onloadedmetadata = () => { if (resume && mode !== 'audio') { try { v.currentTime = resume / 1e7; } catch (e) {} } };
+  const useNative = v.canPlayType('application/vnd.apple.mpegurl') || mode === 'direct';
+  if (useNative) { v.src = url; } else if (window.Hls && Hls.isSupported()) { hls = new Hls(); hls.loadSource(url); hls.attachMedia(v); hls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) bad('hls ' + d.details); }); } else { v.src = url; }
+  cur = { id: it.Id, ms: ms.Id, method, ps };
+  v.play().catch(e => log('Tap ▶ on the video to start (' + e.name + ')'));
+  report('Start'); rep = setInterval(() => report('Progress'), 10000);
+  v.onpause = () => report('Progress'); v.onended = () => stopReport();
+  setTimeout(() => { if (!settled && !v.paused) ok(); }, 15000);
+}
+window.addEventListener('pagehide', stopReport);
+if (S && S.srv) $('srv').value = S.srv;
+showWho();
+}
+</script>
+</body>
+</html>
