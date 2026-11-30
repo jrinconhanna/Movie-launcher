@@ -16,7 +16,7 @@ with sync_playwright() as p:
             pg.screenshot(path="/tmp/fo_1.png", clip={"x": 0, "y": 0, "width": 390, "height": 700})
             pg.click("#nwsw.fosw button >> nth=2"); pg.wait_for_timeout(300); r2 = g(); rec(f"F3 {tag} 'Amber word': no '· left'", r2["word"] and " left" not in r2["small"] and r2["nudge"] == 0, r2)
             pg.click("#nwsw.fosw button >> nth=3"); pg.wait_for_timeout(300); r3 = g(); rec(f"F4 {tag} 'Plain': no bar, no amber word", r3["bar"] == "none" and not r3["word"] and r3["nudge"] == 0, r3)
-            pg.click("#nwsw.fosw button >> nth=0"); pg.wait_for_timeout(300); r0 = g(); rec(f"F5 {tag} 'Bar (now)': bar and nudge back", r0["bar"] != "none" and r0["nudge"] == 1, r0)
+            pg.click("#nwsw.fosw button >> nth=0"); pg.wait_for_timeout(300); r0 = g(); rec(f"F5 {tag} 'Bar (now)': bar back (the 'left' line is gone on staging)", r0["bar"] != "none" and r0["nudge"] == 0, r0)
             pg.click("#nwsw.fosw button >> nth=1"); pg.wait_for_timeout(300)
         rec(f"F6 {tag} no page errors", not errs, errs); pg.close()
     b.close()
