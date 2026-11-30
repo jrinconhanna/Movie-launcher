@@ -75,6 +75,7 @@ with sync_playwright() as p:
         rec(f"D20 [{size}] Next: chips stay at the top after scrolling down, and tappable", stk['sy'] > 100 and abs(stk['top'] - stk['hb']) < 12 and stk['hit'], stk)
         # D21 (staging 24 Nov, phone): Next's chips sit exactly like Discover's: same height at rest and stuck, same gap, run to the screen edge
         G = "s=>{const b=[...document.querySelectorAll(s)].filter(e=>e.offsetParent); const r=b.map(e=>e.getBoundingClientRect()); const c=b[0].parentElement.getBoundingClientRect(); return {top:Math.round(r[0].top), left:Math.round(r[0].left), gap:Math.round(r[1].left-r[0].right), edge:Math.round(c.right)}}"
+        pg.evaluate("document.querySelector('.p2chips').scrollLeft=0"); pg.wait_for_timeout(100)  # 30 Nov: the bar now slides a chip past the edge into view; measure the layout from the start of the bar
         stuck = pg.evaluate(G, ".p2chips button") if size == "phone" else None
         if size == "phone":
           pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(150); rest = pg.evaluate(G, ".p2chips button")
