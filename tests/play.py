@@ -122,6 +122,20 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(800)
             rec("P17 step 4: closing before the end marks nothing", not posts and not pg.evaluate("localStorage.getItem('jfnext2')||''").strip("{}"), posts)
         rec(f"P18 step 4 [{case}]: no page errors", not errs, errs); pg.close()
+    # 1 Dec (staging): marking the next episode watched on the series page moves Watching to the episode after it
+    pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf)
+    pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"');" % json.dumps(json.dumps(S)))
+    pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
+    row = pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first; t0 = row.inner_text()
+    m = __import__("re").search(r"S(\d+) E(\d+)", t0); s0, e0 = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+    bx = row.bounding_box(); pg.mouse.click(bx["x"] + bx["width"] * 0.7, bx["y"] + bx["height"] / 2, button="right"); pg.wait_for_timeout(200)
+    pg.evaluate("[...document.querySelectorAll('#p2menu button')].find(b=>b.textContent==='↗ Open series').click()"); pg.wait_for_timeout(800)
+    ok = pg.evaluate("(()=>{var r=document.querySelector('.sp-row.next');if(!r)return false;r.querySelector('.sp-pic .more').click();var b=[...document.querySelectorAll('.sp-pic .ic.open .opts button')].find(b=>b.title==='Mark watched');if(!b)return false;b.click();return true})()"); pg.wait_for_timeout(400)
+    pg.evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith('Watching')).click()"); pg.wait_for_timeout(500)
+    t1 = pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text=t0.split("\n")[-2] if "\n" in t0 else "SERIES").first.inner_text() if m else ""
+    rec("P34 staging: marking the next episode watched on the series page moves Watching to the episode after it", ok and f"S{s0} E{e0+1}" in t1, (ok, t0[:80], t1[:80]))
+    rec("P35 no page errors", not errs, errs); pg.close()
     # counter reads the live Trakt list when the phone has it (no token here, so the saved list stays)
     pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     LV = {"se": {}, "s": {}}

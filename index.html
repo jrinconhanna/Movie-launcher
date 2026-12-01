@@ -302,7 +302,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
   var LEARN = true; // V2.3 live 10 Nov (was the ?v23 preview)
   var V24 = !/[?&]v23\b/.test(location.search); if (V24) document.documentElement.classList.add('v24'); // V2.4 live 11 Nov (?v23 shows the old view for comparison)
   var PROTO = /[?&]proto\b/.test(location.search); // V2.4.2 prototype: subscribe to folders, one channel each on Watching (this device only)
-  var BUILT = '2026-12-01 17:15'; /* set on every commit by the pre-commit hook; staging compares it to spot a newer version */ var STAGE = /[?&](staging|next)\b/.test(location.search); var NEXT = true; /* V2.4.2 live 18 Nov on Javier's go: what was staging-only is on for everyone; STAGE (?staging) is for the next release */ if (NEXT) document.documentElement.classList.add('isstg'); document.documentElement.classList.add('stg2'); /* 24–25 Nov tweaks: live 25 Nov on Javier's go */ var NWT = true, NWTP = STAGE && /[?&]nwt\b/.test(location.search); /* titles live 25 Nov; staging 25 Nov: Next heading '▶ On Watching' in white (owv2); &nwt adds the Before/After pill */ document.documentElement.classList.add('nwtB'); { var owB = true; /* live 25 Nov on Javier's go */ if (NWTP) try { owB = sessionStorage.getItem('nwt') !== 'a'; } catch (e) {} document.documentElement.classList.toggle('owv2', owB); } /* ?staging = preview of what's built but not live yet (?next kept as old alias) */ var NOTAP = NEXT; /* staging 17 Nov: Discover posters don't play; set to true on Javier's go */ var B2 = true; /* mini player, phone tabs at the bottom with icons, quieter TOC frame: live 14 Nov on Javier's go */ if (B2) document.documentElement.classList.add('pvnext'); // V2.4.1 preview (Lean onward): items flagged next only show with ?next until Javier says go
+  var BUILT = '2026-12-01 17:25'; /* set on every commit by the pre-commit hook; staging compares it to spot a newer version */ var STAGE = /[?&](staging|next)\b/.test(location.search); var NEXT = true; /* V2.4.2 live 18 Nov on Javier's go: what was staging-only is on for everyone; STAGE (?staging) is for the next release */ if (NEXT) document.documentElement.classList.add('isstg'); document.documentElement.classList.add('stg2'); /* 24–25 Nov tweaks: live 25 Nov on Javier's go */ var NWT = true, NWTP = STAGE && /[?&]nwt\b/.test(location.search); /* titles live 25 Nov; staging 25 Nov: Next heading '▶ On Watching' in white (owv2); &nwt adds the Before/After pill */ document.documentElement.classList.add('nwtB'); { var owB = true; /* live 25 Nov on Javier's go */ if (NWTP) try { owB = sessionStorage.getItem('nwt') !== 'a'; } catch (e) {} document.documentElement.classList.toggle('owv2', owB); } /* ?staging = preview of what's built but not live yet (?next kept as old alias) */ var NOTAP = NEXT; /* staging 17 Nov: Discover posters don't play; set to true on Javier's go */ var B2 = true; /* mini player, phone tabs at the bottom with icons, quieter TOC frame: live 14 Nov on Javier's go */ if (B2) document.documentElement.classList.add('pvnext'); // V2.4.1 preview (Lean onward): items flagged next only show with ?next until Javier says go
 
   var libLM = null; /* Last-Modified of the library.json this page loaded */
   /* staging 17 Nov: "New version · tap to reload" pill. Checks quietly on return to the page and every 30 s; never reloads by itself. */
@@ -738,9 +738,9 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
   }
   function go(u) { (window.__go || function (x) { location.href = x; })(u); }
   function playLearn(v) {
-    notePlay('v:' + lid(v));
     var jid = STAGE && typeof PLAYON !== 'undefined' && PLAYON && JF && JF.st === 'ok' && JF.lmap && JF.lmap[v.key]; /* V3.3 (staging): linked Tech videos play inside */
-    if (jid) { jfPlay({ title: v.title, kind: 'learn', key: v.key, v: v }, jid); return; }
+    if (jid) { jfPlay({ title: v.title, kind: 'learn', key: v.key, v: v }, jid); notePlay('v:' + lid(v)); return; }
+    notePlay('v:' + lid(v));
     // V2.4: copy the file name (e.g. "2001-05 - WWDC"), unique in Infuse where titles repeat
     var q = V24 && v.v24 && v.file ? v.file.replace(/\.[^.\/]+$/, '') : v.title;
     copyText(q).then(function (ok) {
@@ -999,7 +999,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
       if (it.kind === 'movie') { var pc = paused[it.key]; return { t: it.title, m: year(it) + (it.category ? ' · ' + it.category : ''), c: pc != null ? Math.round(pc) + '%' : '', v: pc || 0, badge: NEXT ? (tl ? tl.left : it.rt ? fmtLen(it.rt) : '') : (pc != null ? Math.round(pc) + '%' : '') }; }
       return { t: it.title, m: it.category || '', c: '', v: 0 }; }
     var f = r.f; return { t: f.next ? f.next.title : 'All watched', m: f.where, n: f.done, of: f.total, c: f.done + '/' + f.total, v: 0, badge: f.next ? (STAGE ? (f.next.category === 'TOC' ? 'E' : '') + (f.vids.indexOf(f.next) + 1) : (f.vids.indexOf(f.next) + 1) + '/' + f.total) : '' }; } /* staging 1 Dec: picture shows just the position (7), E7 for TOC episodes; the line below already counts 2/20 */
-  function p2Play(r) { if (r.it) { notePlay('i:' + sid(r.it)); playIt(r.it); } else if (r.f.next) playLearn(r.f.next); }
+  function p2Play(r) { if (r.it) { playIt(r.it); notePlay('i:' + sid(r.it)); } else if (r.f.next) playLearn(r.f.next); } /* 1 Dec: play first, inside the tap (iOS full screen), then redraw */
   function p2Move(k, id, to) { var L = p2.lists[k], i = L.indexOf(id); if (i < 0) return; L.splice(i, 1); if (to === 'top') L.unshift(id); else if (to === 'bottom') L.push(id); else if (to === 'park') L.splice(Math.min(P2P[k], L.length), 0, id); else if (to === 'up') L.splice(Math.max(0, i - 1), 0, id); else if (typeof to === 'number') L.splice(to, 0, id); p2Save(); }
   function p2Leave(k, id, how) { if (how === 'finished' && lastPlay) { var lr = p2Res(id); if (lr && (lr.it ? lastPlay.k === 'i:' + sid(lr.it) : lr.f && lr.f.vids && lr.f.vids.some(function (v) { return lastPlay.k === 'v:' + lid(v); }))) { lastPlay = null; lsSet('lastplay', null); } } var L = p2.lists[k], i = L.indexOf(id), nx = L[P2P[k]]; var nr = nx && p2Res(nx), nm = nr ? (nr.it ? nr.it.title : nr.f.name) : '';
     if (how === 'park') p2Move(k, id, 'park'); else { L.splice(i, 1); p2Save(); }
@@ -1225,7 +1225,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
   function markEp(it, sn, e, on) {
     if (on && p2 && p2.pin && p2.pin['i:' + it.key] && +p2.pin['i:' + it.key].s === +sn && p2.pin['i:' + it.key].e === e) { delete p2.pin['i:' + it.key]; p2Save(); } /* watching the pinned episode clears the pin (re-watch too) */ /* staging 17 Nov: mark one episode watched / not watched, saved to Trakt (Infuse reads it) */
     live = live || {}; live.se = live.se || {}; var W = live.se[it.tmdb] = live.se[it.tmdb] || {}, L = W[sn] = (W[sn] || []).map(Number), i = L.indexOf(e);
-    if (on && i < 0) L.push(e); if (!on && i >= 0) L.splice(i, 1); try { localStorage.setItem('trakt-live', JSON.stringify(live)); } catch (x) {} render();
+    if (on && i < 0) L.push(e); if (!on && i >= 0) L.splice(i, 1); try { localStorage.setItem('trakt-live', JSON.stringify(live)); } catch (x) {} if (STAGE) try { jfAdvance(it, +sn, e, on); } catch (x) {} render();
     var word = on ? 'E' + e + ' marked watched' : 'E' + e + ' marked not watched';
     if (!tok) { toast(word + ' on this device \u00b7 connect Trakt to save it'); return; }
     toast(word + ' \u00b7 saving to Trakt\u2026');
@@ -1501,6 +1501,17 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
     job = tapi('/sync/history', 'POST', body).then(function (r) { if (!r.ok) throw new Error(r.status); jfTr('saved'); });
     job.catch(function (e) { jfTr('failed (' + e.message + ')'); toast(lbl + ' watched here · couldn’t save to Trakt (' + e.message + ')', undo, 5000); });
   }
+  function jfAdvance(it, s, e, on) { /* staging 1 Dec: an episode marked watched anywhere moves the series to its next unwatched episode I have; unmarking it brings it back */
+    if (!it || it.kind !== 'tv') return; var ne = it._ne0 !== undefined && it._ne0 ? it._ne0 : it.next_ep, cur = it.next_ep || ne;
+    if (!on) { var o = jfNext[it.key]; if (o && o.f[0] === s && o.f[1] === e) { delete jfNext[it.key]; lsSet('jfnext2', jfNext); if (it._lib0 !== undefined) { it.next_ep = it._lib0; if (it._ne0 !== undefined) it._ne0 = it._lib0; } } return; }
+    if (!cur || cur.s !== s || cur.e !== e) return; /* only when the one shown as next gets marked */
+    if (!JF || !JF.eps || !JF.eps[it.key]) return; /* needs the episode list from Jellyfin */
+    var W = ((live && live.se) || {})[it.tmdb] || {}, seen = function (a) { return (W[a[0]] || []).map(Number).indexOf(a[1]) >= 0; }, nx = jfNextAfter(it.key, s, e);
+    while (nx && seen(nx)) nx = jfNextAfter(it.key, nx[0], nx[1]);
+    if (it._lib0 === undefined) it._lib0 = it._ne0 !== undefined ? it._ne0 : cur;
+    var nv = nx ? { s: nx[0], e: nx[1], name: '', rt: 0, sn: nx[0] === s ? cur.sn : 0, sw: (W[nx[0]] || []).length } : null;
+    jfNext[it.key] = nx ? { f: [s, e], n: nv } : { f: [s, e], fin: 1 }; lsSet('jfnext2', jfNext); jfNextApply();
+    if (nx) jfEpInfo(it, nx[0], nx[1]).then(function (x) { var o2 = jfNext[it.key]; if (!o2 || !o2.n || o2.n.s !== nx[0] || o2.n.e !== nx[1]) return; o2.n.name = x.name; o2.n.rt = x.rt; o2.n.still = x.still; if (x.sn) o2.n.sn = x.sn; lsSet('jfnext2', jfNext); jfNextApply(); render(); }); }
   function jfBars() { /* V3.3 (staging): thin red bar on the picture = how far I got (positions from Jellyfin) */
     if (!STAGE || !JF || JF.st !== 'ok' || !JF.pos) return;
     document.querySelectorAll('.p2r[data-id], .nowc[data-id]').forEach(function (el) { var r = p2Res(el.dataset.id), jid = null;
