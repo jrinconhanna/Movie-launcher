@@ -1,0 +1,53 @@
+# Fast area test (1 Dec, V3.2 step 3): ?staging&play opens the launcher's own player for linked titles; Infuse otherwise
+import http.server, socketserver, threading, json, os
+from playwright.sync_api import sync_playwright
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+class Q(http.server.SimpleHTTPRequestHandler):
+    def __init__(s, *a, **k): super().__init__(*a, directory=ROOT, **k)
+    def log_message(s, *a): pass
+srv = socketserver.TCPServer(("127.0.0.1", 0), Q); P = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+R = []
+def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
+lib = json.load(open(ROOT + "/library.json", encoding="utf-8"))["items"]
+RT = {"movie": "z- Other/1- Movies/", "doc": "2- Docu-series/", "tv": "z- Other/2- TV Series/"}
+base = "/home/javierrincon/files/Javi/"; fake = []
+for i, it in enumerate(lib):
+    pre, rel = it["key"].split("|", 1)
+    if pre not in RT: continue
+    if it["kind"] == "tv":
+        ne = it.get("next_ep") or {"s": 1, "e": 1}
+        fake.append({"Id": f"e{i}", "Path": base + RT[pre] + rel + f"/x - {ne['s']:02d}x{ne['e']:02d} - Ep.mkv"})
+    else: fake.append({"Id": f"m{i}", "Path": base + RT[pre] + rel})
+S = {"srv": "https://jf.test", "token": "tok", "uid": "u1", "name": "javierrincon"}
+def jf(r):
+    u = r.request.url
+    if "/Items/" in u and "Recursive" not in u: body = {"Id": u.rsplit("/", 1)[-1], "MediaSources": [{"Id": "ms1", "MediaStreams": [{"Type": "Audio", "Index": 1}]}], "UserData": {"PlaybackPositionTicks": 0}}
+    elif "Recursive" in u: body = {"Items": fake}
+    else: body = {}
+    r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}, body=json.dumps(body))
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    for size, vp in [("desktop", {"width": 1280, "height": 900}), ("phone", {"width": 390, "height": 844})]:
+        for q, inside in [("?staging&play", True), ("?staging", False)]:
+            pg = b.new_page(viewport=vp); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf); pg.route("**/hls.min.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body="window.Hls=function(){};Hls.isSupported=function(){return true};Hls.Events={ERROR:'e'};Hls.prototype.loadSource=function(u){window.__hlsUrl=u};Hls.prototype.attachMedia=function(){};Hls.prototype.on=function(){};Hls.prototype.destroy=function(){};"))
+            pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); window.__go=function(u){window.__went=u};" % json.dumps(json.dumps(S)))
+            pg.goto(f"http://127.0.0.1:{P}/index.html" + q); pg.wait_for_timeout(4500)
+            row = pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first
+            if not row.count(): rec(f"P0 [{size}] a Watching row to tap", False); pg.close(); continue
+            row.click(); pg.wait_for_timeout(1500)
+            ov = pg.evaluate("!!document.getElementById('plov')"); went = pg.evaluate("window.__went || ''")
+            url = pg.evaluate("(document.querySelector('#plov video')||{}).src || window.__hlsUrl || ''")
+            if inside:
+                rec(f"P1 [{size}] &play: tap opens the launcher's own player", ov and not went, (ov, went))
+                rec(f"P2 [{size}] it streams through Jellyfin with AAC and the sign-in", "master.m3u8" in url and "AudioCodec=aac&" in url and "ApiKey=tok" in url, url[:160])
+                rec(f"P3 [{size}] the Infuse / Inside pill is there", pg.evaluate("!!document.getElementById('plpill')"))
+                pg.evaluate("var x=document.querySelector(\"#plov .plx\"); x && x.click()"); pg.wait_for_timeout(300)
+                rec(f"P4 [{size}] close button returns to the page", not pg.evaluate("!!document.getElementById('plov')"))
+            else:
+                rec(f"P5 [{size}] plain staging: tap still opens Infuse", went.startswith("infuse://") and not ov, (went, ov))
+                rec(f"P6 [{size}] plain staging: no pill", not pg.evaluate("!!document.getElementById('plpill')"))
+            rec(f"P7 [{size}] no page errors", not errs, errs); pg.close()
+    b.close()
+print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)
