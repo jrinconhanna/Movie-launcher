@@ -136,6 +136,20 @@ with sync_playwright() as p:
     t1 = pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text=t0.split("\n")[-2] if "\n" in t0 else "SERIES").first.inner_text() if m else ""
     rec("P34 staging: marking the next episode watched on the series page moves Watching to the episode after it", ok and f"S{s0} E{e0+1}" in t1, (ok, t0[:80], t1[:80]))
     rec("P35 no page errors", not errs, errs); pg.close()
+    # 1 Dec (staging): row menu '✓ Mark watched · next episode' marks only that episode; the series stays with the next one
+    pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf)
+    pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"');" % json.dumps(json.dumps(S)))
+    pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
+    row = pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first; t0 = row.inner_text()
+    m = __import__("re").search(r"S(\d+) E(\d+)", t0); s0, e0 = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+    ttl = [l for l in t0.split("\n") if l.strip()][-2] if m else ""
+    bx = row.bounding_box(); pg.mouse.click(bx["x"] + bx["width"] * 0.7, bx["y"] + bx["height"] / 2, button="right"); pg.wait_for_timeout(200)
+    has = pg.evaluate("[...document.querySelectorAll('#p2menu button')].some(b=>b.textContent==='✓ Mark watched · next episode')")
+    pg.evaluate("var b=[...document.querySelectorAll('#p2menu button')].find(b=>b.textContent==='✓ Mark watched · next episode'); b&&b.click()"); pg.wait_for_timeout(500)
+    t1 = pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text=ttl).first.inner_text() if ttl else ""
+    rec("P38 staging: row menu '✓ Mark watched · next episode' -> same series, next episode", has and f"S{s0} E{e0+1}" in t1, (has, t0[:80], t1[:80]))
+    rec("P39 no page errors", not errs, errs); pg.close()
     # 1 Dec (staging): an episode already watched in Trakt (marked earlier, anywhere) is skipped: Watching shows the next unwatched one
     pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     LV2 = {"se": {}, "s": {}}
