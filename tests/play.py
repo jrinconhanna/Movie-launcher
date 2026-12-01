@@ -136,6 +136,19 @@ with sync_playwright() as p:
     t1 = pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text=t0.split("\n")[-2] if "\n" in t0 else "SERIES").first.inner_text() if m else ""
     rec("P34 staging: marking the next episode watched on the series page moves Watching to the episode after it", ok and f"S{s0} E{e0+1}" in t1, (ok, t0[:80], t1[:80]))
     rec("P35 no page errors", not errs, errs); pg.close()
+    # 1 Dec (staging): an episode already watched in Trakt (marked earlier, anywhere) is skipped: Watching shows the next unwatched one
+    pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    LV2 = {"se": {}, "s": {}}
+    for x in lib:
+        ne1 = x.get("next_ep")
+        if x["kind"] == "tv" and x.get("tmdb") and ne1: LV2["se"][str(x["tmdb"])] = {str(ne1["s"]): [ne1["e"]]}
+    pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf)
+    pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); localStorage.setItem('trakt-live', %s);" % (json.dumps(json.dumps(S)), json.dumps(json.dumps(LV2))))
+    pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
+    rw = pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.inner_text()
+    it0 = next((x for x in lib if x["kind"] == "tv" and x.get("next_ep") and x["title"] in rw), None)
+    rec("P36 staging: next episode already watched in Trakt -> Watching shows the one after it", bool(it0) and f"S{it0['next_ep']['s']} E{it0['next_ep']['e']+1}" in rw, rw[:120])
+    rec("P37 no page errors", not errs, errs); pg.close()
     # counter reads the live Trakt list when the phone has it (no token here, so the saved list stays)
     pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     LV = {"se": {}, "s": {}}
