@@ -76,6 +76,10 @@ with sync_playwright() as p:
      rec("P14 [iPhone] if iOS refuses: a big ▶ that goes back to full screen", rb and pg.evaluate("window.__efs||0") >= 1 and ex() and not pg.evaluate("!!document.querySelector('#plov .plrs')"))
      pg.evaluate("__setM('inline')"); pg.wait_for_timeout(300)
      rec("P9 [iPhone] Done in full screen closes it and you're back home", not ex() and not pg.evaluate("window.__went || ''"))
+     pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(300)  # 1 Dec: a 2nd play in the same Safari session
+     rec("P41 [iPhone] a 2nd play reuses the same video element (iOS opens its player only for that one)", pg.evaluate("!!document.getElementById('plov') && document.querySelector('#plov video') === window.__jfV") and 'master.m3u8' in pg.evaluate("window.__playSrc||''"))
+     pg.evaluate("__setM('fullscreen')"); pg.evaluate("__setM('inline')"); pg.wait_for_timeout(300)
+     rec("P42 [iPhone] Done on the 2nd play closes it, the element stays parked for next time", not pg.evaluate("!!document.getElementById('plov')") and pg.evaluate("!!document.querySelector('#jfvpark video')"))
      rec("P10 [iPhone] no page errors", not errs, errs); ctx.close()
     # step 4: played to the very end -> Trakt gets that episode, the slot moves to the next one; closing early marks nothing
     posts = []; hq = []; NOF = False
