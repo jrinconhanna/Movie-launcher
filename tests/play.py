@@ -92,11 +92,15 @@ with sync_playwright() as p:
             row = lambda: pg.locator(".nowc, .p2r").filter(has_text=title).first.inner_text() if pg.locator(".nowc, .p2r").filter(has_text=title).count() else ""  # the Now watching card or its row
             rec("P15 step 4: played to the end -> back home, that episode sent to Trakt", not pg.evaluate("!!document.getElementById('plov')") and bool(ep) and len(ep["episodes"]) == 1, posts)
             rec("P16 step 4: the slot itself shows the next episode", f"S{s0} E{e0+1}" in row() and f"S{s0} E{e0}\n" not in row() + "\n", row()[:160])
+            ne0 = next((x.get("next_ep") or {} for x in lib if x.get("tmdb") == tm and x["kind"] == "tv"), {}); cnt = f"{min((ne0.get('sw') or 0) + 1, ne0.get('sn') or 0)}/{ne0.get('sn')}" if ne0.get("sn") else ""
+            rec("P23 step 4: counter = old count + 1, even before the Trakt list has loaded", not cnt or cnt in row(), (cnt, row()[:160]))
+            ov2 = pg.evaluate("(function(){var t=document.getElementById('toast'),p=document.getElementById('plpill');if(!t||t.hidden||!p)return 'missing';var a=t.getBoundingClientRect(),b=p.getBoundingClientRect();return a.bottom<=b.top||a.top>=b.bottom||a.right<=b.left||a.left>=b.right})()")
+            rec("P24 step 4: the 5-second message isn't covered by the Infuse / Inside switch", ov2 is True, ov2)
             tt = pg.evaluate("(document.getElementById('toast')||{}).textContent||''")
             rec("P19 step 4: 5-second message names the next one, with Undo", f"Next up: S{s0} E{e0+1}" in tt and "Undo" in tt, tt)
             rec("P21 step 4: footer record says how it closed and that it counted", "Last play:" in pg.text_content("#foot") and "finished: yes" in pg.text_content("#foot"), pg.text_content("#foot")[:300])
             pg.reload(); pg.wait_for_timeout(4500)
-            rec("P22 step 4: still on the next episode after a reload", f"S{s0} E{e0+1}" in row(), row()[:160])
+            rec("P22 step 4: still on the next episode (and its counter) after a reload", f"S{s0} E{e0+1}" in row() and (not cnt or cnt in row()), row()[:160])
             pg.evaluate("window.__undoT = 1"); pg.locator(".nowc .npl").first.click(); pg.wait_for_timeout(1000)
             n0 = len(posts); pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('ended'))"); pg.wait_for_timeout(800)
             pg.evaluate("document.querySelector('#toast .undo').click()"); pg.wait_for_timeout(800)
