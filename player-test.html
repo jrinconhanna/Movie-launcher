@@ -113,7 +113,7 @@ async function play(t, mode) {
   let it; try { it = await find(t); } catch (e) { setRes(t.k, '✕ ' + e.message, 'bad'); log(t.q + ': ' + e.message); return; }
   const ms = (it.MediaSources && it.MediaSources[0]) || { Id: it.Id }, src = ms.MediaStreams || [], vs = src.find(s => s.Type === 'Video'), as = src.filter(s => s.Type === 'Audio');
   const info = (ms.Container || '?') + ' · video ' + (vs ? vs.Codec : '?') + ' · audio ' + (as.map(a => a.Codec).join('+') || '?');
-  const ps = 'ml' + Date.now(), key = 'api_key=' + encodeURIComponent(S.token);
+  const ps = 'ml' + Date.now(), key = 'ApiKey=' + encodeURIComponent(S.token);
   let url, method = mode === 'direct' ? 'DirectPlay' : 'Transcode';
   if (mode === 'direct') url = S.srv + '/Videos/' + it.Id + '/stream?static=true&MediaSourceId=' + ms.Id + '&' + key;
   else if (mode === 'audio') url = S.srv + '/Audio/' + it.Id + '/universal?UserId=' + S.uid + '&MediaSourceId=' + ms.Id + '&Container=mp3,aac,m4a&AudioCodec=aac&TranscodingContainer=ts&TranscodingProtocol=hls&MaxStreamingBitrate=192000&PlaySessionId=' + ps + '&' + key;
