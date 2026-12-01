@@ -26,7 +26,7 @@ for v in learn:  # batch 3: every Tech video, each file once
     if v.get("old") or v["key"] in seen: continue
     seen.add(v["key"]); t_of += 1; rel = v["key"].split("|", 1)[1]
     if tskip is None: tskip = rel
-    else: fake.append({"Id": "t" + str(t_of), "Path": base + rel})
+    else: fake.append({"Id": "t" + str(t_of), "Path": base + rel, "UserData": {"PlayedPercentage": 40, "Played": False}})  # V3.3: 40% watched -> red bar
 S = {"srv": "https://jf.test", "token": "tok", "uid": "u1", "name": "javierrincon"}
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
@@ -49,9 +49,18 @@ with sync_playwright() as p:
                 rec(f"J7 [{size}] Tech: linked {t_of - 1} of {t_of}", f"Tech · linked {t_of - 1} of {t_of} videos" in pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"), pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"))
                 tr = pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text="GSP").first
                 if tr.count():
+                    w = pg.evaluate("(()=>{var b=document.querySelector('.jfbar b');return b?b.style.width:''})()")
+                    rec(f"J14 [{size}] red bar on the picture shows how far I got (40%)", w == "40%", w)
                     pg.evaluate("window.__go=function(u){window.__went=u}"); tr.click(); pg.wait_for_timeout(1200)
                     rec(f"J10 [{size}] a GSP video plays inside (no Infuse, no copy)", pg.evaluate("!!document.getElementById('plov')") and not pg.evaluate("window.__went||''"), pg.evaluate("window.__went||''"))
-                    pg.evaluate("var x=document.querySelector('#plov .plx'); x && x.click()"); pg.wait_for_timeout(300)
+                    t0 = pg.evaluate("(()=>{var e=[...document.querySelectorAll('.nowc, .p2r')].find(x=>/GSP/.test(x.textContent));return e?e.textContent:''})()")
+                    pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('ended'))"); pg.wait_for_timeout(800)
+                    tt = pg.evaluate("(document.getElementById('toast')||{}).textContent||''")
+                    rec(f"J11 [{size}] a talk played to the end: 5-second message 'watched · Next up', with Undo", "watched · Next up:" in tt and "Undo" in tt, tt)
+                    t1 = pg.evaluate("(()=>{var e=[...document.querySelectorAll('.nowc, .p2r')].find(x=>/GSP/.test(x.textContent));return e?e.textContent:''})()")
+                    rec(f"J12 [{size}] the GSP channel moved to the next video", bool(t0) and t1 != t0, (t0, t1))
+                    pg.evaluate("document.querySelector('#toast .undo').click()"); pg.wait_for_timeout(500)
+                    rec(f"J13 [{size}] Undo puts the channel back", pg.evaluate("(()=>{var e=[...document.querySelectorAll('.nowc, .p2r')].find(x=>/GSP/.test(x.textContent));return e?e.textContent:''})()") == t0)
                 else: rec(f"J10 [{size}] a GSP row on Watching to tap", False)
                 rec(f"J8 [{size}] the Tech video left out is listed by its path", tskip and tskip in pg.evaluate("[...document.querySelectorAll('.jftechmiss li')].map(l=>l.textContent).join('|')"), tskip)
             else:

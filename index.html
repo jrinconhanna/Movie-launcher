@@ -186,6 +186,7 @@ html.p2light #nowslim{background:var(--surface)}
 html.isstg:has(#nowbot) footer{padding-bottom:calc(120px + env(safe-area-inset-bottom))} /* staging 1 Dec: room under the footer so the Now watching bar never covers it */ #plov{position:fixed;inset:0;z-index:1000;background:#000;display:flex;align-items:center;justify-content:center}#plov video{width:100%;height:100%;object-fit:contain;background:#000}#plov .plx{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:18px;cursor:pointer;z-index:2}#plov .plmsg{position:absolute;color:#ccc;font:500 15px var(--font);pointer-events:none}html.plopen body{overflow:hidden}html body.plp #toast{bottom:calc(140px + env(safe-area-inset-bottom));z-index:61} /* 1 Dec: the message sits above the Infuse / Inside switch */
 .jfin{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.jfin input{font:16px var(--font);padding:6px 8px;border-radius:6px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;min-width:0;flex:1 1 160px}.jfin button{font:600 14px var(--font);padding:6px 14px;border-radius:6px;border:0;cursor:pointer}.jfin .jfmsg{flex-basis:100%;font-size:13px;opacity:.8}
 #jfwait{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#jfwait .jfsp{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;animation:jfspin .9s linear infinite}#jfwait .jfwt{color:#fff;font:600 15px var(--font)}@keyframes jfspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#jfwait .jfsp{animation:none}}
+.p2v,.nowc .im{position:relative}.jfbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.28);pointer-events:none;z-index:2}.jfbar b{display:block;height:100%;background:#e50914}
 #plpill{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;background:#2a2a2e;border-radius:999px;padding:3px;box-shadow:0 2px 10px rgba(0,0,0,.4)}#plpill button{border:0;background:none;color:#bbb;font:600 12px var(--font);padding:6px 12px;border-radius:999px;cursor:pointer}#plpill button.on{background:#fff;color:#111} /* staging 1 Dec: launcher's own player (?staging&play) */ #plov .plrs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#000;font-size:34px;padding-left:6px;z-index:2}
 #nowbot.show{transform:none;opacity:1}#nowbot .in{pointer-events:auto;display:flex;align-items:center;gap:12px;max-width:900px;padding:10px 12px;border-radius:16px;background:#2a2a2e;border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 28px rgba(0,0,0,.5);cursor:pointer;position:relative}
 #nowbot .th{width:96px;aspect-ratio:16/9;border-radius:8px;background:#333 center/cover;flex:none}#nowbot .x{flex:1;min-width:0}#nowbot b{display:block;font:600 15px/1.25 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nowbot small{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -301,7 +302,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
   var LEARN = true; // V2.3 live 10 Nov (was the ?v23 preview)
   var V24 = !/[?&]v23\b/.test(location.search); if (V24) document.documentElement.classList.add('v24'); // V2.4 live 11 Nov (?v23 shows the old view for comparison)
   var PROTO = /[?&]proto\b/.test(location.search); // V2.4.2 prototype: subscribe to folders, one channel each on Watching (this device only)
-  var BUILT = '2026-12-01 16:50'; /* set on every commit by the pre-commit hook; staging compares it to spot a newer version */ var STAGE = /[?&](staging|next)\b/.test(location.search); var NEXT = true; /* V2.4.2 live 18 Nov on Javier's go: what was staging-only is on for everyone; STAGE (?staging) is for the next release */ if (NEXT) document.documentElement.classList.add('isstg'); document.documentElement.classList.add('stg2'); /* 24–25 Nov tweaks: live 25 Nov on Javier's go */ var NWT = true, NWTP = STAGE && /[?&]nwt\b/.test(location.search); /* titles live 25 Nov; staging 25 Nov: Next heading '▶ On Watching' in white (owv2); &nwt adds the Before/After pill */ document.documentElement.classList.add('nwtB'); { var owB = true; /* live 25 Nov on Javier's go */ if (NWTP) try { owB = sessionStorage.getItem('nwt') !== 'a'; } catch (e) {} document.documentElement.classList.toggle('owv2', owB); } /* ?staging = preview of what's built but not live yet (?next kept as old alias) */ var NOTAP = NEXT; /* staging 17 Nov: Discover posters don't play; set to true on Javier's go */ var B2 = true; /* mini player, phone tabs at the bottom with icons, quieter TOC frame: live 14 Nov on Javier's go */ if (B2) document.documentElement.classList.add('pvnext'); // V2.4.1 preview (Lean onward): items flagged next only show with ?next until Javier says go
+  var BUILT = '2026-12-01 17:04'; /* set on every commit by the pre-commit hook; staging compares it to spot a newer version */ var STAGE = /[?&](staging|next)\b/.test(location.search); var NEXT = true; /* V2.4.2 live 18 Nov on Javier's go: what was staging-only is on for everyone; STAGE (?staging) is for the next release */ if (NEXT) document.documentElement.classList.add('isstg'); document.documentElement.classList.add('stg2'); /* 24–25 Nov tweaks: live 25 Nov on Javier's go */ var NWT = true, NWTP = STAGE && /[?&]nwt\b/.test(location.search); /* titles live 25 Nov; staging 25 Nov: Next heading '▶ On Watching' in white (owv2); &nwt adds the Before/After pill */ document.documentElement.classList.add('nwtB'); { var owB = true; /* live 25 Nov on Javier's go */ if (NWTP) try { owB = sessionStorage.getItem('nwt') !== 'a'; } catch (e) {} document.documentElement.classList.toggle('owv2', owB); } /* ?staging = preview of what's built but not live yet (?next kept as old alias) */ var NOTAP = NEXT; /* staging 17 Nov: Discover posters don't play; set to true on Javier's go */ var B2 = true; /* mini player, phone tabs at the bottom with icons, quieter TOC frame: live 14 Nov on Javier's go */ if (B2) document.documentElement.classList.add('pvnext'); // V2.4.1 preview (Lean onward): items flagged next only show with ?next until Javier says go
 
   var libLM = null; /* Last-Modified of the library.json this page loaded */
   /* staging 17 Nov: "New version · tap to reload" pill. Checks quietly on return to the page and every 30 s; never reloads by itself. */
@@ -739,7 +740,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
   function playLearn(v) {
     notePlay('v:' + lid(v));
     var jid = STAGE && typeof PLAYON !== 'undefined' && PLAYON && JF && JF.st === 'ok' && JF.lmap && JF.lmap[v.key]; /* V3.3 (staging): linked Tech videos play inside */
-    if (jid) { jfPlay({ title: v.title, kind: 'learn', key: v.key }, jid); return; }
+    if (jid) { jfPlay({ title: v.title, kind: 'learn', key: v.key, v: v }, jid); return; }
     // V2.4: copy the file name (e.g. "2001-05 - WWDC"), unique in Infuse where titles repeat
     var q = V24 && v.v24 && v.file ? v.file.replace(/\.[^.\/]+$/, '') : v.title;
     copyText(q).then(function (ok) {
@@ -748,12 +749,12 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
     });
   }
   function lid(v) { return v.id || v.course + ':' + (v.n != null ? v.n : v.title); } // V2.4 videos carry a stable id (survives new files)
-  function markLearn(v, on) { if (on && p2 && p2.pin) Object.keys(p2.pin).forEach(function (f) { if (p2.pin[f] === lid(v)) { delete p2.pin[f]; try { localStorage.setItem('proto2', JSON.stringify(p2)); } catch (e) {} } });
+  function markLearn(v, on, w5, ms) { if (on && p2 && p2.pin) Object.keys(p2.pin).forEach(function (f) { if (p2.pin[f] === lid(v)) { delete p2.pin[f]; try { localStorage.setItem('proto2', JSON.stringify(p2)); } catch (e) {} } });
     var before = learnDone.slice(), beforeW = learnWatch.slice(), k = lid(v), i = learnDone.indexOf(k);
     if (on && i < 0) learnDone.push(k); if (!on && i >= 0) learnDone.splice(i, 1);
     var wi = learnWatch.indexOf(k); if (on && wi >= 0) { learnWatch.splice(wi, 1); lsSet('learnwatch', learnWatch); }
     lsSet('learndone', learnDone); render();
-    toast((on ? 'Marked as watched' : 'Back to not watched') + (tok ? ' · saving to Trakt' : ' · on this device'), function () { learnDone = before; learnWatch = beforeW; lsSet('learnwatch', learnWatch); lsSet('learndone', learnDone); render(); });
+    toast(w5 || ((on ? 'Marked as watched' : 'Back to not watched') + (tok ? ' · saving to Trakt' : ' · on this device')), function () { learnDone = before; learnWatch = beforeW; lsSet('learnwatch', learnWatch); lsSet('learndone', learnDone); render(); }, ms);
   }
   function markCourse(c, on) { // ⋯ on a course folder: mark every video watched / not watched (Undo in the toast)
     var before = learnDone.slice(), beforeW = learnWatch.slice();
@@ -1052,7 +1053,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
     if (r) { var pr = p2Prog(r), im = p2Img(r, 'video'); img = im ? im.src : ''; t = pr.t; sub = r.it ? (pr.se ? pr.se + ' \u2022 ' : '') + r.it.title : pr.m; var tlC = r.it ? timeLeft(r.it) : null, lenB = tlC ? tlC.left : r.it ? (r.it.kind === 'movie' ? fmtLen(r.it.rt) : (r.it.next_ep ? fmtLen(r.it.next_ep.rt) : '')) : '', isToc = r.id === p2FirstId(), nudge = isToc && pr.of > pr.n ? (pr.of - pr.n) + ' left to finish' : ''; if (pr.of) { pc = Math.round(100 * pr.n / pr.of); sub += ' \u2022 ' + (pr.cs || pr.c); } /* 14 Nov: title first, then S5 E8 \u2022 show \u2022 39/40 */ play = function () { p2Play(r); }; }
     else if (c.it) { t = c.it.title; img = c.it.poster ? 'https://image.tmdb.org/t/p/w500' + c.it.poster : ''; sub = c.it.kind === 'tv' && c.it.next_ep ? 'Next: S' + c.it.next_ep.s + ' E' + c.it.next_ep.e : 'Movie'; play = function () { notePlay('i:' + sid(c.it)); playIt(c.it); }; }
     else { t = c.v.title; img = c.v.cover || ''; sub = 'Tech' + (c.v.course ? ' · ' + c.v.course : ''); play = function () { playLearn(c.v); }; }
-    var d = document.createElement('div'); d.className = 'nowc'; d.innerHTML = '<div class="im"><span class="lb">Now watching</span><span class="npl" aria-label="Continue">▶</span></div><div class="bd"><b></b><small></small>' + (pc ? '<span class="pg"><i></i></span>' : '') + '</div>';
+    var d = document.createElement('div'); d.className = 'nowc'; d.dataset.id = onId; d.innerHTML = '<div class="im"><span class="lb">Now watching</span><span class="npl" aria-label="Continue">▶</span></div><div class="bd"><b></b><small></small>' + (pc ? '<span class="pg"><i></i></span>' : '') + '</div>';
     if (img) d.querySelector('.im').style.backgroundImage = 'url("' + img + '")'; d.querySelector('b').textContent = t; d.querySelector('small').textContent = sub; { var smE = d.querySelector('.bd small'), mC = /^(.*?)(\d+\/\d+)$/.exec(sub || ''); if (smE && mC) { smE.textContent = mC[1]; var cS = document.createElement('span'); cS.className = 'cnt'; cS.textContent = mC[2]; smE.appendChild(cS); } } /* staging 30 Nov: the count gets its own span so TOC can colour it */ if (pc) d.querySelector('.pg i').style.width = pc + '%';
     if (typeof lenB !== 'undefined' && lenB) { var lb2 = document.createElement('span'); lb2.className = 'lenb'; lb2.textContent = lenB; d.querySelector('.im').appendChild(lb2); }
     if (typeof tlC !== 'undefined' && tlC) { var cpb = document.createElement('span'); cpb.className = 'pbar'; cpb.innerHTML = '<i></i>'; cpb.firstChild.style.width = tlC.p + '%'; d.querySelector('.im').appendChild(cpb); }
@@ -1397,10 +1398,10 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
     if (!items.length) { setTimeout(jfStart, 500); return; }
     JF.st = 'wait'; renderFoot(); JF.S = S;
     var auth = 'MediaBrowser Client="Movie Launcher", Device="' + (/iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : 'Mac') + '", DeviceId="' + (dev || 'ml') + '", Version="0.1", Token="' + S.token + '"'; JF.auth = auth;
-    fetch(S.srv + '/Users/' + S.uid + '/Items?Recursive=true&Fields=Path&IncludeItemTypes=Movie,Episode,Video&EnableImages=false&EnableUserData=false', { headers: { Authorization: auth } })
+    fetch(S.srv + '/Users/' + S.uid + '/Items?Recursive=true&Fields=Path&IncludeItemTypes=Movie,Episode,Video&EnableImages=false&EnableUserData=true', { headers: { Authorization: auth } })
       .then(function (r) { if (!r.ok) throw new Error(r.status === 401 ? 'sign-in expired, sign in again' : 'error ' + r.status); return r.json(); })
       .then(function (d) {
-        var byRel = {}; (d.Items || []).forEach(function (x) { var p = (x.Path || '').normalize('NFC'), i = p.indexOf('/files/Javi/'); if (i >= 0) byRel[p.slice(i + 12)] = x; });
+        JF.pos = {}; (d.Items || []).forEach(function (x) { var u = x.UserData || {}; if (u.PlayedPercentage > 0 && !u.Played) JF.pos[x.Id] = u.PlayedPercentage; }); /* V3.3: how far each video got (red bar) */ var byRel = {}; (d.Items || []).forEach(function (x) { var p = (x.Path || '').normalize('NFC'), i = p.indexOf('/files/Javi/'); if (i >= 0) byRel[p.slice(i + 12)] = x; });
         var ROOT = { movie: 'z- Other/1- Movies/', doc: '2- Docu-series/', tv: 'z- Other/2- TV Series/' }, rels = Object.keys(byRel);
         JF.map = {}; JF.eps = {}; JF.n = 0; JF.of = 0; JF.ne = 0; JF.miss = [];
         items.forEach(function (it) {
@@ -1416,7 +1417,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
           JF.lmap = {}; JF.lmiss = [];
           JF.lb.forEach(function (v) { var rel = String(v.key || '').replace(/^learn\|/, '').normalize('NFC'), x = byRel[rel]; if (x) JF.lmap[v.key] = x.Id; else JF.lmiss.push((v.category || '') + ' \u00b7 ' + rel); });
         }
-        JF.st = 'ok'; jfOv(false); renderFoot();
+        JF.st = 'ok'; jfOv(false); renderFoot(); jfBars();
       }).catch(function (e) { JF.st = 'err'; JF.err = e.message; jfOv(false); renderFoot(); });
   }
   /* staging 1 Dec (V3.2 step 3, fast lane ?staging&play): tap plays inside the launcher, full screen, through Jellyfin. Pill: Infuse / Inside. If a title isn't linked or Jellyfin fails, Infuse opens as before. */
@@ -1430,7 +1431,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
     try { if (ov.requestFullscreen && !/iPhone|iPad/.test(navigator.userAgent)) ov.requestFullscreen().catch(function () {}); } catch (e) {}
     function api(p, o) { return fetch(S.srv + p, Object.assign({}, o || {}, { headers: { Authorization: JF.auth, 'Content-Type': 'application/json' } })); }
     function report(kind) { api('/Sessions/Playing' + (kind === 'Start' ? '' : '/' + kind), { method: 'POST', body: JSON.stringify({ ItemId: id, MediaSourceId: ms, PositionTicks: Math.round((v.currentTime || 0) * 1e7), IsPaused: v.paused, PlayMethod: 'Transcode', PlaySessionId: ps, CanSeek: true }) }).catch(function () {}); }
-    function close() { if (done) return; done = true; var fin = endedF || v.ended || (v.duration > 0 && isFinite(v.duration) && v.currentTime >= v.duration - 3); jfRec({ t: it.title + (it.kind === 'tv' && it.next_ep ? ' S' + it.next_ep.s + ' E' + it.next_ep.e : ''), how: endedF || v.ended ? 'ended' : 'Done', at: Math.round(v.currentTime || 0), len: isFinite(v.duration) ? Math.round(v.duration) : 0, fin: fin, tr: fin ? 'saving…' : '—' }); if (rep) { clearInterval(rep); rep = null; report('Stopped'); } if (hls) hls.destroy(); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} ov.remove(); document.documentElement.classList.remove('plopen'); document.removeEventListener('keydown', onKey); if (fin) jfFinished(it); }
+    function close() { if (done) return; done = true; var fin = endedF || v.ended || (v.duration > 0 && isFinite(v.duration) && v.currentTime >= v.duration - 3); var pos0 = v.duration > 0 && isFinite(v.duration) ? 100 * (v.currentTime || 0) / v.duration : 0; jfRec({ t: it.title + (it.kind === 'tv' && it.next_ep ? ' S' + it.next_ep.s + ' E' + it.next_ep.e : ''), how: endedF || v.ended ? 'ended' : 'Done', at: Math.round(v.currentTime || 0), len: isFinite(v.duration) ? Math.round(v.duration) : 0, fin: fin, tr: fin ? 'saving…' : '—' }); if (rep) { clearInterval(rep); rep = null; report('Stopped'); } if (hls) hls.destroy(); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} ov.remove(); document.documentElement.classList.remove('plopen'); document.removeEventListener('keydown', onKey); try { if (JF.pos) { if (fin) delete JF.pos[id]; else if (pos0 > 0) JF.pos[id] = pos0; } } catch (e) {} if (fin) jfFinished(it); else jfBars(); }
     function fail(msg) { var m = ov.querySelector('.plmsg'); if (m) m.textContent = msg + ' Opening Infuse…'; setTimeout(function () { close(); go(link(it)); }, 1500); }
     function onKey(e) { if (e.key === 'Escape') close(); } document.addEventListener('keydown', onKey);
     var endedF = false; ov.querySelector('.plx').onclick = close; v.onended = function () { endedF = true; close(); }; /* step 4: only playing to the very end counts as finished */
@@ -1471,6 +1472,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
   function jfEpInfo(it, s, e) { var E = epsCache[it.tmdb]; var p = E ? Promise.resolve(E) : fetch('eps/' + it.tmdb + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) epsCache[it.tmdb] = d; return d; }).catch(function () { return null; });
     return p.then(function (d) { var L = d && d.seasons && d.seasons[s] || [], x = L.filter(function (y) { return y.e === e; })[0] || {}; return { name: x.name || '', rt: x.rt || 0, still: x.still, sn: L.length || 0 }; }); }
   function jfFinished(it) {
+    if (it.kind === 'learn') { jfLearnDone(it.v); return; }
     if (it.kind === 'movie') { markWatched(it, true, 'Movie watched'); jfTr('ok'); return; }
     var ne = it.next_ep; if (!ne) return;
     var lbl = 'S' + ne.s + ' E' + ne.e, nx = jfNextAfter(it.key, ne.s, ne.e), keep = JSON.stringify([jfNext[it.key] || null, it.next_ep, it._ne0, it.status]);
@@ -1499,10 +1501,21 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
     job = tapi('/sync/history', 'POST', body).then(function (r) { if (!r.ok) throw new Error(r.status); jfTr('saved'); });
     job.catch(function (e) { jfTr('failed (' + e.message + ')'); toast(lbl + ' watched here · couldn’t save to Trakt (' + e.message + ')', undo, 5000); });
   }
+  function jfBars() { /* V3.3 (staging): thin red bar on the picture = how far I got (positions from Jellyfin) */
+    if (!STAGE || !JF || JF.st !== 'ok' || !JF.pos) return;
+    document.querySelectorAll('.p2r[data-id], .nowc[data-id]').forEach(function (el) { var r = p2Res(el.dataset.id), jid = null;
+      if (r && r.it) { var it = r.it, ne = it.next_ep; jid = it.kind === 'tv' ? (ne && JF.eps[it.key] ? JF.eps[it.key][ne.s + '-' + ne.e] : null) : JF.map[it.key]; }
+      else if (r && r.f && r.f.next && JF.lmap) jid = JF.lmap[r.f.next.key];
+      var host = el.querySelector('.p2v') || el.querySelector('.im'); if (!host) return; var old = host.querySelector('.jfbar'); if (old) old.remove();
+      var pc = jid && JF.pos[jid]; if (!pc) return; var b = document.createElement('i'); b.className = 'jfbar'; b.innerHTML = '<b></b>'; b.firstChild.style.width = Math.max(2, Math.min(100, Math.round(pc))) + '%'; host.appendChild(b); }); }
+  function jfLearnDone(v) { /* V3.3 (staging): a talk played to the very end is marked watched in my list; its channel moves on; 5-second message with Undo */
+    if (!v) return; var vs = (learn || []).filter(function (x) { return x.category === v.category && x.course === v.course && !x.old; }), i = vs.indexOf(v), nx = null;
+    for (var j = i + 1; j < vs.length; j++) if (learnDone.indexOf(lid(vs[j])) < 0) { nx = vs[j]; break; }
+    markLearn(v, true, v.title + ' watched \u00b7 ' + (nx ? 'Next up: ' + nx.title : 'Last one in ' + (v.course || 'this folder')), 5000); jfTr('saved to my list'); }
   function jfTr(t) { var o = ls('jflast', null); if (o) { o.tr = t; jfRec(o); } }
   { var _alJ = applyLive; applyLive = function () { _alJ(); if (Object.keys(jfNext).length) jfNextApply(); }; }
   if (PLAYPILL) { var plp = document.createElement('div'); plp.id = 'plpill'; plp.innerHTML = '<button type="button" data-v="a">Infuse</button><button type="button" data-v="b">Inside</button>'; var plSet = function (v) { PLAYON = v === 'b'; try { sessionStorage.setItem('plv', v); } catch (e) {} plp.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); }; plp.querySelectorAll('button').forEach(function (b) { b.onclick = function () { plSet(b.dataset.v); }; }); plSet(PLAYON ? 'b' : 'a'); document.body.appendChild(plp); document.body.classList.add('plp'); }
-  { var _rfJ = renderFoot; renderFoot = function () { _rfJ(); jfFoot(); }; jfStart(); } /* V3.2 live: Jellyfin link + sign-in on live too */
+  { var _rfJ = renderFoot; renderFoot = function () { _rfJ(); jfFoot(); }; var _rB = render; render = function () { _rB(); jfBars(); }; jfStart(); } /* V3.2 live: Jellyfin link + sign-in on live too */
   fetch('library.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); libLM = r.headers.get('Last-Modified'); return r.json(); }).then(function (d) {
     items = d.items || []; learn = (d.learn || []).filter(function (v) { return V24 ? !v.old && (!v.next || NEXT) : !v.v24; }); unmatched = d.unmatched || []; learn.forEach(function (v) { if (v.category === 'TOC' && v.sframe) v.cover = v.sframe; }); /* staging 30 Nov: TOC videos show a real frame from inside the video (GSP at 10 s, the rest at 2 min) */ updated = d.updated || ''; applyLive(); if (Object.keys(jfNext).length) jfNextApply(); render(); pull(); loadPaused(); loadLive(true);
   }).catch(function () {
