@@ -37,7 +37,7 @@ with sync_playwright() as p:
             def jf(r): hits.append(r.request.url); r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}, body=json.dumps({"Items": fake}))
             pg.route("https://jf.test/**", jf)
             pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev', '\"ml-test\"');" % json.dumps(json.dumps(S)))
-            if stage: pg.add_init_script("localStorage.setItem('proto2', JSON.stringify({lists:{Tech:['f:TOC/GSP Series'],Playlists:[],'Docu-series':[],Series:[],Movies:[],Other:[]}}));")  # GSP on Watching, to tap
+            pg.add_init_script("localStorage.setItem('proto2', JSON.stringify({lists:{Tech:['f:TOC/GSP Series'],Playlists:[],'Docu-series':[],Series:[],Movies:[],Other:[]}}));")  # GSP on Watching, to tap
             pg.goto(f"http://127.0.0.1:{P}/index.html" + ("?staging&play" if stage else "")); pg.wait_for_timeout(4500)
             foot = pg.evaluate("document.getElementById('foot').innerText")
             if True:  # V3.2 live (1 Dec): live links to Jellyfin exactly like staging
@@ -45,8 +45,8 @@ with sync_playwright() as p:
                 rec(f"J1 [{size}] {w} asks Jellyfin for its videos once", len(hits) == 1, hits)
                 rec(f"J2 [{size}] {w} footer: linked {n_of - 1} of {n_of} titles", f"linked {n_of - 1} of {n_of} titles" in foot, foot[:200])
                 rec(f"J3 [{size}] the one left out is listed by name", skip and skip in pg.evaluate("[...document.querySelectorAll('.jfst li')].map(l=>l.textContent).join('|')"), skip)
-            if stage:
-                rec(f"J7 [{size}] Tech: linked {t_of - 1} of {t_of}", f"Tech · linked {t_of - 1} of {t_of} videos" in pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"), pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"))
+            if True:  # V3.3 live (1 Dec): same checks on live
+                rec(f"J7 [{size}] {w} Tech: linked {t_of - 1} of {t_of}", f"Tech · linked {t_of - 1} of {t_of} videos" in pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"), pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"))
                 tr = pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text="GSP").first
                 if tr.count():
                     w = pg.evaluate("(()=>{var b=document.querySelector('.jfbar b');return b?b.style.width:''})()")
