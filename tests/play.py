@@ -34,15 +34,15 @@ with sync_playwright() as p:
         for q, inside in [("?staging&play", True), ("?staging", False)]:
             pg = b.new_page(viewport=vp); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf); pg.route("**/hls.min.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body="window.Hls=function(){};Hls.isSupported=function(){return true};Hls.Events={ERROR:'e'};Hls.prototype.loadSource=function(u){window.__hlsUrl=u};Hls.prototype.attachMedia=function(){};Hls.prototype.on=function(){};Hls.prototype.destroy=function(){};"))
-            pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); window.__go=function(u){window.__went=u};" % json.dumps(json.dumps(S)))
+            pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); window.__go=function(u){window.__went=u}; Object.defineProperty(HTMLMediaElement.prototype,'onerror',{configurable:true,get:function(){return null},set:function(){}});" % json.dumps(json.dumps(S)))  # 1 Dec: the fake stream can't really play; ignore its media error so the check isn't a race with the Infuse backup
             pg.goto(f"http://127.0.0.1:{P}/index.html" + q); pg.wait_for_timeout(4500)
             row = pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first
             if not row.count(): rec(f"P0 [{size}] a Watching row to tap", False); pg.close(); continue
-            row.click(); pg.wait_for_timeout(1500)
+            row0 = row.inner_text()[:60].replace("\n", " | "); row.click(); pg.wait_for_timeout(1500)
             ov = pg.evaluate("!!document.getElementById('plov')"); went = pg.evaluate("window.__went || ''")
             url = pg.evaluate("(document.querySelector('#plov video')||{}).src || window.__hlsUrl || ''")
             if inside:
-                rec(f"P1 [{size}] &play: tap opens the launcher's own player", ov and not went, (ov, went))
+                rec(f"P1 [{size}] &play: tap opens the launcher's own player", ov and not went, (ov, went, pg.evaluate("(document.querySelector('#foot details.jfst summary')||{}).textContent"), row0))
                 rec(f"P2 [{size}] it streams through Jellyfin with AAC and the sign-in", "master.m3u8" in url and "AudioCodec=aac&" in url and "ApiKey=tok" in url, url[:160])
                 rec(f"P3 [{size}] the Infuse / Inside pill is there", pg.evaluate("!!document.getElementById('plpill')"))
                 pg.evaluate("var x=document.querySelector(\"#plov .plx\"); x && x.click()"); pg.wait_for_timeout(300)
