@@ -17,7 +17,7 @@ for i, it in enumerate(lib):
     if pre not in RT: continue
     n_of += 1
     if it["kind"] == "tv":
-        for e in (1, 2): fake.append({"Id": f"e{i}-{e}", "Path": base + RT[pre] + rel + f"/{it['title']} - 01x0{e} - Ep.mkv"})
+        for e in (1, 2): fake.append({"Id": f"e{i}-{e}", "Path": base + RT[pre] + rel + (f"/Season 1/{e}- Ep.mp4.mp4" if i % 2 else f"/{it['title']} - 01x0{e} - Ep.mkv")})  # both episode-name styles the build reads
     elif skip is None: skip = it["title"]  # leave the first movie out on purpose
     else: fake.append({"Id": f"m{i}", "Path": base + RT[pre] + rel})
 S = {"srv": "https://jf.test", "token": "tok", "uid": "u1", "name": "javierrincon"}
