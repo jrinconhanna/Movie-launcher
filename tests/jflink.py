@@ -20,6 +20,15 @@ for i, it in enumerate(lib):
         for e in (1, 2): fake.append({"Id": f"e{i}-{e}", "Path": base + RT[pre] + rel + (f"/Season 1/{e}- Ep.mp4.mp4" if i % 2 else f"/{it['title']} - 01x0{e} - Ep.mkv")})  # both episode-name styles the build reads
     elif skip is None: skip = it["title"]  # leave the first movie out on purpose
     else: fake.append({"Id": f"m{i}", "Path": base + RT[pre] + rel})
+# V3.3 step 1 batch 1: Tech videos, 4 per category; leave the first one out on purpose
+learn = json.load(open(ROOT + "/library.json", encoding="utf-8")).get("learn", []); per = {}; tskip = None; t_of = 0
+for v in learn:
+    if v.get("old"): continue
+    c = v.get("category") or "?"; per[c] = per.get(c, 0) + 1
+    if per[c] > 4: continue
+    t_of += 1; rel = v["key"].split("|", 1)[1]
+    if tskip is None: tskip = rel
+    else: fake.append({"Id": "t" + str(t_of), "Path": base + rel})
 S = {"srv": "https://jf.test", "token": "tok", "uid": "u1", "name": "javierrincon"}
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
@@ -37,6 +46,11 @@ with sync_playwright() as p:
                 rec(f"J1 [{size}] {w} asks Jellyfin for its videos once", len(hits) == 1, hits)
                 rec(f"J2 [{size}] {w} footer: linked {n_of - 1} of {n_of} titles", f"linked {n_of - 1} of {n_of} titles" in foot, foot[:200])
                 rec(f"J3 [{size}] the one left out is listed by name", skip and skip in pg.evaluate("[...document.querySelectorAll('.jfst li')].map(l=>l.textContent).join('|')"), skip)
+            if stage:
+                rec(f"J7 [{size}] Tech batch 1: linked {t_of - 1} of {t_of} (4 per category)", f"Tech batch 1 · linked {t_of - 1} of {t_of} videos" in pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"), pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"))
+                rec(f"J8 [{size}] the Tech video left out is listed by its path", tskip and tskip in pg.evaluate("[...document.querySelectorAll('.jftechmiss li')].map(l=>l.textContent).join('|')"), tskip)
+            else:
+                rec(f"J9 [{size}] live: no Tech batch line yet", "Tech batch" not in foot)
             rec(f"J6 [{size}] no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)
