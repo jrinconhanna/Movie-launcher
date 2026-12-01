@@ -52,11 +52,11 @@ video { width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; disp
 <script>
 {
 const TESTS = [
-  { k: 'movie', q: 'Apollo 13', why: 'Movie · mp4 that should play as is' },
-  { k: 'toc', q: 'Managing People', why: 'TOC talk (GSP 7) · mp4' },
-  { k: 'opus', q: 'Oddworld Inhabitants', why: 'Doc with Opus audio (Icons 1x01)' },
-  { k: 'mkv', q: 'Grand Coulee Dam', why: 'Doc in mkv (Modern Marvels 1x01)' },
-  { k: 'avi', q: 'Alfredo Di Stefano', why: 'Old avi (Real Madrid 100 años)' }
+  { k: 'movie', q: 'Apollo 13', p: 'Apollo 13 (1995).mp4', why: 'Movie · mp4 that should play as is' },
+  { k: 'toc', q: 'Managing People', p: '7. Managing People - Communication and Team Building.mp4', why: 'TOC talk (GSP 7) · mp4' },
+  { k: 'opus', q: 'Oddworld Inhabitants', p: 'Icons (2002) - 01x01 - Oddworld Inhabitants', why: 'Doc with Opus audio (Icons 1x01)' },
+  { k: 'mkv', q: 'Grand Coulee Dam', p: 'Modern Marvels (1993) - 01x01 - Grand Coulee Dam', why: 'Doc in mkv (Modern Marvels 1x01)' },
+  { k: 'avi', q: 'Alfredo Di Stefano', p: '1 Alfredo Di Stefano- La Leyenda.avi', why: 'Old avi (Real Madrid 100 años)' }
 ];
 const $ = id => document.getElementById(id), v = $('v');
 const LS = { get(k) { try { return JSON.parse(localStorage.getItem('jf_' + k)); } catch (e) { return null; } }, set(k, x) { try { localStorage.setItem('jf_' + k, JSON.stringify(x)); } catch (e) {} }, del(k) { try { localStorage.removeItem('jf_' + k); } catch (e) {} } };
@@ -88,7 +88,7 @@ $('go').onclick = async () => {
 $('out').onclick = () => { LS.del('s'); S = null; stopReport(); v.removeAttribute('src'); v.load(); showWho(); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(navigator.userAgent + '\n' + lines.join('\n')); $('copy').textContent = 'Copied'; } catch (e) { $('copy').textContent = 'Select the text and copy'; } setTimeout(() => $('copy').textContent = 'Copy for Claude', 2000); };
 
-const found = {}, result = {};
+const found = {}, result = {}; let allItems = null;
 function renderTests() {
   const on = !!(S && S.token);
   $('tests').innerHTML = TESTS.map(t => '<div class="box" data-k="' + t.k + '"><div class="t"></div><div class="m"></div><div class="res wait"></div><div class="row">' +
@@ -99,8 +99,10 @@ function renderTests() {
 function setRes(k, txt, cls) { result[k] = txt; const r = document.querySelector('[data-k="' + k + '"] .res'); if (r) { r.textContent = txt; r.className = 'res ' + cls; } }
 async function find(t) {
   if (found[t.k]) return found[t.k];
-  const d = await api('/Users/' + S.uid + '/Items?Recursive=true&Limit=5&Fields=MediaSources,Path&IncludeItemTypes=Movie,Episode,Video&searchTerm=' + encodeURIComponent(t.q));
-  const it = d && d.Items && d.Items[0]; if (!it) throw new Error('not found in Jellyfin (library still scanning?)');
+  // Find by file path, like the launcher will: works whatever name Jellyfin gives the item
+  if (!allItems) { const d = await api('/Users/' + S.uid + '/Items?Recursive=true&Fields=Path&IncludeItemTypes=Movie,Episode,Video&EnableImages=false&EnableUserData=false'); allItems = (d && d.Items) || []; log('Jellyfin knows ' + allItems.length + ' videos'); }
+  const it = allItems.find(x => x.Path && x.Path.normalize('NFC').endsWith(t.p.normalize('NFC'))) || allItems.find(x => x.Path && x.Path.normalize('NFC').includes(t.p.normalize('NFC')));
+  if (!it) throw new Error('file not found in Jellyfin (' + t.p + ')');
   const full = await api('/Users/' + S.uid + '/Items/' + it.Id); return (found[t.k] = full);
 }
 let hls = null, rep = null, cur = null;
