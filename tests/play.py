@@ -76,6 +76,7 @@ with sync_playwright() as p:
     posts = []
     def tr(r):
         if r.request.method == "POST": posts.append(json.loads(r.request.post_data or "{}")); r.fulfill(status=201, content_type="application/json", body="{}")
+        elif "/sync/history/episodes" in r.request.url and posts: r.fulfill(status=200, content_type="application/json", body=json.dumps([{"id": 99, "show": {"ids": {"tmdb": posts[0]["shows"][0]["ids"]["tmdb"]}}}]))
         else: r.fulfill(status=200, content_type="application/json", body="[]" if "/sync/" in r.request.url and "last_activities" not in r.request.url else "{}")
     for case in ("end", "early"):
         pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -89,6 +90,11 @@ with sync_playwright() as p:
             o = list(nx.values())[0] if nx else {}
             rec("P15 step 4: played to the end -> back home, that episode sent to Trakt", not pg.evaluate("!!document.getElementById('plov')") and bool(ep) and len(ep["episodes"]) == 1, posts)
             rec("P16 step 4: the slot moves to the next episode I have", bool(ep) and o.get("s") == ep["number"] and o.get("e") == ep["episodes"][0]["number"] + 1 and f"S{o.get('s')} E{o.get('e')}" in pg.inner_text("body"), (o, ep))
+            tt = pg.evaluate("(document.getElementById('toast')||{}).textContent||''")
+            rec("P19 step 4: 5-second message names the next one, with Undo", f"Next up: S{o.get('s')} E{o.get('e')}" in tt and "Undo" in tt, tt)
+            n0 = len(posts); pg.evaluate("document.querySelector('#toast .undo').click()"); pg.wait_for_timeout(800)
+            back = f"S{ep['number']} E{ep['episodes'][0]['number']}" if ep else "?"
+            rec("P20 step 4: Undo puts the slot back and removes that play from Trakt", back in pg.inner_text("body") and not pg.evaluate("localStorage.getItem('jfnext')||''").strip("{}") and any(x.get("ids") == [99] for x in posts[n0:]), (back, posts[n0:]))
         else:
             pg.evaluate("document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(800)
             rec("P17 step 4: closing before the end marks nothing", not posts and not pg.evaluate("localStorage.getItem('jfnext')||''").strip("{}"), posts)

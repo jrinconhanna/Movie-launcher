@@ -298,7 +298,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
   var LEARN = true; // V2.3 live 10 Nov (was the ?v23 preview)
   var V24 = !/[?&]v23\b/.test(location.search); if (V24) document.documentElement.classList.add('v24'); // V2.4 live 11 Nov (?v23 shows the old view for comparison)
   var PROTO = /[?&]proto\b/.test(location.search); // V2.4.2 prototype: subscribe to folders, one channel each on Watching (this device only)
-  var BUILT = '2026-12-01 11:59'; /* set on every commit by the pre-commit hook; staging compares it to spot a newer version */ var STAGE = /[?&](staging|next)\b/.test(location.search); var NEXT = true; /* V2.4.2 live 18 Nov on Javier's go: what was staging-only is on for everyone; STAGE (?staging) is for the next release */ if (NEXT) document.documentElement.classList.add('isstg'); document.documentElement.classList.add('stg2'); /* 24–25 Nov tweaks: live 25 Nov on Javier's go */ var NWT = true, NWTP = STAGE && /[?&]nwt\b/.test(location.search); /* titles live 25 Nov; staging 25 Nov: Next heading '▶ On Watching' in white (owv2); &nwt adds the Before/After pill */ document.documentElement.classList.add('nwtB'); { var owB = true; /* live 25 Nov on Javier's go */ if (NWTP) try { owB = sessionStorage.getItem('nwt') !== 'a'; } catch (e) {} document.documentElement.classList.toggle('owv2', owB); } /* ?staging = preview of what's built but not live yet (?next kept as old alias) */ var NOTAP = NEXT; /* staging 17 Nov: Discover posters don't play; set to true on Javier's go */ var B2 = true; /* mini player, phone tabs at the bottom with icons, quieter TOC frame: live 14 Nov on Javier's go */ if (B2) document.documentElement.classList.add('pvnext'); // V2.4.1 preview (Lean onward): items flagged next only show with ?next until Javier says go
+  var BUILT = '2026-12-01 12:06'; /* set on every commit by the pre-commit hook; staging compares it to spot a newer version */ var STAGE = /[?&](staging|next)\b/.test(location.search); var NEXT = true; /* V2.4.2 live 18 Nov on Javier's go: what was staging-only is on for everyone; STAGE (?staging) is for the next release */ if (NEXT) document.documentElement.classList.add('isstg'); document.documentElement.classList.add('stg2'); /* 24–25 Nov tweaks: live 25 Nov on Javier's go */ var NWT = true, NWTP = STAGE && /[?&]nwt\b/.test(location.search); /* titles live 25 Nov; staging 25 Nov: Next heading '▶ On Watching' in white (owv2); &nwt adds the Before/After pill */ document.documentElement.classList.add('nwtB'); { var owB = true; /* live 25 Nov on Javier's go */ if (NWTP) try { owB = sessionStorage.getItem('nwt') !== 'a'; } catch (e) {} document.documentElement.classList.toggle('owv2', owB); } /* ?staging = preview of what's built but not live yet (?next kept as old alias) */ var NOTAP = NEXT; /* staging 17 Nov: Discover posters don't play; set to true on Javier's go */ var B2 = true; /* mini player, phone tabs at the bottom with icons, quieter TOC frame: live 14 Nov on Javier's go */ if (B2) document.documentElement.classList.add('pvnext'); // V2.4.1 preview (Lean onward): items flagged next only show with ?next until Javier says go
 
   var libLM = null; /* Last-Modified of the library.json this page loaded */
   /* staging 17 Nov: "New version · tap to reload" pill. Checks quietly on return to the page and every 30 s; never reloads by itself. */
@@ -518,7 +518,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
   function isWatched(it) { return (it.status === 'watched' && undone.indexOf(it.key) < 0) || done.indexOf(it.key) >= 0; }
   function isOpen(it) { return !isWatched(it); }
   function shows(it) { return state.wf === 'all' || (state.wf === 'watched' ? isWatched(it) : !isWatched(it)); }
-  function toast(m, undo) { var t = $('toast'); t.textContent = m; if (undo) { var u = document.createElement('button'); u.type = 'button'; u.className = 'undo'; u.textContent = 'Undo'; u.onclick = function () { t.hidden = true; undo(); }; t.appendChild(u); } t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, undo ? 4000 : 1800); }
+  function toast(m, undo, ms) { var t = $('toast'); t.textContent = m; if (undo) { var u = document.createElement('button'); u.type = 'button'; u.className = 'undo'; u.textContent = 'Undo'; u.onclick = function () { t.hidden = true; undo(); }; t.appendChild(u); } t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, ms || (undo ? 4000 : 1800)); }
 
   function shelves() { return (LEARN && learn.length ? ['Tech'] : []).concat(SHELVES).concat(INSP ? ['Inspiration'] : []); } // V2.3: Learn videos get their own shelf, first
   function showsL(v) { var w = learnDone.indexOf(lid(v)) >= 0; return state.wf === 'all' || (state.wf === 'watched' ? w : !w); }
@@ -701,22 +701,22 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
       });
     });
   }
-  function markWatched(it, on) {
+  function markWatched(it, on, w5) { /* w5: wording from the player (step 4), shown 5 s */
     var snap = JSON.stringify([done, undone, next, watch]);
     if (on) { if (done.indexOf(it.key) < 0) done.push(it.key); var u = undone.indexOf(it.key); if (u >= 0) undone.splice(u, 1); var wi = watch.indexOf(it.key); if (wi >= 0) { watch.splice(wi, 1); lsSet('watch', watch); } }
     else { var i = done.indexOf(it.key); if (i >= 0) done.splice(i, 1); if (it.status === 'watched' && undone.indexOf(it.key) < 0) undone.push(it.key); }
     lsSet('done', done); lsSet('undone', undone); render();
     var job = tok && it.tmdb ? traktMark(it, on) : null;
-    var word = on ? 'Marked watched' : 'Marked not watched';
+    var word = w5 || (on ? 'Marked watched' : 'Marked not watched'), ms = w5 ? 5000 : 0;
     function undo() {
       var a = JSON.parse(snap); done = a[0]; undone = a[1]; next = a[2]; watch = a[3];
       lsSet('done', done); lsSet('undone', undone); lsSet('next', next); lsSet('watch', watch); render();
       if (job) job.then(function (rev) { return rev && rev(); }).then(function () { toast('Undone in Trakt too'); }).catch(function () { toast('Undone here · couldn’t undo in Trakt'); });
     }
-    if (!job) { toast(word + ' on this device', undo); return; }
-    toast(word + ' · saving to Trakt…', undo);
-    job.then(function () { if (!$('toast').hidden) toast(word + ' · saved to Trakt', undo); })
-       .catch(function (e) { toast(word + ' on this device · couldn’t save to Trakt (' + e.message + ')', undo); });
+    if (!job) { toast(word + ' on this device', undo, ms); return; }
+    if (w5) toast(word, undo, ms); else toast(word + ' · saving to Trakt…', undo);
+    job.then(function () { if (!w5 && !$('toast').hidden) toast(word + ' · saved to Trakt', undo); })
+       .catch(function (e) { toast(word + ' on this device · couldn’t save to Trakt (' + e.message + ')', undo, ms); });
   }
   var ACT = { watched: ['✓', 'Mark watched'], unwatched: ['↺', 'Mark not watched'], watching: ['▶', 'Watching · start or continue'], park: ['⏸', 'Park · watch on and off'], backlog: ['＋', 'Backlog · later'], remove: ['✕', 'Remove'], sub: ['☆', 'Subscribe · a channel on Watching (prototype)'], ntop: ['⤒', 'Next · top of its kind (prototype)'], nbot: ['⤓', 'Next · bottom of its kind (prototype)'], unsub: ['★', 'Unsubscribe'], focus: ['◎', 'Make it my focus'] };
   var SVG_ADD = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h12M3 12h12M3 18h7M18 13v8M14 17h8"/></svg>', SVG_OUT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h12M3 12h12M3 18h7M14 17h8"/></svg>';
@@ -1424,17 +1424,23 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
   var jfNext = ls('jfnext', {});
   function jfNextApply() { Object.keys(jfNext).forEach(function (k) { var it = byKey(k), o = jfNext[k]; if (!it || it.kind !== 'tv') return; var ne = it.next_ep; if (o.fin) { if (!ne || ne.s < o.s || (ne.s === o.s && ne.e <= o.e)) { it.next_ep = null; it.status = 'watched'; } else delete jfNext[k]; return; } if (!ne || ne.s < o.s || (ne.s === o.s && ne.e < o.e)) it.next_ep = { s: o.s, e: o.e, name: '', rt: 0 }; else delete jfNext[k]; }); lsSet('jfnext', jfNext); }
   function jfFinished(it) {
-    if (it.kind === 'movie') { markWatched(it, true); return; }
+    if (it.kind === 'movie') { markWatched(it, true, 'Movie watched'); return; }
     var ne = it.next_ep; if (!ne) return;
-    var lbl = 'S' + ne.s + ' E' + ne.e, nx = jfNextAfter(it.key, ne.s, ne.e);
+    var snap = JSON.stringify([jfNext, it.next_ep, it.progress, it.status]), lbl = 'S' + ne.s + ' E' + ne.e, nx = jfNextAfter(it.key, ne.s, ne.e);
     jfNext[it.key] = nx ? { s: nx[0], e: nx[1] } : { s: ne.s, e: ne.e, fin: 1 }; lsSet('jfnext', jfNext);
     if (it.progress && it.progress[1]) it.progress = [Math.min(it.progress[0] + 1, it.progress[1]), it.progress[1]];
     jfNextApply(); render();
-    if (!tok || !it.tmdb) { toast(lbl + ' watched on this device · Trakt not connected'); return; }
-    toast(lbl + ' watched · saving to Trakt…');
-    var body = { shows: [{ ids: { tmdb: it.tmdb }, seasons: [{ number: ne.s, episodes: [{ number: ne.e, watched_at: new Date().toISOString() }] }] }] };
-    tapi('/sync/history', 'POST', body).then(function (r) { if (!r.ok) throw new Error(r.status); toast(lbl + ' watched · saved to Trakt'); setTimeout(loadLive, 1500); })
-      .catch(function (e) { toast('Couldn’t mark ' + lbl + ' as watched in Trakt (' + e.message + ')'); });
+    var msg = lbl + ' watched · ' + (nx ? 'Next up: S' + nx[0] + ' E' + nx[1] : 'Last episode · show finished');
+    var wa = new Date(Math.floor(Date.now() / 1000) * 1000), job = null;
+    function undo() {
+      var a = JSON.parse(snap); jfNext = a[0]; it.next_ep = a[1]; it.progress = a[2]; it.status = a[3]; lsSet('jfnext', jfNext); render();
+      if (job) job.then(function () { var end = new Date(wa.getTime() + 1000).toISOString(); return tapi('/sync/history/episodes?start_at=' + wa.toISOString() + '&end_at=' + end + '&limit=100').then(function (r) { return r.ok ? r.json() : []; }).then(function (h2) { var ids = h2.filter(function (x) { return x.show && x.show.ids.tmdb === it.tmdb; }).map(function (x) { return x.id; }); if (ids.length) return tapi('/sync/history/remove', 'POST', { ids: ids }); }); }).then(function () { toast('Undone in Trakt too'); }).catch(function () { toast('Undone here · couldn’t undo in Trakt'); });
+    }
+    if (!tok || !it.tmdb) { toast(msg + ' · this device only', undo, 5000); return; }
+    toast(msg, undo, 5000);
+    var body = { shows: [{ ids: { tmdb: it.tmdb }, seasons: [{ number: ne.s, episodes: [{ number: ne.e, watched_at: wa.toISOString() }] }] }] };
+    job = tapi('/sync/history', 'POST', body).then(function (r) { if (!r.ok) throw new Error(r.status); setTimeout(loadLive, 1500); });
+    job.catch(function (e) { toast(lbl + ' watched here · couldn’t save to Trakt (' + e.message + ')', undo, 5000); });
   }
   { var _alJ = applyLive; applyLive = function () { _alJ(); if (Object.keys(jfNext).length) jfNextApply(); }; }
   if (PLAYF) { var plp = document.createElement('div'); plp.id = 'plpill'; plp.innerHTML = '<button type="button" data-v="a">Infuse</button><button type="button" data-v="b">Inside</button>'; var plSet = function (v) { PLAYON = v === 'b'; try { sessionStorage.setItem('plv', v); } catch (e) {} plp.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); }; plp.querySelectorAll('button').forEach(function (b) { b.onclick = function () { plSet(b.dataset.v); }; }); plSet(PLAYON ? 'b' : 'a'); document.body.appendChild(plp); }
