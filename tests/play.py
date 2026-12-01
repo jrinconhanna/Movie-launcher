@@ -18,6 +18,7 @@ for i, it in enumerate(lib):
     if it["kind"] == "tv":
         ne = it.get("next_ep") or {"s": 1, "e": 1}
         fake.append({"Id": f"e{i}", "Path": base + RT[pre] + rel + f"/x - {ne['s']:02d}x{ne['e']:02d} - Ep.mkv"})
+        fake.append({"Id": f"f{i}", "Path": base + RT[pre] + rel + f"/x - {ne['s']:02d}x{ne['e']+1:02d} - Ep.mkv"})
     else: fake.append({"Id": f"m{i}", "Path": base + RT[pre] + rel})
 S = {"srv": "https://jf.test", "token": "tok", "uid": "u1", "name": "javierrincon"}
 def jf(r):
@@ -71,5 +72,26 @@ with sync_playwright() as p:
     pg.evaluate("__setM('inline')"); pg.wait_for_timeout(300)
     rec("P9 [iPhone] Done in full screen closes it and you're back home", not ex() and not pg.evaluate("window.__went || ''"))
     rec("P10 [iPhone] no page errors", not errs, errs); ctx.close()
+    # step 4: played to the very end -> Trakt gets that episode, the slot moves to the next one; closing early marks nothing
+    posts = []
+    def tr(r):
+        if r.request.method == "POST": posts.append(json.loads(r.request.post_data or "{}")); r.fulfill(status=201, content_type="application/json", body="{}")
+        else: r.fulfill(status=200, content_type="application/json", body="[]" if "/sync/" in r.request.url and "last_activities" not in r.request.url else "{}")
+    for case in ("end", "early"):
+        pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.route("**/api.trakt.tv/**", tr); pg.route("https://jf.test/**", jf); pg.route("**/hls.min.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body="window.Hls=function(){};Hls.isSupported=function(){return true};Hls.Events={ERROR:'e'};Hls.prototype.loadSource=function(u){};Hls.prototype.attachMedia=function(){};Hls.prototype.on=function(){};Hls.prototype.destroy=function(){};"))
+        pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); localStorage.setItem('trakt-test-token', JSON.stringify({access_token:'t'})); window.__go=function(u){window.__went=u};" % json.dumps(json.dumps(S)))
+        pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500); posts.clear()
+        pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(1200)
+        if case == "end":
+            pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('ended'))"); pg.wait_for_timeout(800)
+            ep = posts and posts[0]["shows"][0]["seasons"][0]; nx = pg.evaluate("JSON.parse(localStorage.getItem('jfnext')||'{}')")
+            o = list(nx.values())[0] if nx else {}
+            rec("P15 step 4: played to the end -> back home, that episode sent to Trakt", not pg.evaluate("!!document.getElementById('plov')") and bool(ep) and len(ep["episodes"]) == 1, posts)
+            rec("P16 step 4: the slot moves to the next episode I have", bool(ep) and o.get("s") == ep["number"] and o.get("e") == ep["episodes"][0]["number"] + 1 and f"S{o.get('s')} E{o.get('e')}" in pg.inner_text("body"), (o, ep))
+        else:
+            pg.evaluate("document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(800)
+            rec("P17 step 4: closing before the end marks nothing", not posts and not pg.evaluate("localStorage.getItem('jfnext')||''").strip("{}"), posts)
+        rec(f"P18 step 4 [{case}]: no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)
