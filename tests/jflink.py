@@ -21,12 +21,10 @@ for i, it in enumerate(lib):
     elif skip is None: skip = it["title"]  # leave the first movie out on purpose
     else: fake.append({"Id": f"m{i}", "Path": base + RT[pre] + rel})
 # V3.3 step 1 batch 1: Tech videos, 4 per category; leave the first one out on purpose
-learn = json.load(open(ROOT + "/library.json", encoding="utf-8")).get("learn", []); per = {}; tskip = None; t_of = 0
-for v in learn:
-    if v.get("old"): continue
-    c = v.get("category") or "?"; per[c] = per.get(c, 0) + 1
-    if per[c] > 4 and "/1- GSP Series/" not in v["key"]: continue
-    t_of += 1; rel = v["key"].split("|", 1)[1]
+learn = json.load(open(ROOT + "/library.json", encoding="utf-8")).get("learn", []); seen = set(); tskip = None; t_of = 0
+for v in learn:  # batch 3: every Tech video, each file once
+    if v.get("old") or v["key"] in seen: continue
+    seen.add(v["key"]); t_of += 1; rel = v["key"].split("|", 1)[1]
     if tskip is None: tskip = rel
     else: fake.append({"Id": "t" + str(t_of), "Path": base + rel})
 S = {"srv": "https://jf.test", "token": "tok", "uid": "u1", "name": "javierrincon"}
@@ -48,7 +46,7 @@ with sync_playwright() as p:
                 rec(f"J2 [{size}] {w} footer: linked {n_of - 1} of {n_of} titles", f"linked {n_of - 1} of {n_of} titles" in foot, foot[:200])
                 rec(f"J3 [{size}] the one left out is listed by name", skip and skip in pg.evaluate("[...document.querySelectorAll('.jfst li')].map(l=>l.textContent).join('|')"), skip)
             if stage:
-                rec(f"J7 [{size}] Tech batches 1–2: linked {t_of - 1} of {t_of} (4 per category)", f"Tech batches 1–2 · linked {t_of - 1} of {t_of} videos" in pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"), pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"))
+                rec(f"J7 [{size}] Tech: linked {t_of - 1} of {t_of}", f"Tech · linked {t_of - 1} of {t_of} videos" in pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"), pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"))
                 tr = pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text="GSP").first
                 if tr.count():
                     pg.evaluate("window.__go=function(u){window.__went=u}"); tr.click(); pg.wait_for_timeout(1200)
