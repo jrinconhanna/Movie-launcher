@@ -27,6 +27,8 @@ with sync_playwright() as p:
         if not q:
             rec(f"S9 {tag} live (30 Nov): slots on, Movie shows its empty slot", pg.evaluate("!!document.querySelector('.p2slot') && !!document.querySelector('.p2empty')"))
             rec(f"S8 {tag} no page errors", not errs, errs); pg.close(); continue
+        bd = pg.evaluate("[...document.querySelectorAll('.p2r')].filter(r=>/Steve Jobs|GSP/.test(r.textContent)).map(r=>(r.querySelector('.badge')||{}).textContent||'')")
+        rec(f"S10 {tag} staging (1 Dec): folder pictures show just the position (7), E7 for TOC; no 7/20", bd and all("/" not in x for x in bd) and all(x.isdigit() or x.startswith("E") for x in bd if x), bd)
         now = pg.evaluate("document.querySelector('.nowc b')?.textContent")
         rec(f"S1 {tag} Docu and Series each sit in one slot row with 2 pages", ids(pg, ".p2slot .p2r") == LISTS["Docu-series"] + LISTS["Series"][:2], ids(pg, ".p2slot .p2r"))
         rec(f"S2 {tag} each slot has 2 dots, the first lit", pg.evaluate("[...document.querySelectorAll('.p2dots')].map(d=>d.children.length+':'+[...d.children].findIndex(i=>i.className==='on'))") == ["2:0", "2:0"])
