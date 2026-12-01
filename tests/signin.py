@@ -44,5 +44,27 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1280, "height": 900}); pg.route("**/api.trakt.tv/**", lambda r: r.abort())
     pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_timeout(3500)
     rec("S9 plain staging and live: no sign-in form", pg.locator("form.jfin").count() == 0); pg.close()
+    # loading screen while titles link to Jellyfin
+    held = []
+    def slow(r):
+        if "Recursive" in r.request.url: held.append(r)
+        else: jf(r)
+    for case in ("ready", "hang"):
+        pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", slow); held.clear()
+        pg.add_init_script("localStorage.setItem('jf_s', JSON.stringify({srv:'https://jf.test',token:'t',uid:'u1',name:'javi'}));")
+        pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(2500)
+        if case == "ready":
+            rec("S10 while getting ready: blurred screen with a loading circle in front", pg.evaluate("!!document.querySelector('#jfwait .jfsp') && getComputedStyle(document.getElementById('jfwait')).backdropFilter.indexOf('blur')>=0"))
+            for r in held: r.fulfill(status=200, content_type="application/json", headers=H, body='{"Items":[]}')
+            pg.wait_for_timeout(800)
+            rec("S11 ready: the blur goes away", not pg.evaluate("!!document.getElementById('jfwait')"))
+        else:
+            pg.wait_for_timeout(8500)
+            rec("S12 Jellyfin doesn't answer: the blur lifts after about 10 s", not pg.evaluate("!!document.getElementById('jfwait')"))
+        rec(f"S13 [{case}] no page errors", not errs, errs); pg.close()
+    pg = b.new_page(viewport={"width": 390, "height": 844}); pg.route("**/api.trakt.tv/**", lambda r: r.abort())
+    pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(2500)
+    rec("S14 not signed in: no blur (the sign-in form shows instead)", not pg.evaluate("!!document.getElementById('jfwait')")); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)
