@@ -643,20 +643,14 @@
    "group": "Docs",
    "key": "doc|1- Business/Into the Unknown - Making Frozen II (2018)",
    "kind": "tv",
-   "next_ep": {
-    "e": 1,
-    "name": "A Year to Premiere",
-    "rt": 36,
-    "s": 1,
-    "sn": 6,
-    "still": "/gzFQHcGfgJZ921nXsVbrF6Wrf68.jpg",
-    "sw": 0
-   },
    "order": "001",
    "overview": "The team behind Frozen II open their doors to cameras for a six-part documentary series to reveal the hard work, heart, and collaboration it takes to create one of the most highly-anticipated films in Walt Disney Animation Studios’ near-century of moviemaking. Cameras were there to capture an eye-opening - and at times jaw-dropping - view of the challenges and the breakthroughs, the artistry, crea",
    "poster": "/UcbjmltlDTxoZvTSPbQtUBeZEo.jpg",
-   "progress": null,
-   "status": "unwatched",
+   "progress": [
+    6,
+    6
+   ],
+   "status": "watched",
    "title": "Into the Unknown: Making Frozen II",
    "tmdb": 103465
   },
@@ -4174,7 +4168,7 @@
    "poster": "/u7MciwvfyYrvZEua22wz48Puu7O.jpg",
    "progress": null,
    "rt": 82,
-   "status": "unwatched",
+   "status": "watched",
    "title": "Jetsons: The Movie",
    "tmdb": 17009
   },
@@ -27834,5 +27828,5 @@
    "year": 1959
   }
  ],
- "updated": "2026-11-30T11:47Z"
+ "updated": "2026-12-01T02:26Z"
 }
