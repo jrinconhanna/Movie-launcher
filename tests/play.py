@@ -1,5 +1,6 @@
 # Fast area test (1 Dec, V3.2 step 3): ?staging&play opens the launcher's own player for linked titles; Infuse otherwise
-import http.server, socketserver, threading, json, os
+import http.server, socketserver, threading, json, os, sys
+STEP = sys.argv[1] if len(sys.argv) > 1 else ""  # 1 Dec: "4" runs only the step-4 tests (small fixes); no argument = the whole play file
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -29,7 +30,7 @@ def jf(r):
     r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}, body=json.dumps(body))
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
-    for size, vp in [("desktop", {"width": 1280, "height": 900}), ("phone", {"width": 390, "height": 844})]:
+    for size, vp in ([] if STEP == "4" else [("desktop", {"width": 1280, "height": 900}), ("phone", {"width": 390, "height": 844})]):
         for q, inside in [("?staging&play", True), ("?staging", False)]:
             pg = b.new_page(viewport=vp); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf); pg.route("**/hls.min.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body="window.Hls=function(){};Hls.isSupported=function(){return true};Hls.Events={ERROR:'e'};Hls.prototype.loadSource=function(u){window.__hlsUrl=u};Hls.prototype.attachMedia=function(){};Hls.prototype.on=function(){};Hls.prototype.destroy=function(){};"))
@@ -50,28 +51,29 @@ with sync_playwright() as p:
                 rec(f"P5 [{size}] plain staging: tap still opens Infuse", went.startswith("infuse://") and not ov, (went, ov))
                 rec(f"P6 [{size}] plain staging: no pill", not pg.evaluate("!!document.getElementById('plpill')"))
             rec(f"P7 [{size}] no page errors", not errs, errs); pg.close()
-    # iPhone: iOS's own full-screen player (no playsinline, starts inside the tap, Done closes)
-    ctx = b.new_context(viewport={"width": 390, "height": 844}, user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")
-    pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf)
-    pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); window.__go=function(u){window.__went=u}; HTMLMediaElement.prototype.canPlayType=function(t){return /mpegurl/.test(t)?'maybe':''}; Object.defineProperty(HTMLMediaElement.prototype,'src',{configurable:true,get:function(){return this.getAttribute('data-src')||''},set:function(u){this.setAttribute('data-src',u)}}); HTMLMediaElement.prototype.play=function(){window.__playSrc=this.getAttribute('data-src');return Promise.resolve()};Object.defineProperty(HTMLMediaElement.prototype,'webkitPresentationMode',{configurable:true,get:function(){return this.__m||'inline'}}); window.__setM=function(m){var v=document.querySelector('#plov video'); v.__m=m; v.dispatchEvent(new Event('webkitpresentationmodechanged'))}; HTMLMediaElement.prototype.webkitSetPresentationMode=function(m){if(window.__fsOK)window.__setM(m)}; HTMLMediaElement.prototype.webkitEnterFullscreen=function(){window.__efs=(window.__efs||0)+1; window.__setM('fullscreen')};" % json.dumps(json.dumps(S)))
-    pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
-    pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(300)
-    ps = pg.evaluate("window.__playSrc || ''"); inl = pg.evaluate("(document.querySelector('#plov video')||{hasAttribute:function(){return true}}).hasAttribute('playsinline')")
-    rec("P8 [iPhone] iOS's own full-screen player: no playsinline, play() started inside the tap", "master.m3u8" in ps and "ApiKey=tok" in ps and not inl, (ps[:120], inl))
-    ex = lambda: pg.evaluate("!!document.getElementById('plov')")
-    pg.evaluate("__setM('fullscreen')"); pg.evaluate("__setM('picture-in-picture')"); pg.wait_for_timeout(400)
-    rec("P11 [iPhone] tap PiP: keeps playing in the small window", ex())
-    pg.evaluate("__setM('fullscreen')"); pg.wait_for_timeout(300)
-    rec("P12 [iPhone] PiP's restore button: back to full screen, still playing", ex() and pg.evaluate("document.querySelector('#plov video').webkitPresentationMode") == "fullscreen")
-    pg.evaluate("__setM('picture-in-picture'); window.__fsOK=true; __setM('inline')"); pg.wait_for_timeout(800)
-    rec("P13 [iPhone] PiP's ×: straight back to full screen", ex() and pg.evaluate("document.querySelector('#plov video').webkitPresentationMode") == "fullscreen" and not pg.evaluate("!!document.querySelector('#plov .plrs')"))
-    pg.evaluate("__setM('picture-in-picture'); window.__fsOK=false; __setM('inline')"); pg.wait_for_timeout(800)
-    rb = pg.evaluate("!!document.querySelector('#plov .plrs')"); pg.evaluate("document.querySelector('#plov .plrs').click()") if rb else None; pg.wait_for_timeout(200)
-    rec("P14 [iPhone] if iOS refuses: a big ▶ that goes back to full screen", rb and pg.evaluate("window.__efs||0") >= 1 and ex() and not pg.evaluate("!!document.querySelector('#plov .plrs')"))
-    pg.evaluate("__setM('inline')"); pg.wait_for_timeout(300)
-    rec("P9 [iPhone] Done in full screen closes it and you're back home", not ex() and not pg.evaluate("window.__went || ''"))
-    rec("P10 [iPhone] no page errors", not errs, errs); ctx.close()
+    if STEP != "4":
+     # iPhone: iOS's own full-screen player (no playsinline, starts inside the tap, Done closes)
+     ctx = b.new_context(viewport={"width": 390, "height": 844}, user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")
+     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+     pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf)
+     pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); window.__go=function(u){window.__went=u}; HTMLMediaElement.prototype.canPlayType=function(t){return /mpegurl/.test(t)?'maybe':''}; Object.defineProperty(HTMLMediaElement.prototype,'src',{configurable:true,get:function(){return this.getAttribute('data-src')||''},set:function(u){this.setAttribute('data-src',u)}}); HTMLMediaElement.prototype.play=function(){window.__playSrc=this.getAttribute('data-src');return Promise.resolve()};Object.defineProperty(HTMLMediaElement.prototype,'webkitPresentationMode',{configurable:true,get:function(){return this.__m||'inline'}}); window.__setM=function(m){var v=document.querySelector('#plov video'); v.__m=m; v.dispatchEvent(new Event('webkitpresentationmodechanged'))}; HTMLMediaElement.prototype.webkitSetPresentationMode=function(m){if(window.__fsOK)window.__setM(m)}; HTMLMediaElement.prototype.webkitEnterFullscreen=function(){window.__efs=(window.__efs||0)+1; window.__setM('fullscreen')};" % json.dumps(json.dumps(S)))
+     pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
+     pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(300)
+     ps = pg.evaluate("window.__playSrc || ''"); inl = pg.evaluate("(document.querySelector('#plov video')||{hasAttribute:function(){return true}}).hasAttribute('playsinline')")
+     rec("P8 [iPhone] iOS's own full-screen player: no playsinline, play() started inside the tap", "master.m3u8" in ps and "ApiKey=tok" in ps and not inl, (ps[:120], inl))
+     ex = lambda: pg.evaluate("!!document.getElementById('plov')")
+     pg.evaluate("__setM('fullscreen')"); pg.evaluate("__setM('picture-in-picture')"); pg.wait_for_timeout(400)
+     rec("P11 [iPhone] tap PiP: keeps playing in the small window", ex())
+     pg.evaluate("__setM('fullscreen')"); pg.wait_for_timeout(300)
+     rec("P12 [iPhone] PiP's restore button: back to full screen, still playing", ex() and pg.evaluate("document.querySelector('#plov video').webkitPresentationMode") == "fullscreen")
+     pg.evaluate("__setM('picture-in-picture'); window.__fsOK=true; __setM('inline')"); pg.wait_for_timeout(800)
+     rec("P13 [iPhone] PiP's ×: straight back to full screen", ex() and pg.evaluate("document.querySelector('#plov video').webkitPresentationMode") == "fullscreen" and not pg.evaluate("!!document.querySelector('#plov .plrs')"))
+     pg.evaluate("__setM('picture-in-picture'); window.__fsOK=false; __setM('inline')"); pg.wait_for_timeout(800)
+     rb = pg.evaluate("!!document.querySelector('#plov .plrs')"); pg.evaluate("document.querySelector('#plov .plrs').click()") if rb else None; pg.wait_for_timeout(200)
+     rec("P14 [iPhone] if iOS refuses: a big ▶ that goes back to full screen", rb and pg.evaluate("window.__efs||0") >= 1 and ex() and not pg.evaluate("!!document.querySelector('#plov .plrs')"))
+     pg.evaluate("__setM('inline')"); pg.wait_for_timeout(300)
+     rec("P9 [iPhone] Done in full screen closes it and you're back home", not ex() and not pg.evaluate("window.__went || ''"))
+     rec("P10 [iPhone] no page errors", not errs, errs); ctx.close()
     # step 4: played to the very end -> Trakt gets that episode, the slot moves to the next one; closing early marks nothing
     posts = []
     def tr(r):
@@ -109,5 +111,19 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(800)
             rec("P17 step 4: closing before the end marks nothing", not posts and not pg.evaluate("localStorage.getItem('jfnext2')||''").strip("{}"), posts)
         rec(f"P18 step 4 [{case}]: no page errors", not errs, errs); pg.close()
+    # counter reads the live Trakt list when the phone has it (no token here, so the saved list stays)
+    pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    LV = {"se": {}, "s": {}}
+    for x in lib:
+        ne1 = x.get("next_ep") or {}
+        if x["kind"] == "tv" and x.get("tmdb") and ne1.get("sn"): LV["se"][str(x["tmdb"])] = {str(ne1["s"]): list(range(1, min((ne1.get("sw") or 0) + 1, ne1["sn"]) + 1))}
+    pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf)
+    pg.add_init_script("localStorage.setItem('trakt-live', %s);" % json.dumps(json.dumps(LV)))
+    pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
+    r0 = pg.locator(".nowc").first; t0 = r0.inner_text() if r0.count() else ""
+    it0 = next((x for x in lib if x["kind"] == "tv" and x.get("next_ep") and x["next_ep"].get("sn") and x["title"] in t0), None)
+    want = f"{min((it0['next_ep'].get('sw') or 0) + 1, it0['next_ep']['sn'])}/{it0['next_ep']['sn']}" if it0 else None
+    rec("P25 counter uses the live Trakt list before playing (build said one less)", bool(want) and want in t0, (want, t0[:160]))
+    rec("P26 no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)
