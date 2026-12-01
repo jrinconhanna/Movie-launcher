@@ -75,10 +75,12 @@ with sync_playwright() as p:
      rec("P9 [iPhone] Done in full screen closes it and you're back home", not ex() and not pg.evaluate("window.__went || ''"))
      rec("P10 [iPhone] no page errors", not errs, errs); ctx.close()
     # step 4: played to the very end -> Trakt gets that episode, the slot moves to the next one; closing early marks nothing
-    posts = []
+    posts = []; hq = []; NOF = False
     def tr(r):
         if r.request.method == "POST": posts.append(json.loads(r.request.post_data or "{}")); r.fulfill(status=201, content_type="application/json", body="{}")
-        elif "/sync/history/episodes" in r.request.url and posts: r.fulfill(status=200, content_type="application/json", body=json.dumps([{"id": 99, "show": {"ids": {"tmdb": posts[0]["shows"][0]["ids"]["tmdb"]}}}]))
+        elif "/sync/history/episodes" in r.request.url and posts:  # 1 Dec: Trakt lists the play a moment late (first ask: empty), with a few seconds' difference in time
+            hq.append(1); sh = posts[-1]["shows"][0]; se = sh["seasons"][0]
+            r.fulfill(status=200, content_type="application/json", body="[]" if len(hq) == 1 or NOF else json.dumps([{"id": 98, "watched_at": "2020-01-01T00:00:00.000Z", "show": {"ids": {"tmdb": sh["ids"]["tmdb"]}}, "episode": {"season": se["number"], "number": se["episodes"][0]["number"] + 5}}, {"id": 99, "watched_at": se["episodes"][0]["watched_at"].replace(".000Z", ".000Z"), "show": {"ids": {"tmdb": sh["ids"]["tmdb"]}}, "episode": {"season": se["number"], "number": se["episodes"][0]["number"]}}]))
         else: r.fulfill(status=200, content_type="application/json", body="[]" if "/sync/" in r.request.url and "last_activities" not in r.request.url else "{}")
     for case in ("end", "early"):
         pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -107,8 +109,15 @@ with sync_playwright() as p:
             rec("P22 step 4: still on the next episode (and its counter) after a reload", f"S{s0} E{e0+1}" in row() and (not cnt or cnt in row()), row()[:160])
             pg.evaluate("window.__undoT = 1"); pg.locator(".nowc .npl").first.click(); pg.wait_for_timeout(1000)
             n0 = len(posts); pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('ended'))"); pg.wait_for_timeout(800)
-            pg.evaluate("document.querySelector('#toast .undo').click()"); pg.wait_for_timeout(800)
-            rec("P20 step 4: Undo puts the slot back and removes that play from Trakt", f"S{s0} E{e0+1}" in row() and any(x.get("ids") == [99] for x in posts[n0:]), (row()[:120], posts[n0:]))
+            hq.clear(); pg.evaluate("document.querySelector('#toast .undo').click()"); pg.wait_for_timeout(3500)
+            ut = pg.evaluate("(document.getElementById('toast')||{}).textContent||''")
+            rec("P20 step 4: Undo puts the slot back and removes only that play from Trakt (listed late)", f"S{s0} E{e0+1}" in row() and [x.get("ids") for x in posts[n0:] if "ids" in x] == [[99]], (row()[:120], posts[n0:]))
+            rec("P32 step 4: Undo says 'Undone in Trakt too' only after it really removed it", "Undone in Trakt too" in ut, ut)
+            NOF = True; pg.locator(".nowc .npl").first.click(); pg.wait_for_timeout(1000)
+            pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('ended'))"); pg.wait_for_timeout(800)
+            hq.clear(); pg.evaluate("document.querySelector('#toast .undo').click()"); pg.wait_for_timeout(3500)
+            ut = pg.evaluate("(document.getElementById('toast')||{}).textContent||''"); NOF = False
+            rec("P33 step 4: if Trakt never lists the play, Undo says it couldn't undo in Trakt", "couldn’t undo in Trakt" in ut and "not found" in ut, ut)
         else:
             pg.evaluate("document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(800)
             rec("P17 step 4: closing before the end marks nothing", not posts and not pg.evaluate("localStorage.getItem('jfnext2')||''").strip("{}"), posts)
