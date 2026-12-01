@@ -61,6 +61,9 @@ with sync_playwright() as p:
      pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(300)
      ps = pg.evaluate("window.__playSrc || ''"); inl = pg.evaluate("(document.querySelector('#plov video')||{hasAttribute:function(){return true}}).hasAttribute('playsinline')")
      rec("P8 [iPhone] iOS's own full-screen player: no playsinline, play() started inside the tap", "master.m3u8" in ps and "ApiKey=tok" in ps and not inl, (ps[:120], inl))
+     pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('playing'))"); pg.wait_for_timeout(1200)  # 1 Dec: iOS left it in the page
+     rb0 = pg.evaluate("!!document.querySelector('#plov .plrs')"); pg.evaluate("var b=document.querySelector('#plov .plrs'); b&&b.click()"); pg.wait_for_timeout(200)
+     rec("P40 [iPhone] if iOS plays it in the page: a big ▶ appears and opens iOS's player", rb0 and pg.evaluate("window.__efs||0") >= 1 and pg.evaluate("document.querySelector('#plov video').webkitPresentationMode") == 'fullscreen', rb0)
      ex = lambda: pg.evaluate("!!document.getElementById('plov')")
      pg.evaluate("__setM('fullscreen')"); pg.evaluate("__setM('picture-in-picture')"); pg.wait_for_timeout(400)
      rec("P11 [iPhone] tap PiP: keeps playing in the small window", ex())
