@@ -42,8 +42,8 @@ with sync_playwright() as p:
     rec("S7 Sign out removes the key and shows the form", not pg.evaluate("localStorage.getItem('jf_s')") and pg.locator("#foot form.jfin").count() == 1)
     rec("S8 no page errors", not errs, errs); pg.close()
     pg = b.new_page(viewport={"width": 1280, "height": 900}); pg.route("**/api.trakt.tv/**", lambda r: r.abort())
-    pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_timeout(3500)
-    rec("S9 plain staging and live: no sign-in form", pg.locator("form.jfin").count() == 0); pg.close()
+    pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_timeout(3500)
+    rec("S9 live, signed out: the sign-in form shows there too", pg.locator("form.jfin").count() == 1); pg.close()
     # loading screen while titles link to Jellyfin
     held = []
     def slow(r):

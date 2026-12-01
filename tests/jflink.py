@@ -32,13 +32,11 @@ with sync_playwright() as p:
             pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev', '\"ml-test\"');" % json.dumps(json.dumps(S)))
             pg.goto(f"http://127.0.0.1:{P}/index.html" + ("?staging" if stage else "")); pg.wait_for_timeout(4500)
             foot = pg.evaluate("document.getElementById('foot').innerText")
-            if stage:
-                rec(f"J1 [{size}] staging asks Jellyfin for its videos once", len(hits) == 1, hits)
-                rec(f"J2 [{size}] footer: linked {n_of - 1} of {n_of} titles", f"linked {n_of - 1} of {n_of} titles" in foot, foot[:200])
+            if True:  # V3.2 live (1 Dec): live links to Jellyfin exactly like staging
+                w = "staging" if stage else "live"
+                rec(f"J1 [{size}] {w} asks Jellyfin for its videos once", len(hits) == 1, hits)
+                rec(f"J2 [{size}] {w} footer: linked {n_of - 1} of {n_of} titles", f"linked {n_of - 1} of {n_of} titles" in foot, foot[:200])
                 rec(f"J3 [{size}] the one left out is listed by name", skip and skip in pg.evaluate("[...document.querySelectorAll('.jfst li')].map(l=>l.textContent).join('|')"), skip)
-            else:
-                rec(f"J4 [{size}] live never calls Jellyfin", not hits, hits)
-                rec(f"J5 [{size}] live footer has no Jellyfin line", "Jellyfin" not in foot)
             rec(f"J6 [{size}] no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)

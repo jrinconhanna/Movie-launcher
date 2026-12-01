@@ -31,7 +31,7 @@ def jf(r):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     for size, vp in ([] if STEP == "4" else [("desktop", {"width": 1280, "height": 900}), ("phone", {"width": 390, "height": 844})]):
-        for q, inside in [("?staging&play", True), ("?staging", False)]:
+        for q, inside in [("?staging&play", True), ("", False)]:  # V3.2 live: plain live plays inside too, without the test switch
             pg = b.new_page(viewport=vp); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf); pg.route("**/hls.min.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body="window.Hls=function(){};Hls.isSupported=function(){return true};Hls.Events={ERROR:'e'};Hls.prototype.loadSource=function(u){window.__hlsUrl=u};Hls.prototype.attachMedia=function(){};Hls.prototype.on=function(){};Hls.prototype.destroy=function(){};"))
             pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); window.__go=function(u){window.__went=u}; Object.defineProperty(HTMLMediaElement.prototype,'onerror',{configurable:true,get:function(){return null},set:function(){}});" % json.dumps(json.dumps(S)))  # 1 Dec: the fake stream can't really play; ignore its media error so the check isn't a race with the Infuse backup
@@ -48,8 +48,8 @@ with sync_playwright() as p:
                 pg.evaluate("var x=document.querySelector(\"#plov .plx\"); x && x.click()"); pg.wait_for_timeout(300)
                 rec(f"P4 [{size}] close button returns to the page", not pg.evaluate("!!document.getElementById('plov')"))
             else:
-                rec(f"P5 [{size}] plain staging: tap still opens Infuse", went.startswith("infuse://") and not ov, (went, ov))
-                rec(f"P6 [{size}] plain staging: no pill", not pg.evaluate("!!document.getElementById('plpill')"))
+                rec(f"P5 [{size}] live: tap plays inside the launcher (no Infuse)", ov and not went, (went, ov))
+                rec(f"P6 [{size}] live: no Infuse / Inside test switch", not pg.evaluate("!!document.getElementById('plpill')"))
             rec(f"P7 [{size}] no page errors", not errs, errs); pg.close()
     if STEP != "4":
      # iPhone: iOS's own full-screen player (no playsinline, starts inside the tap, Done closes)
