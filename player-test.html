@@ -117,7 +117,7 @@ async function play(t, mode) {
   let url, method = mode === 'direct' ? 'DirectPlay' : 'Transcode';
   if (mode === 'direct') url = S.srv + '/Videos/' + it.Id + '/stream?static=true&MediaSourceId=' + ms.Id + '&' + key;
   else if (mode === 'audio') url = S.srv + '/Audio/' + it.Id + '/universal?UserId=' + S.uid + '&MediaSourceId=' + ms.Id + '&Container=mp3,aac,m4a&AudioCodec=aac&TranscodingContainer=ts&TranscodingProtocol=hls&MaxStreamingBitrate=192000&PlaySessionId=' + ps + '&' + key;
-  else url = S.srv + '/Videos/' + it.Id + '/master.m3u8?MediaSourceId=' + ms.Id + '&VideoCodec=h264,hevc&AudioCodec=aac,mp3&AudioStreamIndex=' + (as[0] ? as[0].Index : 1) + '&SegmentContainer=mp4&MaxStreamingBitrate=8000000&PlaySessionId=' + ps + '&' + key;
+  else url = S.srv + '/Videos/' + it.Id + '/master.m3u8?MediaSourceId=' + ms.Id + '&VideoCodec=h264,hevc&AudioCodec=aac&AudioStreamIndex=' + (as[0] ? as[0].Index : 1) + '&SegmentContainer=mp4&MaxStreamingBitrate=8000000&PlaySessionId=' + ps + '&' + key;
   const resume = (it.UserData && it.UserData.PlaybackPositionTicks) || 0;
   $('nowt').textContent = it.Name + (it.SeriesName ? ' · ' + it.SeriesName : ''); $('nowm').textContent = { hls: 'Play (Jellyfin decides: as is or converted)', direct: 'Direct file, no Jellyfin conversion', audio: 'Audio only' }[mode] + ' · ' + info + (resume ? ' · resumes at ' + Math.round(resume / 6e8) + ' min' : '');
   setRes(t.k, 'Loading… (' + info + ')', 'wait'); log(t.q + ' · ' + mode + ' · ' + info);
