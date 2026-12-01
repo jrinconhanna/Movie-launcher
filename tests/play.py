@@ -101,6 +101,8 @@ with sync_playwright() as p:
             tt = pg.evaluate("(document.getElementById('toast')||{}).textContent||''")
             rec("P19 step 4: 5-second message names the next one, with Undo", f"Next up: S{s0} E{e0+1}" in tt and "Undo" in tt, tt)
             rec("P21 step 4: footer record says how it closed and that it counted", "Last play:" in pg.text_content("#foot") and "finished: yes" in pg.text_content("#foot"), pg.text_content("#foot")[:300])
+            ft = pg.text_content("#foot") or ""
+            rec("P27 footer says how the last read of the Trakt list went", "Trakt list:" in ft and ("fetched" in ft or "checked" in ft) and "couldn’t fetch" not in ft, ft[:400])
             pg.reload(); pg.wait_for_timeout(4500)
             rec("P22 step 4: still on the next episode (and its counter) after a reload", f"S{s0} E{e0+1}" in row() and (not cnt or cnt in row()), row()[:160])
             pg.evaluate("window.__undoT = 1"); pg.locator(".nowc .npl").first.click(); pg.wait_for_timeout(1000)
@@ -125,5 +127,18 @@ with sync_playwright() as p:
     want = f"{min((it0['next_ep'].get('sw') or 0) + 1, it0['next_ep']['sn'])}/{it0['next_ep']['sn']}" if it0 else None
     rec("P25 counter uses the live Trakt list before playing (build said one less)", bool(want) and want in t0, (want, t0[:160]))
     rec("P26 no page errors", not errs, errs); pg.close()
+    # Trakt list read fails -> the footer says so (instead of silently keeping an old copy)
+    pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    def tr5(r):
+        u = r.request.url
+        if "watched/shows" in u: r.fulfill(status=500, body="")
+        elif "last_activities" in u: r.fulfill(status=200, content_type="application/json", body='{"episodes":{"watched_at":"x"},"movies":{}}')
+        else: r.fulfill(status=200, content_type="application/json", body="[]")
+    pg.route("**/api.trakt.tv/**", tr5); pg.route("https://jf.test/**", jf)
+    pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('trakt-test-token', JSON.stringify({access_token:'t'}));" % json.dumps(json.dumps(S)))
+    pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
+    ft = pg.text_content("#foot") or ""
+    rec("P28 a failed Trakt list read shows in the footer with its error", "couldn" in ft and "watched/shows 500" in ft, ft[:400])
+    rec("P29 no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)
