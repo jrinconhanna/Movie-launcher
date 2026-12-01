@@ -616,22 +616,22 @@
    "key": "doc|1- Business/G4 Icons",
    "kind": "tv",
    "next_ep": {
-    "e": 1,
-    "name": "Oddworld Inhabitants",
+    "e": 6,
+    "name": "Miyamoto",
     "rt": 30,
     "s": 1,
     "sn": 18,
-    "still": "/j5PacicZYDz0VmHt3vLRDqocXMR.jpg",
-    "sw": 0
+    "still": "/pYYNMEsfhjxo1Uv5tGjtRQJso1A.jpg",
+    "sw": 4
    },
    "order": "001",
    "overview": "Icons was a documentary TV show on G4 that originally focused on significant people, companies, products, history, and milestones in world of video games. It was relaunched in 2006 and focused entirely on pop culture. It was cancelled soon afterwards.\n\nOn May 10, 2006, it was announced that Icons was relaunching on June 3 with an episode focusing on J.J. Abrams. The show will feature a broader sco",
    "poster": "/tfk5d5uhUtGNBJkzmC1zjeaPTlU.jpg",
    "progress": [
-    0,
+    4,
     71
    ],
-   "status": "unwatched",
+   "status": "progress",
    "title": "Icons",
    "tmdb": 3208
   },
@@ -12530,13 +12530,13 @@
     "s": 5,
     "sn": 10,
     "still": "/oKf0YQVIQFYVIO2bgsDtxXLYLLJ.jpg",
-    "sw": 6
+    "sw": 7
    },
    "order": "000",
    "overview": "Follows a sociopathic genius scientist who drags his inherently timid grandson on adventures across the universe.",
    "poster": "/owhkU6KRqdXoUQpjV8uyZGPtX58.jpg",
    "progress": [
-    26,
+    27,
     30
    ],
    "status": "progress",
@@ -22826,13 +22826,13 @@
     "covers/t/b30a88fcd5b7.jpg",
     "covers/t/37517ebe054d.jpg"
    ],
-   "file": "President Of Ford Shares His Secrets With Alan Mulally (Part 1).mp4",
+   "file": "President Of Ford Shares His Secrets With Alan Mulally (Part One).mp4",
    "folder": "covers/t/37517ebe054d.jpg",
-   "id": "t:65b88064651e",
-   "key": "learn|1- Tech/5- Playlists/2026-09 - Alan Mulally/President Of Ford Shares His Secrets With Alan Mulally (Part 1).mp4",
+   "id": "t:f3745677a016",
+   "key": "learn|1- Tech/5- Playlists/2026-09 - Alan Mulally/President Of Ford Shares His Secrets With Alan Mulally (Part One).mp4",
    "n": 25,
    "sub": null,
-   "title": "President Of Ford Shares His Secrets With Alan Mulally (Part 1)",
+   "title": "President Of Ford Shares His Secrets With Alan Mulally (Part One)",
    "trail": [
     "Playlists",
     "Alan Mulally"
@@ -22849,13 +22849,13 @@
     "covers/t/b30a88fcd5b7.jpg",
     "covers/t/37517ebe054d.jpg"
    ],
-   "file": "President Of Ford Shares His Secrets With Alan Mulally (Part 2).mp4",
+   "file": "President Of Ford Shares His Secrets With Alan Mulally (Part Two).mp4",
    "folder": "covers/t/37517ebe054d.jpg",
-   "id": "t:eb6553b499eb",
-   "key": "learn|1- Tech/5- Playlists/2026-09 - Alan Mulally/President Of Ford Shares His Secrets With Alan Mulally (Part 2).mp4",
+   "id": "t:e2bca3d57531",
+   "key": "learn|1- Tech/5- Playlists/2026-09 - Alan Mulally/President Of Ford Shares His Secrets With Alan Mulally (Part Two).mp4",
    "n": 26,
    "sub": null,
-   "title": "President Of Ford Shares His Secrets With Alan Mulally (Part 2)",
+   "title": "President Of Ford Shares His Secrets With Alan Mulally (Part Two)",
    "trail": [
     "Playlists",
     "Alan Mulally"
@@ -27828,5 +27828,5 @@
    "year": 1959
   }
  ],
- "updated": "2026-12-01T02:26Z"
+ "updated": "2026-12-01T17:39Z"
 }
