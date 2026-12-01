@@ -1,0 +1,39 @@
+name: Whatbox rename (one-off, Alan Mulally Part 1/2)
+
+# 1 Dec 2026, approved by Javier: Jellyfin joins "(Part 1)" and "(Part 2)" into one video,
+# so Part 2 has no entry of its own. Rename both to words so they stay two videos.
+# Safe: renames only if the old name exists and the new name doesn't; prints the folder after.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up the key
+        env:
+          KEY: ${{ secrets.WHATBOX_SSH_KEY }}
+        run: |
+          test -n "$KEY" || { echo "Secret WHATBOX_SSH_KEY is missing"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/whatbox && chmod 600 ~/.ssh/whatbox
+          ssh-keyscan -H kiwi.whatbox.ca >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Rename the two files
+        run: |
+          ssh -i ~/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 javierrincon@kiwi.whatbox.ca 'bash -s' <<'EOF'
+          set -e
+          cd "files/Javi/1- Tech/5- Playlists/2026-09 - Alan Mulally"
+          B="President Of Ford Shares His Secrets With Alan Mulally"
+          for p in "1:One" "2:Two"; do
+            n="${p%%:*}"; w="${p##*:}"
+            from="$B (Part $n).mp4"; to="$B (Part $w).mp4"
+            if [ -e "$from" ] && [ ! -e "$to" ]; then mv -n -- "$from" "$to" && echo "RENAMED: $from -> $to"
+            else echo "SKIPPED: $from (exists: $([ -e "$from" ] && echo yes || echo no), target exists: $([ -e "$to" ] && echo yes || echo no))"; fi
+          done
+          echo "--- folder now:"; ls -1 | grep -i "President Of Ford" || true
+          EOF
+          rm -f ~/.ssh/whatbox
