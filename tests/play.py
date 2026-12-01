@@ -134,9 +134,12 @@ with sync_playwright() as p:
     pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf)
     pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"');" % json.dumps(json.dumps(S)))
     pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
-    row = pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first; t0 = row.inner_text()
-    m = __import__("re").search(r"S(\d+) E(\d+)", t0); s0, e0 = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
-    bx = row.bounding_box(); pg.mouse.click(bx["x"] + bx["width"] * 0.7, bx["y"] + bx["height"] / 2, button="right"); pg.wait_for_timeout(200)
+    rows = pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES")
+    for i in range(rows.count()):  # first series row that has a series page (library data changes)
+        row = rows.nth(i); row.scroll_into_view_if_needed(); bx = row.bounding_box(); pg.mouse.click(bx["x"] + bx["width"] * 0.7, bx["y"] + bx["height"] / 2, button="right"); pg.wait_for_timeout(200)
+        if pg.evaluate("[...document.querySelectorAll('#p2menu button')].some(b=>b.textContent==='↗ Open series')"): break
+        pg.keyboard.press("Escape"); pg.mouse.click(5, 5); pg.wait_for_timeout(150)
+    t0 = row.inner_text(); m = __import__("re").search(r"S(\d+) E(\d+)", t0); s0, e0 = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
     pg.evaluate("[...document.querySelectorAll('#p2menu button')].find(b=>b.textContent==='↗ Open series').click()"); pg.wait_for_timeout(800)
     ok = pg.evaluate("(()=>{var r=document.querySelector('.sp-row.next');if(!r)return false;r.querySelector('.sp-pic .more').click();var b=[...document.querySelectorAll('.sp-pic .ic.open .opts button')].find(b=>b.title==='Mark watched');if(!b)return false;b.click();return true})()"); pg.wait_for_timeout(400)
     pg.evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith('Watching')).click()"); pg.wait_for_timeout(500)
@@ -151,7 +154,7 @@ with sync_playwright() as p:
     row = pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first; t0 = row.inner_text()
     m = __import__("re").search(r"S(\d+) E(\d+)", t0); s0, e0 = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
     ttl = [l for l in t0.split("\n") if l.strip()][-2] if m else ""
-    bx = row.bounding_box(); pg.mouse.click(bx["x"] + bx["width"] * 0.7, bx["y"] + bx["height"] / 2, button="right"); pg.wait_for_timeout(200)
+    row.scroll_into_view_if_needed(); bx = row.bounding_box(); pg.mouse.click(bx["x"] + bx["width"] * 0.7, bx["y"] + bx["height"] / 2, button="right"); pg.wait_for_timeout(200)
     has = pg.evaluate("[...document.querySelectorAll('#p2menu button')].some(b=>b.textContent==='✓ Mark watched · next episode')")
     pg.evaluate("var b=[...document.querySelectorAll('#p2menu button')].find(b=>b.textContent==='✓ Mark watched · next episode'); b&&b.click()"); pg.wait_for_timeout(500)
     t1 = pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text=ttl).first.inner_text() if ttl else ""
