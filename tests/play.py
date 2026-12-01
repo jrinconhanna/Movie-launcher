@@ -148,14 +148,14 @@ with sync_playwright() as p:
         def tr6(r):
             u = r.request.url
             if "last_activities" in u: r.fulfill(status=200, content_type="application/json", body=json.dumps(ACT))
-            elif "watched/shows" in u: r.fulfill(status=200, content_type="application/json", body=json.dumps([{"show": {"ids": {"tmdb": rmi["tmdb"]}}, "seasons": [{"number": rmi["next_ep"]["s"], "episodes": [{"number": n} for n in range(1, 8)]}]}]))
+            elif "watched/shows" in u and "extended=progress" in u: r.fulfill(status=200, content_type="application/json", body=json.dumps([{"show": {"ids": {"tmdb": rmi["tmdb"]}}, "seasons": [{"number": rmi["next_ep"]["s"], "episodes": [{"number": n} for n in range(1, 8)]}]}]))
             else: r.fulfill(status=200, content_type="application/json", body="[]")
         stale = {"a": {"m": "M", "e": "A", "r": "R"}, "se": {}, "s": {}, "m": []}
         pg.route("**/api.trakt.tv/**", tr6); pg.route("https://jf.test/**", jf)
         pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('trakt-test-token', JSON.stringify({access_token:'t'})); localStorage.setItem('trakt-live', %s);" % (json.dumps(json.dumps(S)), json.dumps(json.dumps(stale))))
         pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
         ft = pg.text_content("#foot") or ""
-        rec("P30 opening rereads the whole Trakt list even when it says no changes (stale copy fixed)", f"S{rmi['next_ep']['s']} \u00b7 7 watched \u00b7 fetched" in ft, ft[:300])
+        rec("P30 opening rereads the whole Trakt list with extended=progress, even when it says no changes", f"S{rmi['next_ep']['s']} \u00b7 7 watched \u00b7 fetched" in ft, ft[:300])
         rec("P31 no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)
