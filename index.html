@@ -298,7 +298,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
   var LEARN = true; // V2.3 live 10 Nov (was the ?v23 preview)
   var V24 = !/[?&]v23\b/.test(location.search); if (V24) document.documentElement.classList.add('v24'); // V2.4 live 11 Nov (?v23 shows the old view for comparison)
   var PROTO = /[?&]proto\b/.test(location.search); // V2.4.2 prototype: subscribe to folders, one channel each on Watching (this device only)
-  var BUILT = '2026-12-01 12:06'; /* set on every commit by the pre-commit hook; staging compares it to spot a newer version */ var STAGE = /[?&](staging|next)\b/.test(location.search); var NEXT = true; /* V2.4.2 live 18 Nov on Javier's go: what was staging-only is on for everyone; STAGE (?staging) is for the next release */ if (NEXT) document.documentElement.classList.add('isstg'); document.documentElement.classList.add('stg2'); /* 24–25 Nov tweaks: live 25 Nov on Javier's go */ var NWT = true, NWTP = STAGE && /[?&]nwt\b/.test(location.search); /* titles live 25 Nov; staging 25 Nov: Next heading '▶ On Watching' in white (owv2); &nwt adds the Before/After pill */ document.documentElement.classList.add('nwtB'); { var owB = true; /* live 25 Nov on Javier's go */ if (NWTP) try { owB = sessionStorage.getItem('nwt') !== 'a'; } catch (e) {} document.documentElement.classList.toggle('owv2', owB); } /* ?staging = preview of what's built but not live yet (?next kept as old alias) */ var NOTAP = NEXT; /* staging 17 Nov: Discover posters don't play; set to true on Javier's go */ var B2 = true; /* mini player, phone tabs at the bottom with icons, quieter TOC frame: live 14 Nov on Javier's go */ if (B2) document.documentElement.classList.add('pvnext'); // V2.4.1 preview (Lean onward): items flagged next only show with ?next until Javier says go
+  var BUILT = '2026-12-01 12:27'; /* set on every commit by the pre-commit hook; staging compares it to spot a newer version */ var STAGE = /[?&](staging|next)\b/.test(location.search); var NEXT = true; /* V2.4.2 live 18 Nov on Javier's go: what was staging-only is on for everyone; STAGE (?staging) is for the next release */ if (NEXT) document.documentElement.classList.add('isstg'); document.documentElement.classList.add('stg2'); /* 24–25 Nov tweaks: live 25 Nov on Javier's go */ var NWT = true, NWTP = STAGE && /[?&]nwt\b/.test(location.search); /* titles live 25 Nov; staging 25 Nov: Next heading '▶ On Watching' in white (owv2); &nwt adds the Before/After pill */ document.documentElement.classList.add('nwtB'); { var owB = true; /* live 25 Nov on Javier's go */ if (NWTP) try { owB = sessionStorage.getItem('nwt') !== 'a'; } catch (e) {} document.documentElement.classList.toggle('owv2', owB); } /* ?staging = preview of what's built but not live yet (?next kept as old alias) */ var NOTAP = NEXT; /* staging 17 Nov: Discover posters don't play; set to true on Javier's go */ var B2 = true; /* mini player, phone tabs at the bottom with icons, quieter TOC frame: live 14 Nov on Javier's go */ if (B2) document.documentElement.classList.add('pvnext'); // V2.4.1 preview (Lean onward): items flagged next only show with ?next until Javier says go
 
   var libLM = null; /* Last-Modified of the library.json this page loaded */
   /* staging 17 Nov: "New version · tap to reload" pill. Checks quietly on return to the page and every 30 s; never reloads by itself. */
@@ -1352,6 +1352,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
     var f = $('foot'); if (!f) return; var d = document.createElement('details'); d.className = 'jfst'; var s = document.createElement('summary');
     s.textContent = JF.st === 'off' ? 'Jellyfin · not signed in on this device (sign in once on player-test.html)' : JF.st === 'wait' ? 'Jellyfin · linking…' : JF.st === 'err' ? 'Jellyfin · ' + JF.err : 'Jellyfin · linked ' + JF.n + ' of ' + JF.of + ' titles · ' + JF.ne + ' episodes';
     d.appendChild(s);
+    var lr = ls('jflast', null); if (PLAYF && lr) { var lp = document.createElement('p'); lp.className = 'gaphint jflast'; var mm = function (x) { return Math.floor(x / 60) + ':' + ('0' + x % 60).slice(-2); }; lp.textContent = 'Last play: ' + lr.t + ' \u00b7 closed by ' + lr.how + ' at ' + mm(lr.at) + ' of ' + mm(lr.len) + ' \u00b7 finished: ' + (lr.fin ? 'yes' : 'no') + ' \u00b7 Trakt: ' + lr.tr; d.appendChild(lp); }
     if (JF.miss && JF.miss.length) { var h = document.createElement('p'); h.className = 'gaphint'; h.textContent = 'Not found in Jellyfin (' + JF.miss.length + '):'; d.appendChild(h); var ul = document.createElement('ul'); JF.miss.forEach(function (m) { var li = document.createElement('li'); li.textContent = m; ul.appendChild(li); }); d.appendChild(ul); }
     f.insertBefore(d, f.firstChild);
   }
@@ -1393,7 +1394,7 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
     try { if (ov.requestFullscreen && !/iPhone|iPad/.test(navigator.userAgent)) ov.requestFullscreen().catch(function () {}); } catch (e) {}
     function api(p, o) { return fetch(S.srv + p, Object.assign({}, o || {}, { headers: { Authorization: JF.auth, 'Content-Type': 'application/json' } })); }
     function report(kind) { api('/Sessions/Playing' + (kind === 'Start' ? '' : '/' + kind), { method: 'POST', body: JSON.stringify({ ItemId: id, MediaSourceId: ms, PositionTicks: Math.round((v.currentTime || 0) * 1e7), IsPaused: v.paused, PlayMethod: 'Transcode', PlaySessionId: ps, CanSeek: true }) }).catch(function () {}); }
-    function close() { if (done) return; done = true; var fin = endedF || v.ended || (v.duration > 0 && isFinite(v.duration) && v.currentTime >= v.duration - 1); if (rep) { clearInterval(rep); rep = null; report('Stopped'); } if (hls) hls.destroy(); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} ov.remove(); document.documentElement.classList.remove('plopen'); document.removeEventListener('keydown', onKey); if (fin) jfFinished(it); }
+    function close() { if (done) return; done = true; var fin = endedF || v.ended || (v.duration > 0 && isFinite(v.duration) && v.currentTime >= v.duration - 3); jfRec({ t: it.title + (it.kind === 'tv' && it.next_ep ? ' S' + it.next_ep.s + ' E' + it.next_ep.e : ''), how: endedF || v.ended ? 'ended' : 'Done', at: Math.round(v.currentTime || 0), len: isFinite(v.duration) ? Math.round(v.duration) : 0, fin: fin, tr: fin ? 'saving…' : '—' }); if (rep) { clearInterval(rep); rep = null; report('Stopped'); } if (hls) hls.destroy(); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} ov.remove(); document.documentElement.classList.remove('plopen'); document.removeEventListener('keydown', onKey); if (fin) jfFinished(it); }
     function fail(msg) { var m = ov.querySelector('.plmsg'); if (m) m.textContent = msg + ' Opening Infuse…'; setTimeout(function () { close(); go(link(it)); }, 1500); }
     function onKey(e) { if (e.key === 'Escape') close(); } document.addEventListener('keydown', onKey);
     var endedF = false; ov.querySelector('.plx').onclick = close; v.onended = function () { endedF = true; close(); }; /* step 4: only playing to the very end counts as finished */
@@ -1421,32 +1422,47 @@ html.stg2 .p2chips{gap:6px;margin-right:calc(-1 * max(14px, env(safe-area-inset-
 
   /* V3.2 step 4 (fast lane): played to the end -> marked watched in Trakt, back home, the slot moves to the next episode I have */
   function jfNextAfter(key, s, e) { var a = Object.keys((JF.eps || {})[key] || {}).map(function (k) { return k.split('-').map(Number); }).filter(function (p) { return p[0] > s || (p[0] === s && p[1] > e); }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }); return a[0] || null; }
-  var jfNext = ls('jfnext', {});
-  function jfNextApply() { Object.keys(jfNext).forEach(function (k) { var it = byKey(k), o = jfNext[k]; if (!it || it.kind !== 'tv') return; var ne = it.next_ep; if (o.fin) { if (!ne || ne.s < o.s || (ne.s === o.s && ne.e <= o.e)) { it.next_ep = null; it.status = 'watched'; } else delete jfNext[k]; return; } if (!ne || ne.s < o.s || (ne.s === o.s && ne.e < o.e)) it.next_ep = { s: o.s, e: o.e, name: '', rt: 0 }; else delete jfNext[k]; }); lsSet('jfnext', jfNext); }
+  function jfRec(o) { lsSet('jflast', o); try { renderFoot(); } catch (e) {} }
+  try { localStorage.removeItem('jfnext'); } catch (e) {} /* 1 Dec: clear the first test's leftover */
+  var jfNext = ls('jfnext2', {}); /* key -> {f: [s, e] finished, n: next_ep to show, fin: show finished} */
+  function jfSeen(it, s, e, on) { live = live || {}; live.se = live.se || {}; var W = live.se[it.tmdb] = live.se[it.tmdb] || {}, L = W[s] = (W[s] || []).map(Number), i = L.indexOf(e); if (on && i < 0) L.push(e); if (!on && i >= 0) L.splice(i, 1); try { localStorage.setItem('trakt-live', JSON.stringify(live)); } catch (x) {} }
+  function jfNextApply() { var ch = false; Object.keys(jfNext).forEach(function (k) { var it = byKey(k), o = jfNext[k]; if (!it || it.kind !== 'tv') return;
+      var W = ((live && live.se) || {})[it.tmdb], lib = it._ne0 !== undefined ? it._ne0 : it.next_ep, base = it._lib0 !== undefined ? it._lib0 : (it._lib0 = lib);
+      var gone = W && (W[o.f[0]] || []).map(Number).indexOf(o.f[1]) < 0, caught = base && (base.s > o.f[0] || (base.s === o.f[0] && base.e > o.f[1]));
+      if (gone || caught) { delete jfNext[k]; ch = true; if (gone && it._lib0) { it.next_ep = it._lib0; if (it._ne0 !== undefined) it._ne0 = it._lib0; } return; } /* undone in Trakt, or the hourly build caught up */
+      var nv = o.fin ? null : o.n; it.next_ep = nv; if (it._ne0 !== undefined) it._ne0 = nv; if (o.fin) it.status = 'watched'; });
+    if (ch) lsSet('jfnext2', jfNext); }
+  function jfEpInfo(it, s, e) { var E = epsCache[it.tmdb]; var p = E ? Promise.resolve(E) : fetch('eps/' + it.tmdb + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) epsCache[it.tmdb] = d; return d; }).catch(function () { return null; });
+    return p.then(function (d) { var L = d && d.seasons && d.seasons[s] || [], x = L.filter(function (y) { return y.e === e; })[0] || {}; return { name: x.name || '', rt: x.rt || 0, still: x.still, sn: L.length || 0 }; }); }
   function jfFinished(it) {
-    if (it.kind === 'movie') { markWatched(it, true, 'Movie watched'); return; }
+    if (it.kind === 'movie') { markWatched(it, true, 'Movie watched'); jfTr('ok'); return; }
     var ne = it.next_ep; if (!ne) return;
-    var snap = JSON.stringify([jfNext, it.next_ep, it.progress, it.status]), lbl = 'S' + ne.s + ' E' + ne.e, nx = jfNextAfter(it.key, ne.s, ne.e);
-    jfNext[it.key] = nx ? { s: nx[0], e: nx[1] } : { s: ne.s, e: ne.e, fin: 1 }; lsSet('jfnext', jfNext);
-    if (it.progress && it.progress[1]) it.progress = [Math.min(it.progress[0] + 1, it.progress[1]), it.progress[1]];
+    var lbl = 'S' + ne.s + ' E' + ne.e, nx = jfNextAfter(it.key, ne.s, ne.e), keep = JSON.stringify([jfNext[it.key] || null, it.next_ep, it._ne0, it.status]);
+    jfSeen(it, ne.s, ne.e, true);
+    var W = (live.se[it.tmdb] || {}), sw = function (s) { return (W[s] || []).length; };
+    var nv = nx ? { s: nx[0], e: nx[1], name: '', rt: 0, sn: nx[0] === ne.s ? ne.sn : 0, sw: sw(nx[0]) } : null;
+    jfNext[it.key] = nx ? { f: [ne.s, ne.e], n: nv } : { f: [ne.s, ne.e], fin: 1 }; lsSet('jfnext2', jfNext);
+    if (it._lib0 === undefined) it._lib0 = it._ne0 !== undefined ? it._ne0 : ne;
     jfNextApply(); render();
+    if (nx) jfEpInfo(it, nx[0], nx[1]).then(function (x) { var o = jfNext[it.key]; if (!o || !o.n || o.n.s !== nx[0] || o.n.e !== nx[1]) return; o.n.name = x.name; o.n.rt = x.rt; o.n.still = x.still; if (x.sn) o.n.sn = x.sn; lsSet('jfnext2', jfNext); jfNextApply(); render(); });
     var msg = lbl + ' watched · ' + (nx ? 'Next up: S' + nx[0] + ' E' + nx[1] : 'Last episode · show finished');
     var wa = new Date(Math.floor(Date.now() / 1000) * 1000), job = null;
     function undo() {
-      var a = JSON.parse(snap); jfNext = a[0]; it.next_ep = a[1]; it.progress = a[2]; it.status = a[3]; lsSet('jfnext', jfNext); render();
+      var a = JSON.parse(keep); if (a[0]) jfNext[it.key] = a[0]; else delete jfNext[it.key]; lsSet('jfnext2', jfNext); it.next_ep = a[1]; if (it._ne0 !== undefined) it._ne0 = a[2]; it.status = a[3]; jfSeen(it, ne.s, ne.e, false); render();
       if (job) job.then(function () { var end = new Date(wa.getTime() + 1000).toISOString(); return tapi('/sync/history/episodes?start_at=' + wa.toISOString() + '&end_at=' + end + '&limit=100').then(function (r) { return r.ok ? r.json() : []; }).then(function (h2) { var ids = h2.filter(function (x) { return x.show && x.show.ids.tmdb === it.tmdb; }).map(function (x) { return x.id; }); if (ids.length) return tapi('/sync/history/remove', 'POST', { ids: ids }); }); }).then(function () { toast('Undone in Trakt too'); }).catch(function () { toast('Undone here · couldn’t undo in Trakt'); });
     }
-    if (!tok || !it.tmdb) { toast(msg + ' · this device only', undo, 5000); return; }
+    if (!tok || !it.tmdb) { toast(msg + ' · this device only', undo, 5000); jfTr('not connected'); return; }
     toast(msg, undo, 5000);
     var body = { shows: [{ ids: { tmdb: it.tmdb }, seasons: [{ number: ne.s, episodes: [{ number: ne.e, watched_at: wa.toISOString() }] }] }] };
-    job = tapi('/sync/history', 'POST', body).then(function (r) { if (!r.ok) throw new Error(r.status); setTimeout(loadLive, 1500); });
-    job.catch(function (e) { toast(lbl + ' watched here · couldn’t save to Trakt (' + e.message + ')', undo, 5000); });
+    job = tapi('/sync/history', 'POST', body).then(function (r) { if (!r.ok) throw new Error(r.status); jfTr('saved'); });
+    job.catch(function (e) { jfTr('failed (' + e.message + ')'); toast(lbl + ' watched here · couldn’t save to Trakt (' + e.message + ')', undo, 5000); });
   }
+  function jfTr(t) { var o = ls('jflast', null); if (o) { o.tr = t; jfRec(o); } }
   { var _alJ = applyLive; applyLive = function () { _alJ(); if (Object.keys(jfNext).length) jfNextApply(); }; }
   if (PLAYF) { var plp = document.createElement('div'); plp.id = 'plpill'; plp.innerHTML = '<button type="button" data-v="a">Infuse</button><button type="button" data-v="b">Inside</button>'; var plSet = function (v) { PLAYON = v === 'b'; try { sessionStorage.setItem('plv', v); } catch (e) {} plp.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); }; plp.querySelectorAll('button').forEach(function (b) { b.onclick = function () { plSet(b.dataset.v); }; }); plSet(PLAYON ? 'b' : 'a'); document.body.appendChild(plp); }
   if (STAGE) { var _rfJ = renderFoot; renderFoot = function () { _rfJ(); jfFoot(); }; jfStart(); }
   fetch('library.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); libLM = r.headers.get('Last-Modified'); return r.json(); }).then(function (d) {
-    items = d.items || []; learn = (d.learn || []).filter(function (v) { return V24 ? !v.old && (!v.next || NEXT) : !v.v24; }); unmatched = d.unmatched || []; learn.forEach(function (v) { if (v.category === 'TOC' && v.sframe) v.cover = v.sframe; }); /* staging 30 Nov: TOC videos show a real frame from inside the video (GSP at 10 s, the rest at 2 min) */ updated = d.updated || ''; applyLive(); if (PLAYF && Object.keys(jfNext).length) jfNextApply(); render(); pull(); loadPaused(); loadLive();
+    items = d.items || []; learn = (d.learn || []).filter(function (v) { return V24 ? !v.old && (!v.next || NEXT) : !v.v24; }); unmatched = d.unmatched || []; learn.forEach(function (v) { if (v.category === 'TOC' && v.sframe) v.cover = v.sframe; }); /* staging 30 Nov: TOC videos show a real frame from inside the video (GSP at 10 s, the rest at 2 min) */ updated = d.updated || ''; applyLive(); if (Object.keys(jfNext).length) jfNextApply(); render(); pull(); loadPaused(); loadLive();
   }).catch(function () {
     $('grid').innerHTML = '<div class="empty">The library isn’t built yet. It appears here a few minutes after the GitHub job runs.</div>';
   });

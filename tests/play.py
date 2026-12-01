@@ -85,19 +85,25 @@ with sync_playwright() as p:
         pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500); posts.clear()
         pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(1200)
         if case == "end":
-            pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('ended'))"); pg.wait_for_timeout(800)
-            ep = posts and posts[0]["shows"][0]["seasons"][0]; nx = pg.evaluate("JSON.parse(localStorage.getItem('jfnext')||'{}')")
-            o = list(nx.values())[0] if nx else {}
+            pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('ended'))"); pg.wait_for_timeout(1000)
+            ep = posts and posts[0]["shows"][0]["seasons"][0]; tm = posts and posts[0]["shows"][0]["ids"]["tmdb"]
+            title = next((x["title"] for x in lib if x.get("tmdb") == tm and x["kind"] == "tv"), "?")
+            s0, e0 = (ep["number"], ep["episodes"][0]["number"]) if ep else (0, 0)
+            row = lambda: pg.locator(".nowc, .p2r").filter(has_text=title).first.inner_text() if pg.locator(".nowc, .p2r").filter(has_text=title).count() else ""  # the Now watching card or its row
             rec("P15 step 4: played to the end -> back home, that episode sent to Trakt", not pg.evaluate("!!document.getElementById('plov')") and bool(ep) and len(ep["episodes"]) == 1, posts)
-            rec("P16 step 4: the slot moves to the next episode I have", bool(ep) and o.get("s") == ep["number"] and o.get("e") == ep["episodes"][0]["number"] + 1 and f"S{o.get('s')} E{o.get('e')}" in pg.inner_text("body"), (o, ep))
+            rec("P16 step 4: the slot itself shows the next episode", f"S{s0} E{e0+1}" in row() and f"S{s0} E{e0}\n" not in row() + "\n", row()[:160])
             tt = pg.evaluate("(document.getElementById('toast')||{}).textContent||''")
-            rec("P19 step 4: 5-second message names the next one, with Undo", f"Next up: S{o.get('s')} E{o.get('e')}" in tt and "Undo" in tt, tt)
-            n0 = len(posts); pg.evaluate("document.querySelector('#toast .undo').click()"); pg.wait_for_timeout(800)
-            back = f"S{ep['number']} E{ep['episodes'][0]['number']}" if ep else "?"
-            rec("P20 step 4: Undo puts the slot back and removes that play from Trakt", back in pg.inner_text("body") and not pg.evaluate("localStorage.getItem('jfnext')||''").strip("{}") and any(x.get("ids") == [99] for x in posts[n0:]), (back, posts[n0:]))
+            rec("P19 step 4: 5-second message names the next one, with Undo", f"Next up: S{s0} E{e0+1}" in tt and "Undo" in tt, tt)
+            rec("P21 step 4: footer record says how it closed and that it counted", "Last play:" in pg.text_content("#foot") and "finished: yes" in pg.text_content("#foot"), pg.text_content("#foot")[:300])
+            pg.reload(); pg.wait_for_timeout(4500)
+            rec("P22 step 4: still on the next episode after a reload", f"S{s0} E{e0+1}" in row(), row()[:160])
+            pg.evaluate("window.__undoT = 1"); pg.locator(".nowc .npl").first.click(); pg.wait_for_timeout(1000)
+            n0 = len(posts); pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('ended'))"); pg.wait_for_timeout(800)
+            pg.evaluate("document.querySelector('#toast .undo').click()"); pg.wait_for_timeout(800)
+            rec("P20 step 4: Undo puts the slot back and removes that play from Trakt", f"S{s0} E{e0+1}" in row() and any(x.get("ids") == [99] for x in posts[n0:]), (row()[:120], posts[n0:]))
         else:
             pg.evaluate("document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(800)
-            rec("P17 step 4: closing before the end marks nothing", not posts and not pg.evaluate("localStorage.getItem('jfnext')||''").strip("{}"), posts)
+            rec("P17 step 4: closing before the end marks nothing", not posts and not pg.evaluate("localStorage.getItem('jfnext2')||''").strip("{}"), posts)
         rec(f"P18 step 4 [{case}]: no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)
