@@ -1,6 +1,6 @@
 # Fast area test (1 Dec, V3.2 step 3): ?staging&play opens the launcher's own player for linked titles; Infuse otherwise
 import http.server, socketserver, threading, json, os, sys
-STEP = sys.argv[1] if len(sys.argv) > 1 else ""  # 1 Dec: "4" runs only the step-4 tests (small fixes); no argument = the whole play file
+STEP = sys.argv[1] if len(sys.argv) > 1 else ""  # 2 Dec: "chip" runs only the minutes-chip checks (micro change); 1 Dec: "4" runs only the step-4 tests (small fixes); no argument = the whole play file
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -30,6 +30,26 @@ def jf(r):
     r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}, body=json.dumps(body))
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    # 2 Dec (staging): series minutes left come from Jellyfin (same as the red bar), and update as soon as the player closes
+    def jfp(r):
+        u = r.request.url
+        if "Recursive" in u:
+            its = [dict(x, RunTimeTicks=1320 * 10**7, UserData={"PlayedPercentage": 50}) if x["Id"].startswith("e") else x for x in fake]
+            r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}, body=json.dumps({"Items": its}))
+        else: jf(r)
+    pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jfp); pg.route("**/hls.min.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body="window.Hls=function(){};Hls.isSupported=function(){return true};Hls.Events={ERROR:'e',MANIFEST_PARSED:'m'};Hls.prototype={loadSource:function(u){window.__hlsUrl=u},attachMedia:function(){},on:function(){},destroy:function(){}};"))
+    pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); window.__go=function(u){window.__went=u};" % json.dumps(json.dumps(S)))
+    pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
+    sr = lambda: pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.inner_text()
+    rec("P43 staging: a half-watched episode shows its minutes left from Jellyfin (22m episode at 50% -> 11m, no word left)", "11m" in sr() and "left" not in sr(), sr()[:160])
+    pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(1200)
+    pg.evaluate("var v=document.querySelector('#plov video'); Object.defineProperty(v,'duration',{get:function(){return 1320}}); Object.defineProperty(v,'currentTime',{get:function(){return 990},set:function(){}}); document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(600)
+    al = pg.evaluate("[...document.querySelectorAll('.p2r, .nowc')].map(e=>e.innerText).join(' | ')")
+    rec("P44 staging: after stopping at 75%, the chip of the episode I played says 6m straight away (no reload)", bool(__import__("re").search(r"(^|\D)6m\b", al)), al[:200])
+    rec("P45 no page errors", not errs, errs); pg.close()
+    if STEP == "chip":  # 2 Dec: micro change = only its own checks (P43–P45, ~10 s); step 4 runs before going live
+        b.close(); print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)
     for size, vp in ([] if STEP == "4" else [("desktop", {"width": 1280, "height": 900}), ("phone", {"width": 390, "height": 844})]):
         for q, inside in [("?staging&play", True), ("", False)]:  # V3.2 live: plain live plays inside too, without the test switch
             pg = b.new_page(viewport=vp); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -129,24 +149,6 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(800)
             rec("P17 step 4: closing before the end marks nothing", not posts and not pg.evaluate("localStorage.getItem('jfnext2')||''").strip("{}"), posts)
         rec(f"P18 step 4 [{case}]: no page errors", not errs, errs); pg.close()
-    # 2 Dec (staging): series minutes left come from Jellyfin (same as the red bar), and update as soon as the player closes
-    def jfp(r):
-        u = r.request.url
-        if "Recursive" in u:
-            its = [dict(x, RunTimeTicks=1320 * 10**7, UserData={"PlayedPercentage": 50}) if x["Id"].startswith("e") else x for x in fake]
-            r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}, body=json.dumps({"Items": its}))
-        else: jf(r)
-    pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jfp); pg.route("**/hls.min.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body="window.Hls=function(){};Hls.isSupported=function(){return true};Hls.Events={ERROR:'e',MANIFEST_PARSED:'m'};Hls.prototype={loadSource:function(u){window.__hlsUrl=u},attachMedia:function(){},on:function(){},destroy:function(){}};"))
-    pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); window.__go=function(u){window.__went=u};" % json.dumps(json.dumps(S)))
-    pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
-    sr = lambda: pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.inner_text()
-    rec("P43 staging: a half-watched episode shows its minutes left from Jellyfin (22m episode at 50% -> 11m, no word left)", "11m" in sr() and "left" not in sr(), sr()[:160])
-    pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(1200)
-    pg.evaluate("var v=document.querySelector('#plov video'); Object.defineProperty(v,'duration',{get:function(){return 1320}}); Object.defineProperty(v,'currentTime',{get:function(){return 990},set:function(){}}); document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(600)
-    al = pg.evaluate("[...document.querySelectorAll('.p2r, .nowc')].map(e=>e.innerText).join(' | ')")
-    rec("P44 staging: after stopping at 75%, the chip of the episode I played says 6m straight away (no reload)", bool(__import__("re").search(r"(^|\D)6m\b", al)), al[:200])
-    rec("P45 no page errors", not errs, errs); pg.close()
     # 1 Dec (staging): marking the next episode watched on the series page moves Watching to the episode after it
     pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf)
