@@ -92,6 +92,6 @@ with sync_playwright() as p:
     rec("O18 no page errors", not errs, errs); pg.close()
     # 6. live: no own chips
     pg, errs = page(b, "localStorage.setItem('ownrate', %s);" % json.dumps(json.dumps({nk: 6})), q="")
-    rec("O19 live: no rating chips", pg.evaluate("document.querySelectorAll('.rchip').length") == 0); pg.close()
+    rec("O19 live (V3.5 live): GSP row shows ★ 6 too", pg.evaluate("(()=>{var e=%s;var c=e&&e.querySelector('.rchip');return c?c.textContent:''})()" % ROW) == "★ 6"); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed in {int(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)

@@ -58,6 +58,6 @@ with sync_playwright() as p:
     # live (no staging): nothing added
     pg2=b.new_page(viewport={'width':390,'height':844});pg2.route("**/api.trakt.tv/**",lambda r:r.abort())
     pg2.add_init_script("localStorage.setItem('trakt-live',%s);localStorage.setItem('proto2',%s)"%(json.dumps(json.dumps(live)),json.dumps(json.dumps(st))))
-    go(pg2,'');ok('S20 Live: no rating chips',pg2.locator('.rchip').count()==0)
+    go(pg2,'');ok('S20 Live (V3.5 live): rating chips there too',pg2.locator('.rchip').count()>0)
     b.close()
 f=[r for r in R if not r[1]];print(f"{len(R)-len(f)}/{len(R)} pass");sys.exit(1 if f else 0)

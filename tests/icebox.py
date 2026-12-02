@@ -62,6 +62,6 @@ with sync_playwright() as p:
     row.locator('.st').click(); pg.wait_for_timeout(300); pg.locator('#p2menu button:has-text("Move up")').click(); pg.wait_for_timeout(400)
     ok('I16 "Move up" keeps the screen where it was (no jump to the top)',y0>0 and abs(pg.evaluate('scrollY')-y0)<2,(y0,pg.evaluate('scrollY'))); pg.close()
     pg,e=page(b,10,q='')
-    ok('I15 live: no Icebox',pg.locator('.p2sep.ice').count()==0); pg.close()
+    ok('I15 live (V3.5 live): Icebox line there too',pg.locator('.p2sep.ice').count()==1); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed in {int(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)

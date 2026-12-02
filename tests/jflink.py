@@ -58,7 +58,7 @@ with sync_playwright() as p:
                     t0 = pg.evaluate("(()=>{var e=[...document.querySelectorAll('.nowc, .p2r')].find(x=>/GSP/.test(x.textContent));if(!e)return '';var t=e.querySelector('.bd b')||e.querySelector('.t');return t?t.textContent:''})()")
                     pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('ended'))"); pg.wait_for_timeout(800)
                     tt = pg.evaluate("(document.getElementById('endpop')||document.getElementById('toast')||{}).textContent||''")
-                    rec(f"J11 [{size}] a talk played to the end: {'popup (V3.5 staging)' if stage else '5-second message'} 'watched · Next up', with Undo", "watched" in tt and "Next up:" in tt and "Undo" in tt and (not stage or pg.evaluate("!!document.getElementById('endpop')")), tt)
+                    rec(f"J11 [{size}] a talk played to the end: popup (V3.5) 'watched · Next up', with Undo", "watched" in tt and "Next up:" in tt and "Undo" in tt and pg.evaluate("!!document.getElementById('endpop')"), tt)
                     t1 = pg.evaluate("(()=>{var e=[...document.querySelectorAll('.nowc, .p2r')].find(x=>/GSP/.test(x.textContent));if(!e)return '';var t=e.querySelector('.bd b')||e.querySelector('.t');return t?t.textContent:''})()")
                     rec(f"J12 [{size}] the GSP channel moved to the next video", bool(t0) and t1 != t0, (t0, t1))
                     pg.evaluate("(document.querySelector('#endpop .epft button')||document.querySelector('#toast .undo')).click()"); pg.wait_for_timeout(500)

@@ -52,6 +52,6 @@ with sync_playwright() as p:
     rec("R9 not connected to Trakt: the rating is kept on this device", pg.evaluate("rateSet({type:'movie',tmdb:13},5)") == "local" and pg.evaluate("rtGet({type:'movie',tmdb:13})") == 5)
     pg.close()
     pg, errs = page("")
-    rec("R10 live (no ?staging): nothing of V3.5 yet", pg.evaluate("typeof window.rateSet") == "undefined")
+    rec("R10 live: the test hook stays staging-only (ratings themselves are live since V3.5)", pg.evaluate("typeof window.rateSet") == "undefined")
     rec("R11 no page errors (live)", not errs, errs); pg.close()
 print(f"{sum(R)}/{len(R)} passed in {time.time() - T0:.0f} s")
