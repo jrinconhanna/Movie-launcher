@@ -57,6 +57,10 @@ with sync_playwright() as p:
     L=pg.evaluate("JSON.parse(localStorage.getItem('proto2')).lists.Series")
     ok('I14 under the limit: added last (into the Icebox), no popup',L[-1]=='i:'+tv[12]['key'] and pg.locator('#icefull').count()==0,L[-3:])
     pg.close()
+    pg,e=page(b,10)  # menu actions keep my place on the page
+    row=pg.locator('.p2list .p2n:not(.live)').nth(3); row.scroll_into_view_if_needed(); pg.mouse.wheel(0,150); pg.wait_for_timeout(300); y0=pg.evaluate('scrollY')
+    row.locator('.st').click(); pg.wait_for_timeout(300); pg.locator('#p2menu button:has-text("Move up")').click(); pg.wait_for_timeout(400)
+    ok('I16 "Move up" keeps the screen where it was (no jump to the top)',y0>0 and abs(pg.evaluate('scrollY')-y0)<2,(y0,pg.evaluate('scrollY'))); pg.close()
     pg,e=page(b,10,q='')
     ok('I15 live: no Icebox',pg.locator('.p2sep.ice').count()==0); pg.close()
     b.close()
