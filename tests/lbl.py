@@ -1,0 +1,42 @@
+# Fast area test (2 Dec, staging): ?staging&lbl tries the kind label on Watching channels in 5 ways, plus 'Switch the channel' vs a plain line
+import http.server, socketserver, threading, os, sys
+from playwright.sync_api import sync_playwright
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+class Q(http.server.SimpleHTTPRequestHandler):
+    def __init__(s, *a, **k): super().__init__(*a, directory=ROOT, **k)
+    def log_message(s, *a): pass
+srv = socketserver.TCPServer(("127.0.0.1", 0), Q); P = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+R = []
+def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
+SHOT = sys.argv[1] if len(sys.argv) > 1 else ""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.route("**/api.trakt.tv/**", lambda r: r.abort())
+    pg.goto(f"http://127.0.0.1:{P}/index.html?staging&lbl"); pg.wait_for_timeout(3500)
+    n = pg.evaluate("document.querySelectorAll('#nwsw.lblsw button').length")
+    rec("L1 the switch pill has 6 versions + the header button", n == 7, n)
+    vis = lambda sel: pg.evaluate("[...document.querySelectorAll(%r)].filter(e=>e.offsetParent&&getComputedStyle(e).display!=='none').length" % sel)
+    rec("L2 Before: the TECH / PLAYLISTS label shows, no headline", vis(".p2r .k .kw") > 0 and vis(".p2r .khd") == 0)
+    for i, name in enumerate(["0", "1", "2", "5", "6", "7"]):
+        pg.evaluate("document.querySelectorAll('#nwsw.lblsw button')[%d].click()" % i); pg.wait_for_timeout(150)
+        if SHOT: pg.screenshot(path=f"/tmp/lbl{name}.png", full_page=False)
+        if name == "2": rec("L3 2 Merged: area starts the line under the title, no label", vis(".p2r .m .km") > 0 and vis(".p2r .k") == 0)
+        if name == "5": rec("L4 5: quiet headline over the video, no emoji", vis(".p2r .khd") > 0 and vis(".p2r .khd .ke") == 0 and vis(".p2r .k") == 0)
+        if name == "6": rec("L5 6: only the emoji above the title", vis(".p2r .k .ke") > 0 and vis(".p2r .k .kw") == 0)
+        if name == "7": rec("L6 7: emoji + label over the video", vis(".p2r .khd .ke") > 0 and vis(".p2r .khd .kw") > 0)
+    t0 = pg.evaluate("(document.querySelector('.nowlbl:not(.nwtl)')||{}).offsetHeight||0")
+    pg.evaluate("document.querySelector('#nwsw.lblsw .sepb').click()"); pg.wait_for_timeout(150)
+    t1 = pg.evaluate("(document.querySelector('.nowlbl:not(.nwtl)')||{}).offsetHeight||0")
+    if SHOT: pg.screenshot(path="/tmp/lbl7line.png")
+    rec("L12 the red NOW WATCHING heading stays", pg.evaluate("[...document.querySelectorAll('.nowlbl.nwtl')].some(e=>e.offsetHeight>5)") or not pg.evaluate("!!document.querySelector('.nowlbl.nwtl')"))
+    rec("L7 header button swaps 'Switch the channel' for a thin line", t0 > 5 and t1 <= 2, (t0, t1))
+    pg.reload(); pg.wait_for_timeout(3000)
+    rec("L8 the choice stays after a reload", vis(".p2r .khd .ke") > 0 and pg.evaluate("document.documentElement.classList.contains('nosw')"))
+    rec("L9 no page errors", not errs, errs); pg.close()
+    pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_timeout(3000)
+    rec("L10 live: no pill, no headline, label as before", not pg.evaluate("!!document.querySelector('#nwsw.lblsw')") and not pg.evaluate("!!document.querySelector('.p2r .khd')"))
+    rec("L11 no page errors", not errs, errs); b.close()
+print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)
