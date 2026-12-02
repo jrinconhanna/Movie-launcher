@@ -141,11 +141,11 @@ with sync_playwright() as p:
     pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); window.__go=function(u){window.__went=u};" % json.dumps(json.dumps(S)))
     pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
     sr = lambda: pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.inner_text()
-    rec("P43 staging: a half-watched episode shows its minutes left from Jellyfin (22m episode at 50% -> 11m left)", "11m left" in sr(), sr()[:160])
+    rec("P43 staging: a half-watched episode shows its minutes left from Jellyfin (22m episode at 50% -> 11m, no word left)", "11m" in sr() and "left" not in sr(), sr()[:160])
     pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(1200)
     pg.evaluate("var v=document.querySelector('#plov video'); Object.defineProperty(v,'duration',{get:function(){return 1320}}); Object.defineProperty(v,'currentTime',{get:function(){return 990},set:function(){}}); document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(600)
     al = pg.evaluate("[...document.querySelectorAll('.p2r, .nowc')].map(e=>e.innerText).join(' | ')")
-    rec("P44 staging: after stopping at 75%, the chip of the episode I played says 6m left straight away (no reload)", "6m left" in al, al[:200])
+    rec("P44 staging: after stopping at 75%, the chip of the episode I played says 6m straight away (no reload)", bool(__import__("re").search(r"(^|\D)6m\b", al)), al[:200])
     rec("P45 no page errors", not errs, errs); pg.close()
     # 1 Dec (staging): marking the next episode watched on the series page moves Watching to the episode after it
     pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
