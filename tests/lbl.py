@@ -54,6 +54,8 @@ with sync_playwright() as p:
     op = pg.evaluate("(function(){var p=document.querySelector('#foot .crw.on .crp');return p&&p.offsetHeight>0?p.textContent:''})()")
     pg.evaluate("document.body.click()"); pg.wait_for_timeout(100)
     rec("L20 staging: footer ends with Credits; tap opens the TMDB notice, tapping elsewhere closes it", not c0 and "not endorsed or certified by TMDB" in op and not pg.evaluate("!!document.querySelector('#foot .crw.on')"), (c0, op[:60]))
+    yr = pg.evaluate("[...document.querySelectorAll('.p2r .m')].map(e=>e.textContent).filter(t=>/^(Movies|Docs) · /.test(t))")
+    rec("L22 staging Watching: movie and doc lines are area · folder, no year", bool(yr) and not any(__import__("re").search(r"\b(19|20)\d\d\b", x) for x in yr), yr)
     rec("L17 no page errors", not errs, errs); pg.close()
     pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_timeout(3000)
