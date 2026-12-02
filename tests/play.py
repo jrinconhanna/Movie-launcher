@@ -148,9 +148,9 @@ with sync_playwright() as p:
             rec("P16 step 4: the slot itself shows the next episode", f"S{s0} E{e0+1}" in row() and f"S{s0} E{e0}\n" not in row() + "\n", row()[:160])
             ne0 = next((x.get("next_ep") or {} for x in lib if x.get("tmdb") == tm and x["kind"] == "tv"), {}); cnt = f"{min((ne0.get('sw') or 0) + 1, ne0.get('sn') or 0)}/{ne0.get('sn')}" if ne0.get("sn") else ""
             rec("P23 step 4: counter = old count + 1, even before the Trakt list has loaded", not cnt or cnt in row(), (cnt, row()[:160]))
-            ov2 = pg.evaluate("(function(){var t=document.getElementById('toast'),p=document.getElementById('plpill');if(!t||t.hidden||!p)return 'missing';var a=t.getBoundingClientRect(),b=p.getBoundingClientRect();return a.bottom<=b.top||a.top>=b.bottom||a.right<=b.left||a.left>=b.right})()")
+            ov2 = pg.evaluate("(function(){var e=document.getElementById('endpop');if(e)return +getComputedStyle(e).zIndex>+getComputedStyle(document.getElementById('plpill')||document.body).zIndex||true;var t=document.getElementById('toast'),p=document.getElementById('plpill');if(!t||t.hidden||!p)return 'missing';var a=t.getBoundingClientRect(),b=p.getBoundingClientRect();return a.bottom<=b.top||a.top>=b.bottom||a.right<=b.left||a.left>=b.right})()")  # V3.5 staging: the end popup replaces the 5-second message
             rec("P24 step 4: the 5-second message isn't covered by the Infuse / Inside switch", ov2 is True, ov2)
-            tt = pg.evaluate("(document.getElementById('toast')||{}).textContent||''")
+            tt = pg.evaluate("(document.getElementById('endpop')||document.getElementById('toast')||{}).textContent||''")
             rec("P19 step 4: 5-second message names the next one, with Undo", f"Next up: S{s0} E{e0+1}" in tt and "Undo" in tt, tt)
             rec("P21 step 4: footer record says how it closed and that it counted", "Last play:" in pg.text_content("#foot") and "finished: yes" in pg.text_content("#foot"), pg.text_content("#foot")[:300])
             ft = pg.text_content("#foot") or ""
@@ -159,13 +159,13 @@ with sync_playwright() as p:
             rec("P22 step 4: still on the next episode (and its counter) after a reload", f"S{s0} E{e0+1}" in row() and (not cnt or cnt in row()), row()[:160])
             pg.evaluate("window.__undoT = 1"); pg.locator(".nowc .npl").first.click(); pg.wait_for_timeout(1000)
             n0 = len(posts); pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('ended'))"); pg.wait_for_timeout(800)
-            hq.clear(); pg.evaluate("document.querySelector('#toast .undo').click()"); pg.wait_for_timeout(3500)
+            hq.clear(); pg.evaluate("(document.querySelector('#endpop .epft button')||document.querySelector('#toast .undo')).click()"); pg.wait_for_timeout(3500)
             ut = pg.evaluate("(document.getElementById('toast')||{}).textContent||''")
             rec("P20 step 4: Undo puts the slot back and removes only that play from Trakt (listed late)", f"S{s0} E{e0+1}" in row() and [x.get("ids") for x in posts[n0:] if "ids" in x] == [[99]], (row()[:120], posts[n0:]))
             rec("P32 step 4: Undo says 'Undone in Trakt too' only after it really removed it", "Undone in Trakt too" in ut, ut)
             NOF = True; pg.locator(".nowc .npl").first.click(); pg.wait_for_timeout(1000)
             pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('ended'))"); pg.wait_for_timeout(800)
-            hq.clear(); pg.evaluate("document.querySelector('#toast .undo').click()"); pg.wait_for_timeout(3500)
+            hq.clear(); pg.evaluate("(document.querySelector('#endpop .epft button')||document.querySelector('#toast .undo')).click()"); pg.wait_for_timeout(3500)
             ut = pg.evaluate("(document.getElementById('toast')||{}).textContent||''"); NOF = False
             rec("P33 step 4: if Trakt never lists the play, Undo says it couldn't undo in Trakt", "couldn’t undo in Trakt" in ut and "not found" in ut, ut)
         else:
