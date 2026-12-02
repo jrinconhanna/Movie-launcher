@@ -8,7 +8,8 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv=socketserver.TCPServer(("127.0.0.1",0),Q);P=srv.server_address[1];threading.Thread(target=srv.serve_forever,daemon=True).start()
 lib=json.load(open(ROOT+'/library.json'))['items']
 mv=[x for x in lib if x['kind']=='movie'][0]
-live={'r':{str(mv['tmdb']):8},'sr':{'60625':9},'ssr':{'60625':{'5':8}},'er':{'60625':{'5x1':8,'5x2':7,'5x8':6}}}
+rm=[x for x in lib if x['title']=='Rick and Morty'][0]['next_ep']; NE='%dx%d'%(rm['s'],rm['e'])  # the next episode in today's library
+live={'r':{str(mv['tmdb']):8},'sr':{'60625':9},'ssr':{'60625':{'5':8}},'er':{'60625':{'5x1':8,'5x2':7,NE:6}}}
 series=["Rick and Morty","Gold Rush","Early Edition"]
 st={"lists":{"Tech":[],"Playlists":[],"Docu-series":[],"Series":["i:tv|"+x for x in series],"Movies":["i:"+mv['key']],"Other":[]},"lay":"x11b","chip":"Series"}
 R=[]
