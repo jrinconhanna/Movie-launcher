@@ -48,6 +48,29 @@ with sync_playwright() as p:
     al = pg.evaluate("[...document.querySelectorAll('.p2r, .nowc')].map(e=>e.innerText).join(' | ')")
     rec("P44 staging: after stopping at 75%, the chip of the episode I played says 6m straight away (no reload)", bool(__import__("re").search(r"(^|\D)6m\b", al)), al[:200])
     rec("P45 no page errors", not errs, errs); pg.close()
+    # 2 Dec (staging, V3.4): resume 2 s before where I stopped; closing while it still loads keeps my place (never saves 0:00)
+    if STEP in ("", "4", "gaps"):
+        stops = []
+        def jfr(r):
+            u = r.request.url
+            if "/Sessions/Playing" in u: stops.append((u.rsplit("/", 1)[-1], json.loads(r.request.post_data or "{}").get("PositionTicks"))); r.fulfill(status=204, headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}, body="")
+            elif "/Items/" in u and "Recursive" not in u: r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}, body=json.dumps({"Id": u.rsplit("/", 1)[-1], "MediaSources": [{"Id": "ms1", "MediaStreams": [{"Type": "Audio", "Index": 1}]}], "UserData": {"PlaybackPositionTicks": 600 * 10**7}}))
+            else: jf(r)
+        for case in ("early", "seek"):
+            pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); stops.clear()
+            pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jfr); pg.route("**/hls.min.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body="window.Hls=function(){};Hls.isSupported=function(){return true};Hls.Events={ERROR:'e',MANIFEST_PARSED:'m'};Hls.prototype={loadSource:function(u){window.__hlsUrl=u},attachMedia:function(){},on:function(){},destroy:function(){}};"))
+            pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); window.__go=function(u){window.__went=u};" % json.dumps(json.dumps(S)))
+            pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
+            pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(1200)
+            if case == "early":
+                pg.evaluate("document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(600)
+                st = [x for x in stops if x[0] in ("Stopped", "Progress")]
+                rec("P46 V3.4: closing while it still loads saves my place (10:00), not 0:00", bool(st) and all(x[1] == 600 * 10**7 for x in st), stops)
+            else:
+                pg.evaluate("var v=document.querySelector('#plov video'); Object.defineProperty(v,'currentTime',{get:function(){return window.__ct||0},set:function(x){window.__ct=x}}); v.dispatchEvent(new Event('loadedmetadata')); v.onloadedmetadata && v.onloadedmetadata()"); pg.wait_for_timeout(200)
+                rec("P47 V3.4: resumes 2 s before where I stopped (10:00 -> 9:58)", pg.evaluate("window.__ct") == 598, pg.evaluate("window.__ct"))
+            rec(f"P48 [{case}] no page errors", not errs, errs); pg.close()
+        if STEP == "gaps": b.close(); print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)
     if STEP == "chip":  # 2 Dec: micro change = only its own checks (P43–P45, ~10 s); step 4 runs before going live
         b.close(); print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)
     for size, vp in ([] if STEP == "4" else [("desktop", {"width": 1280, "height": 900}), ("phone", {"width": 390, "height": 844})]):
