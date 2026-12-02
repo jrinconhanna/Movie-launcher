@@ -18,7 +18,7 @@ with sync_playwright() as p:
         rec(f"C3 [{size}] Amber title only: count stays grey", R0["Title"]["title"] == A and R0["Title"]["cnt"] != A, R0["Title"])
         rec(f"C4 [{size}] Amber outline instead of red", "245, 185, 66" in R0["Outline"]["sh"] and "214, 60, 60" not in R0["Outline"]["sh"], R0["Outline"])
         gap = pg.evaluate("(()=>{const c=document.querySelector('.nowc'),l=c.nextElementSibling;return [l.className, Math.round(l.getBoundingClientRect().top-c.getBoundingClientRect().bottom)]})()")
-        rec(f"C6 [{size}] more space between the card and Switch the channel", gap[0] == "nowlbl" and gap[1] >= 24, gap)
+        rec(f"C6 [{size}] V3.4: a tight line between the card and the channels (14-22px, Javier's pick 2 Dec)", gap[0] == "nowlbl" and 14 <= gap[1] <= 22, gap)
         pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_selector(".nowc.istoc"); pg.wait_for_timeout(300); ps = lk()
         rec(f"C7 [{size}] plain staging: no bar, red outline, amber title + count", ps["bar"] == "none" and "214, 60, 60" in ps["sh"] and ps["title"] == A and ps["cnt"] == A, ps)
         pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_selector(".nowc.istoc"); pg.wait_for_timeout(300)
