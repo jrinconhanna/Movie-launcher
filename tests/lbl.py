@@ -47,6 +47,8 @@ with sync_playwright() as p:
     rec("L16 staging: a thin line instead of 'Switch the channel', tight (16px above, 10px below + row padding)", lh <= 2 and pg.evaluate("parseFloat(getComputedStyle(document.querySelector('.nowlbl:not(.nwtl)')).marginTop)") == 16, lh)
     cr = pg.evaluate("(function(){var c=document.querySelector('.nowc .pgr .cnt'),s=document.querySelector('.nowc .bd small');return c?[c.textContent,s.textContent]:null})()")
     rec("L18 staging: Now watching counter sits at the right end of the progress bar, not on the info line", bool(cr) and "/" in cr[0] and cr[0] not in cr[1] and not cr[1].rstrip().endswith("\u2022"), cr)
+    lc = pg.evaluate("(function(){var d=document.querySelector('#foot > details.libchk');if(!d)return null;return [d.querySelector('summary').textContent, !!d.querySelector('details.tocheck'), !!d.querySelector('details.jfst'), !document.querySelector('#foot > details.tocheck, #foot > details.jfst')]})()")
+    rec("L19 staging: Jellyfin and To check sit inside one 'Library checks' fold; the footer line stays outside", bool(lc) and lc[0].startswith("Library checks") and "to check" in lc[0] and lc[1] and lc[3] and bool(pg.evaluate("!!document.querySelector('#foot .vrl') && !document.querySelector('#foot details.libchk .vrl')")), lc)
     rec("L17 no page errors", not errs, errs); pg.close()
     pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_timeout(3000)
