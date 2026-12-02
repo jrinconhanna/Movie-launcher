@@ -56,7 +56,9 @@ with sync_playwright() as p:
     t = pg.evaluate("(document.getElementById('endpop')||{}).innerText||''")
     rec("E1 a regular episode ends: the centre popup shows 'watched', episode stars only, Next up and Undo", "watched" in t and "This episode" in t and "Season" not in t and "Next up: S" in t and "Undo" in t, t)
     rec("E2 no 5-second message underneath", pg.evaluate("document.getElementById('toast').hidden"))
+    pg.evaluate("window.__mut=0; new MutationObserver(function(m){m.forEach(function(x){if(!x.target.closest||!x.target.closest('#endpop'))window.__mut++;})}).observe(document.body,{childList:true,subtree:true})")
     pg.locator("#endpop .epst button").nth(7).click(); pg.wait_for_timeout(600)
+    rec("E13 tapping a star doesn't redraw the page behind (no flicker)", pg.evaluate("window.__mut") == 0, pg.evaluate("window.__mut"))
     rp = [x for x in posts if x[0] == "/sync/ratings"]
     rec("E3 tapping the 8th star sends 8/10 for that episode to Trakt, and the popup stays open", rp and rp[-1][1]["shows"][0]["seasons"][0]["episodes"][0]["rating"] == 8 and pg.evaluate("!!document.getElementById('endpop')") and "8/10" in pg.inner_text("#endpop"), rp)
     pg.locator("#endpop .epst button").nth(5).click(); pg.wait_for_timeout(400)
