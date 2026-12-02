@@ -8,7 +8,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv=socketserver.TCPServer(("127.0.0.1",0),Q);P=srv.server_address[1];threading.Thread(target=srv.serve_forever,daemon=True).start()
 lib=json.load(open(ROOT+'/library.json'))['items']
 mv=[x for x in lib if x['kind']=='movie'][0]
-live={'r':{str(mv['tmdb']):8},'sr':{'60625':9},'ssr':{'60625':{'5':8}},'er':{'60625':{'5x1':8,'5x2':7}}}
+live={'r':{str(mv['tmdb']):8},'sr':{'60625':9},'ssr':{'60625':{'5':8}},'er':{'60625':{'5x1':8,'5x2':7,'5x8':6}}}
 series=["Rick and Morty","Gold Rush","Early Edition"]
 st={"lists":{"Tech":[],"Playlists":[],"Docu-series":[],"Series":["i:tv|"+x for x in series],"Movies":["i:"+mv['key']],"Other":[]},"lay":"x11b","chip":"Series"}
 R=[]
@@ -21,12 +21,12 @@ with sync_playwright() as p:
     pg.add_init_script("localStorage.setItem('trakt-live',%s);localStorage.setItem('proto2',%s)"%(json.dumps(json.dumps(live)),json.dumps(json.dumps(st))))
     go(pg,'?staging')
     w=pg.locator('.p2r:has-text("Rick and Morty") .rchip, .nowc:has-text("Rick and Morty") .rchip')
-    ok('S1 Watching: rated show shows ★ 9',w.count()==1 and w.first.inner_text().strip()=='★ 9')
-    ok('S2 Watching: unrated show has no chip',pg.locator('.p2r:has-text("Gold Rush") .rchip').count()==0)
+    ok('S1 Watching: series row shows the next episode rating ★ 6 (not the series ★ 9)',w.count()==1 and w.first.inner_text().strip()=='★ 6',w.all_inner_texts())
+    ok('S2 Watching: next episode not rated, no chip',pg.locator('.p2r:has-text("Gold Rush") .rchip').count()==0)
     first=pg.evaluate("()=>{var c=document.querySelector('.rchip');var p=c&&c.parentElement;return p&&p.firstElementChild===c}")
     ok('S3 Watching: ★ is leftmost in its chip group',first)
     pg.locator('button:has-text("Next")').first.click();pg.wait_for_timeout(800)
-    ok('S4 Next: ★ 9 on Rick and Morty',pg.locator('.p2n:has-text("Rick and Morty") .rchip, .p2r:has-text("Rick and Morty") .rchip').filter(has_text='★ 9').count()>=1)
+    ok('S4 Next: episode ★ 6 on Rick and Morty',pg.locator('.p2n:has-text("Rick and Morty") .rchip, .p2r:has-text("Rick and Morty") .rchip').filter(has_text='★ 6').count()>=1)
     pg.locator('button:has-text("Discover")').first.click();pg.wait_for_timeout(800);pg.locator('button:has-text("Series")').first.click();pg.wait_for_timeout(1200)
     rm=pg.locator('main.grid .card:has-text("Rick and Morty") .rchip').first
     ok('S5 Discover: rated show ★ 9',rm.inner_text().strip()=='★ 9')
