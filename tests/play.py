@@ -129,6 +129,24 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(800)
             rec("P17 step 4: closing before the end marks nothing", not posts and not pg.evaluate("localStorage.getItem('jfnext2')||''").strip("{}"), posts)
         rec(f"P18 step 4 [{case}]: no page errors", not errs, errs); pg.close()
+    # 2 Dec (staging): series minutes left come from Jellyfin (same as the red bar), and update as soon as the player closes
+    def jfp(r):
+        u = r.request.url
+        if "Recursive" in u:
+            its = [dict(x, RunTimeTicks=1320 * 10**7, UserData={"PlayedPercentage": 50}) if x["Id"].startswith("e") else x for x in fake]
+            r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}, body=json.dumps({"Items": its}))
+        else: jf(r)
+    pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jfp); pg.route("**/hls.min.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body="window.Hls=function(){};Hls.isSupported=function(){return true};Hls.Events={ERROR:'e',MANIFEST_PARSED:'m'};Hls.prototype={loadSource:function(u){window.__hlsUrl=u},attachMedia:function(){},on:function(){},destroy:function(){}};"))
+    pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); window.__go=function(u){window.__went=u};" % json.dumps(json.dumps(S)))
+    pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
+    sr = lambda: pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.inner_text()
+    rec("P43 staging: a half-watched episode shows its minutes left from Jellyfin (22m episode at 50% -> 11m left)", "11m left" in sr(), sr()[:160])
+    pg.locator(".p2r:not(.p2empty)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(1200)
+    pg.evaluate("var v=document.querySelector('#plov video'); Object.defineProperty(v,'duration',{get:function(){return 1320}}); Object.defineProperty(v,'currentTime',{get:function(){return 990},set:function(){}}); document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(600)
+    al = pg.evaluate("[...document.querySelectorAll('.p2r, .nowc')].map(e=>e.innerText).join(' | ')")
+    rec("P44 staging: after stopping at 75%, the chip of the episode I played says 6m left straight away (no reload)", "6m left" in al, al[:200])
+    rec("P45 no page errors", not errs, errs); pg.close()
     # 1 Dec (staging): marking the next episode watched on the series page moves Watching to the episode after it
     pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf)
