@@ -44,7 +44,7 @@ with sync_playwright() as p:
     vis = lambda sel: pg.evaluate("[...document.querySelectorAll(%r)].filter(e=>e.offsetParent&&getComputedStyle(e).display!=='none').length" % sel)
     lh = pg.evaluate("(document.querySelector('.nowlbl:not(.nwtl)')||{}).offsetHeight||0")
     rec("L15 staging (no pill): merged by default, area starts the line under the title, no label", vis(".p2r .m .km") > 0 and vis(".p2r .k") == 0 and not pg.evaluate("!!document.querySelector('#nwsw.lblsw')"))
-    rec("L16 staging: a thin line instead of 'Switch the channel', with more air around it", lh <= 2 and pg.evaluate("parseFloat(getComputedStyle(document.querySelector('.nowlbl:not(.nwtl)')).marginTop)") >= 30, lh)
+    rec("L16 staging: a thin line instead of 'Switch the channel', tight (16px above, 10px below + row padding)", lh <= 2 and pg.evaluate("parseFloat(getComputedStyle(document.querySelector('.nowlbl:not(.nwtl)')).marginTop)") == 16, lh)
     rec("L17 no page errors", not errs, errs); pg.close()
     pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_timeout(3000)
