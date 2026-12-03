@@ -39,7 +39,7 @@ with sync_playwright() as p:
             pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev', '\"ml-test\"');" % json.dumps(json.dumps(S)))
             pg.add_init_script("localStorage.setItem('proto2', JSON.stringify({lists:{Tech:['f:TOC/GSP Series'],Playlists:[],'Docu-series':[],Series:[],Movies:[],Other:[]}}));")  # GSP on Watching, to tap
             pg.goto(f"http://127.0.0.1:{P}/index.html" + ("?staging&play" if stage else "")); pg.wait_for_timeout(4500)
-            foot = pg.evaluate("document.getElementById('foot').innerText")
+            foot = pg.evaluate("(()=>{document.querySelectorAll('#foot details').forEach(d=>d.open=true);return document.getElementById('foot').innerText})()")  # V3.6: Library checks starts closed
             if True:  # V3.2 live (1 Dec): live links to Jellyfin exactly like staging
                 w = "staging" if stage else "live"
                 rec(f"J1 [{size}] {w} asks Jellyfin for its videos once", len(hits) == 1, hits)
@@ -52,7 +52,8 @@ with sync_playwright() as p:
                     w = pg.evaluate("(()=>{var b=document.querySelector('.jfbar b');return b?b.style.width:''})()")
                     rec(f"J14 [{size}] red bar on the picture shows how far I got (40%)", w == "40%", w)
                     ch = pg.evaluate("(()=>{var e=[...document.querySelectorAll('.nowc, .p2r')].find(x=>/GSP/.test(x.textContent));return e?[...e.querySelectorAll('.bpair .lenb, .bpair .badge')].map(c=>c.textContent):[]})()")
-                    rec(f"J15 [{size}] talk picture has two chips: time left (18m of 30m) and E1", len(ch) == 2 and ch[0] == "18m" and ch[1].startswith("E"), ch)
+                    pb = pg.evaluate("(()=>{var e=document.querySelector('.nowc');return e&&/GSP/.test(e.textContent)?e.innerText:null})()")
+                    rec(f"J15 [{size}] talk: time left (18m of 30m) and E1 shown (V3.6: on the Now watching card the time sits in the Play button)", (len(ch) == 2 and ch[0] == "18m" and ch[1].startswith("E")) or (pb is not None and "18m" in pb and len(ch) == 1 and ch[0].startswith("E")), [ch, pb])
                     pg.evaluate("window.__go=function(u){window.__went=u}"); tr.click(); pg.wait_for_timeout(1200)
                     rec(f"J10 [{size}] a GSP video plays inside (no Infuse, no copy)", pg.evaluate("!!document.getElementById('plov')") and not pg.evaluate("window.__went||''"), pg.evaluate("window.__went||''"))
                     t0 = pg.evaluate("(()=>{var e=[...document.querySelectorAll('.nowc, .p2r')].find(x=>/GSP/.test(x.textContent));if(!e)return '';var t=e.querySelector('.bd b')||e.querySelector('.t');return t?t.textContent:''})()")

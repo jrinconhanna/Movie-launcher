@@ -35,7 +35,7 @@ with sync_playwright() as p:
         for _ in range(8): swipe(pg, cdp, 300, 80)
         rec(f"C7 {tag} at the last chip it stops (no wrap)", chip(pg) == "Other", chip(pg))
         pg.wait_for_timeout(500); rec(f"C11 {tag} the last chip slid into view, aligned right", pg.evaluate("(()=>{const c=document.querySelector('.p2chips'),o=c.querySelector('[aria-pressed=\"true\"]'),a=c.getBoundingClientRect(),r=o.getBoundingClientRect();return r.left>=a.left && r.right<=a.right+1 && c.scrollLeft>0})()"))
-        sl0 = pg.evaluate("document.querySelector('.p2chips').scrollLeft"); swipe(pg, cdp, 80, 300); pg.wait_for_timeout(500)
+        sl0 = pg.evaluate("document.querySelector('.p2chips').scrollLeft"); vis0 = pg.evaluate("(()=>{const c=document.querySelector('.p2chips'),a=c.getBoundingClientRect(),m=[...c.querySelectorAll('button')].find(x=>[...x.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim()==='Movies').getBoundingClientRect();return [Math.round(m.left-a.left),Math.round(a.right-m.right)]})()"); swipe(pg, cdp, 80, 300); pg.wait_for_timeout(500)
         rec(f"C13 {tag} Other → Movies: the bar stays where it is", chip(pg) == "Movies" and pg.evaluate("document.querySelector('.p2chips').scrollLeft") == sl0, (chip(pg), sl0, pg.evaluate("document.querySelector('.p2chips').scrollLeft")))
         swipe(pg, cdp, 300, 80); pg.wait_for_timeout(500); rec(f"C14 {tag} Movies → Other: the bar stays where it is", chip(pg) == "Other" and pg.evaluate("document.querySelector('.p2chips').scrollLeft") == sl0)
         for _ in range(5): swipe(pg, cdp, 80, 300)

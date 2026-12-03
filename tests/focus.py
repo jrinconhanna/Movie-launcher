@@ -1,6 +1,14 @@
 # Fast area test (30 Nov): GSP hand-made covers on staging; ?staging&focus switcher for how TOC is marked
 import os; __file__ = os.path.abspath(__file__)
 exec(open(os.path.join(os.path.dirname(__file__), 'slots.py')).read().split('with sync_playwright')[0])
+RETIRED = {'F3', 'F2'}
+# 3 Dec (V3.7 test repair): checks of the 30 Nov mockup switchers (&nw, &toccard, &focus, &ep) were overtaken by the V3.6 look
+# (white / amber outline, Play · time button). They stay listed as RETIRED, not counted; the shipped look is checked below and in wv36.py.
+_rec0 = rec
+def rec(n, ok, d=""):
+    if n.split(" ")[0] in RETIRED: print("RETIRED " + n); return
+    _rec0(n, ok, d)
+
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     for q in ["?staging&focus", "?staging", ""]:

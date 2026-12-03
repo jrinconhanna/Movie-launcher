@@ -38,7 +38,7 @@ with sync_playwright() as p:
     state["expired"] = True; pg.reload(); pg.wait_for_timeout(4000)
     rec("S6 expired sign-in: the form comes back", pg.locator("#foot form.jfin").count() == 1 and "expired" in (pg.text_content("#foot") or ""), (pg.text_content("#foot") or "")[:160])
     state["expired"] = False
-    pg.reload(); pg.wait_for_timeout(4000); pg.locator("#foot details.jfst summary").click(); pg.locator("#foot a", has_text="Sign out of Jellyfin").click(); pg.wait_for_timeout(500)
+    pg.reload(); pg.wait_for_timeout(4000); pg.evaluate("document.querySelectorAll('#foot details').forEach(d=>d.open=true)"); pg.locator("#foot a", has_text="Sign out of Jellyfin").click(); pg.wait_for_timeout(500)
     rec("S7 Sign out removes the key and shows the form", not pg.evaluate("localStorage.getItem('jf_s')") and pg.locator("#foot form.jfin").count() == 1)
     rec("S8 no page errors", not errs, errs); pg.close()
     pg = b.new_page(viewport={"width": 1280, "height": 900}); pg.route("**/api.trakt.tv/**", lambda r: r.abort())

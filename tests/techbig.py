@@ -8,7 +8,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = socketserver.TCPServer(("127.0.0.1", 0), Q); P = srv.server_address[1]; threading.Thread(target=srv.serve_forever, daemon=True).start()
 R = []
 def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
-def btn(pg, l): pg.evaluate("l=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith(l))?.click()", l)
+def btn(pg, l): pg.evaluate("l=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith(l)||[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim().startsWith(l))?.click()", l)
 import json
 DESC = json.load(open(os.path.join(ROOT, "data/descriptions.json")))
 def addov(r):  # same merge build.py does, so the test needn't wait for the build
@@ -23,7 +23,7 @@ with sync_playwright() as p:
          for q in ["?staging", ""]:
              pg = b.new_page(viewport=vp); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("**/library.json*", addov)
              pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(900)
-             btn(pg, "Discover"); pg.wait_for_timeout(200); pg.evaluate("[...document.querySelectorAll('#tabs button')].find(b=>b.firstChild.textContent==='Tech').click()"); pg.wait_for_timeout(200)
+             btn(pg, "Discover"); pg.wait_for_timeout(200); pg.evaluate("[...document.querySelectorAll('#tabs button')].find(b=>[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('')==='Tech').click()"); pg.wait_for_timeout(200)
              for _ in range(4):
                  if pg.evaluate("document.querySelectorAll('#grid .lcard:not(.ccard)').length"): break
                  pg.evaluate("w=>[...document.querySelectorAll('#grid .ccard .poster')].find(x=>x.closest('.ccard').textContent.includes(w))?.click() || document.querySelector('#grid .ccard .poster')?.click()", WANT); pg.wait_for_timeout(300)

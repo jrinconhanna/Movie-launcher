@@ -8,7 +8,12 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv=socketserver.TCPServer(("127.0.0.1",0),Q);P=srv.server_address[1];threading.Thread(target=srv.serve_forever,daemon=True).start()
 lib=json.load(open(ROOT+'/library.json'))['items']
 mv=[x for x in lib if x['kind']=='movie'][0]
-rm=[x for x in lib if x['title']=='Rick and Morty'][0]['next_ep']; NE='%dx%d'%(rm['s'],rm['e'])  # the next episode in today's library
+_LIB=json.load(open(ROOT+'/library.json'))
+_rmi=[x for x in _LIB['items'] if x['title']=='Rick and Morty'][0]
+if not _rmi.get('next_ep'): _rmi['next_ep']={'s':5,'e':10}; _rmi['status']='progress'; _rmi['progress']=[29,30]  # 3 Dec: the library now has every episode watched; the test keeps one to come
+rm=_rmi['next_ep']; NE='%dx%d'%(rm['s'],rm['e'])
+_LIBB=json.dumps(_LIB)
+def _lib(r): r.fulfill(status=200, content_type='application/json', body=_LIBB)
 live={'r':{str(mv['tmdb']):8},'sr':{'60625':9},'ssr':{'60625':{'5':8}},'er':{'60625':{'5x1':8,'5x2':7,NE:6}}}
 series=["Rick and Morty","Gold Rush","Early Edition"]
 st={"lists":{"Tech":[],"Playlists":[],"Docu-series":[],"Series":["i:tv|"+x for x in series],"Movies":["i:"+mv['key']],"Other":[]},"lay":"x11b","chip":"Series"}
@@ -18,7 +23,7 @@ def go(pg,q):
     pg.goto(f"http://127.0.0.1:{P}/index.html"+q);pg.wait_for_timeout(2500)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome");pg=b.new_page(viewport={'width':390,'height':844});e=[];pg.on('pageerror',lambda x:e.append(str(x)))
-    pg.route("**/api.trakt.tv/**",lambda r:r.abort())
+    pg.route("**/api.trakt.tv/**",lambda r:r.abort()); pg.route("**/library.json*",_lib)
     pg.add_init_script("localStorage.setItem('trakt-live',%s);localStorage.setItem('proto2',%s)"%(json.dumps(json.dumps(live)),json.dumps(json.dumps(st))))
     go(pg,'?staging')
     w=pg.locator('.p2r:has-text("Rick and Morty") .rchip, .nowc:has-text("Rick and Morty") .rchip')
@@ -56,7 +61,7 @@ with sync_playwright() as p:
     ok('S18 No ★ text left in episode info',all('★' not in t for t in pg.locator('.sp-pic .sp-inf:not(.rchip)').all_inner_texts()))
     ok('S19 No page errors',not e,str(e))
     # live (no staging): nothing added
-    pg2=b.new_page(viewport={'width':390,'height':844});pg2.route("**/api.trakt.tv/**",lambda r:r.abort())
+    pg2=b.new_page(viewport={'width':390,'height':844});pg2.route("**/api.trakt.tv/**",lambda r:r.abort());pg2.route("**/library.json*",_lib)
     pg2.add_init_script("localStorage.setItem('trakt-live',%s);localStorage.setItem('proto2',%s)"%(json.dumps(json.dumps(live)),json.dumps(json.dumps(st))))
     go(pg2,'');ok('S20 Live (V3.5 live): rating chips there too',pg2.locator('.rchip').count()>0)
     b.close()
