@@ -1,0 +1,70 @@
+# V3.7 piece 1 (staging 3 Dec): learning earns points. The player counts seconds actually played:
+# Tech and Playlists x2, Business docs x1, nothing else; skips and pauses don't count; saved on pause, close and every 30 s;
+# kept per device and per day in ptlog, synced in the Trakt snapshot (field PT), devices merged by taking the bigger number.
+import http.server, socketserver, threading, json, os, time
+from playwright.sync_api import sync_playwright
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+class Q(http.server.SimpleHTTPRequestHandler):
+    def __init__(s, *a, **k): super().__init__(*a, directory=ROOT, **k)
+    def log_message(s, *a): pass
+srv = socketserver.TCPServer(("127.0.0.1", 0), Q); P = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+R = []; T0 = time.time()
+def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
+L = json.load(open(ROOT + "/library.json", encoding="utf-8"))
+learn = L["learn"]; base = "/home/javierrincon/files/Javi/"; fake = []; seen = set()
+for i, v in enumerate(learn):
+    if v.get("old") or v["key"] in seen: continue
+    seen.add(v["key"]); fake.append({"Id": "t" + str(i), "Path": base + v["key"].split("|", 1)[1], "UserData": {"PlayedPercentage": 0, "Played": False}, "RunTimeTicks": 30 * 60 * 10**7})
+S = {"srv": "https://jf.test", "token": "tok", "uid": "u1", "name": "javierrincon"}
+LISTS = "localStorage.setItem('proto2', JSON.stringify({lists:{Tech:['f:TOC/GSP Series'],Playlists:[],'Docu-series':[],Series:[],Movies:[],Other:[]}}));"
+def page(b, q="?staging&play", extra=""):
+    pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.route("**/api.trakt.tv/**", lambda r: r.abort())
+    hang = []
+    pg.route("**/*hls*", lambda r: hang.append(r))  # the stream never starts: our fake clock drives the video
+    pg.route("https://jf.test/**", lambda r: hang.append(r) if "m3u8" in r.request.url else r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}, body=json.dumps({"Items": fake})))
+    pg.add_init_script("window.__go=function(){}; localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev', '\"ml-test\"');" % json.dumps(json.dumps(S)) + LISTS + extra)
+    pg.goto(f"http://127.0.0.1:{P}/index.html" + q); pg.wait_for_timeout(4000); return pg, errs
+# a fake clock on the player's video: t = media time, paused / seeking flags we set
+FAKE = """(()=>{var v=document.querySelector('#plov video');v.onerror=null;window.__t=0;window.__p=false;window.__s=false;
+Object.defineProperty(v,'currentTime',{configurable:true,get:()=>window.__t,set:()=>{}});
+Object.defineProperty(v,'paused',{configurable:true,get:()=>window.__p});Object.defineProperty(v,'seeking',{configurable:true,get:()=>window.__s});
+v.dispatchEvent(new Event('playing'));return true})()"""
+def play(pg, secs, step=0.25):
+    n = int(secs / step)
+    for _ in range(n):
+        pg.wait_for_timeout(int(step * 1000)); pg.evaluate("window.__t+=%s;document.querySelector('#plov video').dispatchEvent(new Event('timeupdate'))" % step)
+def today(pg): return pg.evaluate("(()=>{var L=window.__pt.log(),d=new Date(),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),t=0;Object.keys(L).forEach(x=>{t+=+(L[x][k]||0)});return t})()")
+def gsprow(pg): return pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text="GSP").first
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    pg, errs = page(b)
+    rec("P1 the balance starts at 0", pg.evaluate("window.__pt.bal()") == 0, pg.evaluate("window.__pt.bal()"))
+    gsprow(pg).click(); pg.wait_for_timeout(600); pg.evaluate(FAKE)
+    play(pg, 2)
+    pg.evaluate("window.__p=true;document.querySelector('#plov video').dispatchEvent(new Event('pause'))"); pg.wait_for_timeout(100)
+    w = today(pg)
+    rec("P2 2 s of a TOC talk played, then pause: saved as ~4 weighted seconds (x2)", 3.0 <= w <= 4.6, w)
+    play(pg, 1)
+    rec("P3 while paused nothing counts", today(pg) == w, today(pg))
+    pg.evaluate("window.__p=false;document.querySelector('#plov video').dispatchEvent(new Event('playing'))")
+    pg.evaluate("window.__s=true;window.__t+=300;document.querySelector('#plov video').dispatchEvent(new Event('seeking'));window.__s=false;document.querySelector('#plov video').dispatchEvent(new Event('timeupdate'))")
+    play(pg, 1)
+    pg.evaluate("document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(300)
+    w2 = today(pg)
+    rec("P4 skipping 5 minutes ahead earns nothing; the 1 s after it does; close saves it (~+2)", 1.4 <= w2 - w <= 2.6, w2 - w)
+    rec("P5 the points go into the Trakt snapshot (field PT)", bool(pg.evaluate("(()=>{var s=window.__snapshot();return s.PT&&Object.keys(s.PT).length})()")))
+    dv = pg.evaluate("JSON.parse(localStorage.getItem('ptdev'))")
+    pg.evaluate("window.__pt.merge({other:{'2026-12-03':600}, %s:{'2026-12-03':0.5}})" % json.dumps(dv))
+    rec("P6 another device's 10 points (600 weighted s) are added; a lower number for this device never lowers it", pg.evaluate("window.__pt.bal()") == 10 and today(pg) >= w2, [pg.evaluate("window.__pt.bal()"), pg.evaluate("window.__pt.log()")])
+    rec("P7 only Tech/Playlists (2), Business docs (1) earn; movies and other docs don't",
+        pg.evaluate("[__pt.rate({kind:'learn'}),__pt.rate({group:'Docs',category:'Business',kind:'movie'}),__pt.rate({group:'Movies',kind:'movie'}),__pt.rate({group:'Docs',category:'Tennis',kind:'tv'})]") == [2, 1, 0, 0])
+    pg.reload(); pg.wait_for_timeout(3000)
+    rec("P8 still there after a reload", pg.evaluate("window.__pt.bal()") == 10)
+    rec("P9 no page errors", not errs, errs); pg.close()
+    pg, errs = page(b, q="?play")
+    rec("P10 live (no ?staging): no points in the snapshot", not pg.evaluate("window.__snapshot().PT"))
+    rec("P11 no page errors (live)", not errs, errs); pg.close()
+    b.close()
+print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))
