@@ -2774,3 +2774,57 @@
 ./2- Docu-series/1- Business/G4 Icons/Icons (2002) - 04x09 - NES.mp4
 ./2- Docu-series/1- Business/G4 Icons/Icons (2002) - 04x10 - Xbox 360.mp4
 ./2- Docu-series/1- Business/G4 Icons/Icons (2002) - 04x11 - King Kong.mp4
+./z- Other/1- Movies/1- Making it/Reagan (2024).mp4
+./z- Other/1- Movies/1- Making it/The Dish (2000).mp4
+./z- Other/1- Movies/1- Making it/The Social Reckoning (2026).mp4
+./z- Other/1- Movies/10- Family/Alvin and the chipmunks (2007).mp4
+./z- Other/1- Movies/10- Family/Christopher Robin (2018).mp4
+./z- Other/1- Movies/10- Family/Paddington (2014).mp4
+./z- Other/1- Movies/10- Family/The Man with the Bag (2026).mp4
+./z- Other/1- Movies/10- Family/Way of the Warrior Kid (2026).mp4
+./z- Other/1- Movies/10- Family/Winnie the Pooh (2011).mp4
+./z- Other/1- Movies/14- Making of/Band of Brothers - Legacy (2026).mp4
+./z- Other/1- Movies/2- Sports/Madden (2026).mp4
+./z- Other/1- Movies/3- Sci-fi:Tech/Ex Machina (2015).mp4
+./z- Other/1- Movies/3- Sci-fi:Tech/Sneakers (1992).mp4
+./z- Other/1- Movies/4- Action:Adventure/GoldenEye (1995).mp4
+./z- Other/1- Movies/4- Action:Adventure/The World Is Not Enough (1999).mp4
+./z- Other/1- Movies/4- Action:Adventure/Tomorrow Never Dies (1997).mp4
+./z- Other/1- Movies/5- Thriller:Mystery/Anatomy of a Murder (1959).mp4
+./z- Other/1- Movies/5- Thriller:Mystery/Hollywoodland (2006).mp4
+./z- Other/1- Movies/5- Thriller:Mystery/Poodle Springs (1998).mp4
+./z- Other/1- Movies/6- Romance:Drama/Sweet Home Alabama (2002).mp4
+./z- Other/1- Movies/6- Romance:Drama/The End of the Tour (2015).mp4
+./z- Other/1- Movies/6- Romance:Drama/The Way We Were (1973).mp4
+./z- Other/1- Movies/8- Western:Period/Unforgiven (1992).mp4
+./z- Other/1- Movies/8- Western:Period/Young Washington (2026).mp4
+./z- Other/1- Movies/9- Comedy/Blazing Saddles (1974).mp4
+./z- Other/1- Movies/9- Comedy/Galaxy Quest (1999).mp4
+./z- Other/1- Movies/9- Comedy/Hot Shots! (1991).mp4
+./z- Other/1- Movies/9- Comedy/Hot Shots! Part Deux (1993).mp4
+./z- Other/1- Movies/9- Comedy/Monty Python and the Holy Grail (1975).mp4
+./z- Other/1- Movies/9- Comedy/Naked Gun 33⅓ - The Final Insult (1994).mp4
+./z- Other/1- Movies/9- Comedy/Spaceballs (1987).mp4
+./z- Other/1- Movies/9- Comedy/The Naked Gun - From the Files of Police Squad! (1988).mp4
+./z- Other/1- Movies/9- Comedy/The Naked Gun 2½ - The Smell of Fear (1991).mp4
+./z- Other/1- Movies/9- Comedy/Top Secret! (1984).mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 06x01 - Solaricks.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 06x02 - Rick A Mort Well Lived.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 06x03 - Bethic Twinstinct.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 06x04 - Night Family.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 06x05 - Final DeSmithation.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 06x06 - JuRicksic Mort.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 06x07 - Full Meta Jackrick.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 06x08 - Analyze Piss.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 06x09 - A Rick in King Mortur`s Mort.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 06x10 - Ricktional Mortpoon`s Rickmas Mortcation.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 07x01 - How Poopy Got His Poop Back.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 07x02 - The Jerrick Trap.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 07x03 - Air Force Wong.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 07x04 - That`s Amorte.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 07x05 - Unmortricken.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 07x06 - Rickfending Your Mort.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 07x07 - Wet Kuat Amortican Summer.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 07x08 - Rise of the Numbericons The Movie.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 07x09 - Mort Ragnarick.mp4
+./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 07x10 - Fear No Mort.mp4
