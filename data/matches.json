@@ -1541,6 +1541,14 @@
   "title": "Pirates of Silicon Valley",
   "tmdb": 3293
  },
+ "movie|1- Making it/Reagan (2024).mp4": {
+  "date": "2024-08-29",
+  "kind": "movie",
+  "overview": "Told through the voice of former KGB agent Viktor Petrovich, whose life becomes inextricably linked with Ronald Reagan's when Reagan first caught the Soviets’ attention as an actor in Hollywood, Reagan overcomes the odds to become the 40th president of the United States.",
+  "poster": "/o21NB4f5fNk1dtrRlyAmA0C0cb3.jpg",
+  "title": "Reagan",
+  "tmdb": 647245
+ },
  "movie|1- Making it/Saving Mr. Banks (2013).mp4": {
   "date": "2013-11-29",
   "kind": "movie",
@@ -1589,6 +1597,14 @@
   "title": "The Color of Money",
   "tmdb": 11873
  },
+ "movie|1- Making it/The Dish (2000).mp4": {
+  "date": "2000-10-19",
+  "kind": "movie",
+  "overview": "A group of maverick scientists on a remote Australian sheep farm are the globe's only hope for obtaining the epic images of man's first steps on the moon.",
+  "poster": "/zG83o1wpU3p7QTd382K4HtctLq0.jpg",
+  "title": "The Dish",
+  "tmdb": 5257
+ },
  "movie|1- Making it/The Great Buck Howard (2008).mp4": {
   "date": "2008-01-18",
   "kind": "movie",
@@ -1612,6 +1628,14 @@
   "poster": "/yT4vQVUI4DoQar4elkqbHB1pjf0.jpg",
   "title": "The Secret of My Success",
   "tmdb": 10021
+ },
+ "movie|1- Making it/The Social Reckoning (2026).mp4": {
+  "date": "2026-10-07",
+  "kind": "movie",
+  "overview": "Frances Haugen, a young Facebook engineer, enlists the help of Jeff Horwitz, a Wall Street Journal reporter, to go on a dangerous journey that ends up blowing the whistle on the social network's most guarded secrets.",
+  "poster": "/vWbEuI3LuFOGYZIxESLAmwFwtvr.jpg",
+  "title": "The Social Reckoning",
+  "tmdb": 1281331
  },
  "movie|1- Making it/The Spirit of St. Louis (1957).mp4": {
   "date": "1957-04-01",
@@ -1709,6 +1733,14 @@
   "title": "Alaska",
   "tmdb": 36344
  },
+ "movie|10- Family/Alvin and the chipmunks (2007).mp4": {
+  "date": "2007-12-13",
+  "kind": "movie",
+  "overview": "A struggling songwriter named Dave Seville finds success when he comes across a trio of singing chipmunks: mischievous leader Alvin, brainy Simon, and chubby, impressionable Theodore.",
+  "poster": "/3s3WvpKPXXeKAPketDDqiQTi20S.jpg",
+  "title": "Alvin and the Chipmunks",
+  "tmdb": 6477
+ },
  "movie|10- Family/An american tail fievel goes west (1991).mp4": {
   "date": "1991-11-21",
   "kind": "movie",
@@ -1773,6 +1805,14 @@
   "poster": "/q866vL3KhAjbkZH1enT7AoxmRHx.jpg",
   "title": "Christmas with the Kranks",
   "tmdb": 13673
+ },
+ "movie|10- Family/Christopher Robin (2018).mp4": {
+  "date": "2018-08-01",
+  "kind": "movie",
+  "overview": "Christopher Robin, the boy who had countless adventures in the Hundred Acre Wood, has grown up and lost his way. Now it’s up to his spirited and loveable stuffed animals, Winnie The Pooh, Tigger, Piglet, and the rest of the gang, to rekindle their friendship and remind him of endless days of childlike wonder and make-believe, when doing nothing was the very best something.",
+  "poster": "/i6Ytex4d3CdfIKJFxB5v5vh24vb.jpg",
+  "title": "Christopher Robin",
+  "tmdb": 420814
  },
  "movie|10- Family/Cool runnings (1993).mp4": {
   "date": "1993-10-01",
@@ -1982,6 +2022,14 @@
   "title": "Muppet Treasure Island",
   "tmdb": 10874
  },
+ "movie|10- Family/Paddington (2014).mp4": {
+  "date": "2014-11-23",
+  "kind": "movie",
+  "overview": "A young Peruvian bear travels to London in search of a home. Finding himself lost and alone at Paddington Station, he meets the kindly Brown family, who offer him a temporary haven.",
+  "poster": "/wpchRGhRhvhtU083PfX2yixXtiw.jpg",
+  "title": "Paddington",
+  "tmdb": 116149
+ },
  "movie|10- Family/Ponyo (2008).mp4": {
   "date": "2008-07-19",
   "kind": "movie",
@@ -2061,6 +2109,14 @@
   "poster": "/o0d8qJL8anmGG14UfjBC7HHATJK.jpg",
   "title": "The Chipmunk Adventure",
   "tmdb": 21793
+ },
+ "movie|10- Family/The Man with the Bag (2026).mp4": {
+  "date": "2026-12-02",
+  "kind": "movie",
+  "overview": "When Santa's iconic red bag is stolen by a rogue elf with a grudge, Christmas is suddenly at risk. With his biggest night of the year fast-approaching, Santa recruits a thief from his 'Naughty List' who quickly assembles a crew of criminally skilled misfits - with a little help from elves and reindeer - to pull off the most unexpected heist of their lives.",
+  "poster": "/s5nq2q5tB9N0nUYsZE9LR1BuQw6.jpg",
+  "title": "The Man with the Bag",
+  "tmdb": 1137888
  },
  "movie|10- Family/The Sandlot (1993).mp4": {
   "date": "1993-04-07",
@@ -2182,6 +2238,14 @@
   "title": "Wallace & Gromit: The Curse of the Were-Rabbit",
   "tmdb": 533
  },
+ "movie|10- Family/Way of the Warrior Kid (2026).mp4": {
+  "date": "2026-11-24",
+  "kind": "movie",
+  "overview": "Jake is an injured Navy SEAL who becomes a mentor for his shy, struggling nephew Marc. Using the principles of his military training, Jake teaches Marc how to be a Warrior Kid as he enters high school.",
+  "poster": "/atI81xXKNVah7PJFBo3aXqQKtnG.jpg",
+  "title": "Way of the Warrior Kid",
+  "tmdb": 1280115
+ },
  "movie|10- Family/Were back a dinosaurs story (1993).mp4": {
   "date": "1993-11-24",
   "kind": "movie",
@@ -2189,6 +2253,14 @@
   "poster": "/iyFmhYlioe3PDZjSKWtcIhu5R02.jpg",
   "title": "We're Back! A Dinosaur's Story",
   "tmdb": 18890
+ },
+ "movie|10- Family/Winnie the Pooh (2011).mp4": {
+  "date": "2011-04-06",
+  "kind": "movie",
+  "overview": "During an ordinary day in Hundred Acre Wood, Winnie the Pooh sets out to find some honey. Misinterpreting a note from Christopher Robin, Owl convinces Pooh, Tigger, Rabbit, Piglet, Kanga, Roo, and Eeyore that their young friend has been captured by a creature named \"Backson\" and they set out to rescue him.",
+  "poster": "/xlFs85nq62jeR4a9iHNGB113m6x.jpg",
+  "title": "Winnie the Pooh",
+  "tmdb": 51162
  },
  "movie|10- Family/Yakari, a Spectacular Journey (2020).mp4": {
   "date": "2020-08-12",
@@ -2511,6 +2583,14 @@
   "title": "Avatar: A New Era - Special Edition of 20/20",
   "tmdb": 1597646
  },
+ "movie|14- Making of/Band of Brothers - Legacy (2026).mp4": {
+  "date": "2026-09-09",
+  "kind": "movie",
+  "overview": "This tribute to the groundbreaking series that helped preserve the story of Easy Company and deepened public appreciation for the sacrifices of the Greatest Generation features new interviews with cast members Damian Lewis, Ron Livingston, Michael Cudlitz, Capt. Dale Dye, USMC (Ret.), David Schwimmer, and more. Through personal reflections and behind-the-scenes stories, participants revisit the ex",
+  "poster": "/n29MsV1m2OCbDp6PLeHxziOVOLG.jpg",
+  "title": "Band of Brothers: Legacy",
+  "tmdb": 1762506
+ },
  "movie|14- Making of/Danger Zone - The Making of Part 1.mp4": null,
  "movie|14- Making of/Danger Zone - The Making of Part 2.mp4": null,
  "movie|14- Making of/I am Alfred Hitchcok vose (2021).mp4": null,
@@ -2619,6 +2699,14 @@
   "poster": "/oEaUMn5POAiMLnU6hKOBKoZbDpo.jpg",
   "title": "Invincible",
   "tmdb": 11652
+ },
+ "movie|2- Sports/Madden (2026).mp4": {
+  "date": "2026-11-18",
+  "kind": "movie",
+  "overview": "Chronicles John Madden's incredible journey alongside best friend and true original Al Davis—from a Super Bowl-winning partnership with the Raiders, to becoming football's most recognizable voice, to building the worldwide Madden NFL video game.",
+  "poster": "/bRa83oPFFPqaAF3wrpVWPqqfFel.jpg",
+  "title": "Madden",
+  "tmdb": 1131943
  },
  "movie|2- Sports/Mcfarland usa (2015).mp4": {
   "date": "2015-02-20",
@@ -2892,6 +2980,14 @@
   "title": "Everything Everywhere All at Once",
   "tmdb": 545611
  },
+ "movie|3- Sci-fi:Tech/Ex Machina (2015).mp4": {
+  "date": "2015-01-21",
+  "kind": "movie",
+  "overview": "Caleb, a coder at the world's largest internet company, wins a competition to spend a week at a private mountain retreat belonging to Nathan, the reclusive CEO of the company. But when Caleb arrives at the remote location he finds that he will have to participate in a strange and fascinating experiment in which he must interact with the world's first true artificial intelligence, housed in the bod",
+  "poster": "/dmJW8IAKHKxFNiUnoDR7JfsK7Rp.jpg",
+  "title": "Ex Machina",
+  "tmdb": 264660
+ },
  "movie|3- Sci-fi:Tech/Ghostbusters (1984).mp4": {
   "date": "1984-06-08",
   "kind": "movie",
@@ -3003,6 +3099,14 @@
   "poster": "/38Xr1JnV1ZcLQ55zmdSp6n475cZ.jpg",
   "title": "Predestination",
   "tmdb": 206487
+ },
+ "movie|3- Sci-fi:Tech/Sneakers (1992).mp4": {
+  "date": "1992-09-09",
+  "kind": "movie",
+  "overview": "When shadowy U.S. intelligence agents blackmail a reformed computer hacker and his eccentric team of security experts into stealing a code-breaking 'black box' from a Soviet-funded genius, they uncover a bigger conspiracy. Now, he and his 'sneakers' must save themselves and the world economy by retrieving the box from their blackmailers.",
+  "poster": "/l2pIGwCvpZEpBuMb55YBl6A04Jv.jpg",
+  "title": "Sneakers",
+  "tmdb": 2322
  },
  "movie|3- Sci-fi:Tech/Star trek II the wrath of khan (1982).mp4": {
   "date": "1982-06-04",
@@ -3404,6 +3508,14 @@
   "title": "Godzilla",
   "tmdb": 124905
  },
+ "movie|4- Action:Adventure/GoldenEye (1995).mp4": {
+  "date": "1995-11-16",
+  "kind": "movie",
+  "overview": "When a powerful secret defense system is stolen, James Bond is assigned to stop a Russian crime syndicate from using it.",
+  "poster": "/z0ljRnNxIO7CRBhLEO0DvLgAFPR.jpg",
+  "title": "GoldenEye",
+  "tmdb": 710
+ },
  "movie|4- Action:Adventure/Heist (2001).mp4": {
   "date": "2001-11-09",
   "kind": "movie",
@@ -3732,6 +3844,14 @@
   "title": "The Odyssey",
   "tmdb": 1368337
  },
+ "movie|4- Action:Adventure/The World Is Not Enough (1999).mp4": {
+  "date": "1999-11-17",
+  "kind": "movie",
+  "overview": "Greed, revenge, world dominance and high-tech terrorism – it's all in a day's work for Bond, who's on a mission to protect a beautiful oil heiress from a notorious terrorist. In a race against time that culminates in a dramatic submarine showdown, Bond works to defuse the international power struggle that has the world's oil supply hanging in the balance.",
+  "poster": "/wCb2msgoZPK01WIqry24M4xsM73.jpg",
+  "title": "The World Is Not Enough",
+  "tmdb": 36643
+ },
  "movie|4- Action:Adventure/The edge (1997).mp4": {
   "date": "1997-09-06",
   "kind": "movie",
@@ -3835,6 +3955,14 @@
   "poster": "/t2wVAcoRlKvEIVSbiYDb8d0QqqS.jpg",
   "title": "The Wolverine",
   "tmdb": 76170
+ },
+ "movie|4- Action:Adventure/Tomorrow Never Dies (1997).mp4": {
+  "date": "1997-12-11",
+  "kind": "movie",
+  "overview": "A deranged media mogul is staging international incidents to pit the world's superpowers against each other. Now James Bond must take on this evil mastermind in an adrenaline-charged battle to end his reign of terror and prevent global pandemonium.",
+  "poster": "/gZm002w7q9yLOkltxT76TWGfdZX.jpg",
+  "title": "Tomorrow Never Dies",
+  "tmdb": 714
  },
  "movie|4- Action:Adventure/Top Gun (1986).mp4": {
   "date": "1986-05-16",
@@ -3971,6 +4099,14 @@
   "poster": "/jiwy7YaPHLN8s1SuXWGgQLKKNKE.jpg",
   "title": "Absolute Power",
   "tmdb": 66
+ },
+ "movie|5- Thriller:Mystery/Anatomy of a Murder (1959).mp4": {
+  "date": "1959-07-01",
+  "kind": "movie",
+  "overview": "Semi-retired Michigan lawyer Paul Biegler takes the case of Army Lt. Manion, who murdered a local innkeeper after his wife claimed that he raped her. Over the course of an extensive trial, Biegler parries with District Attorney Lodwick and out-of-town prosecutor Claude Dancer to set his client free, but his case rests on the victim's mysterious business partner, who's hiding a dark secret.",
+  "poster": "/b2G1QSAwtBv9luhEwErIgSRaU92.jpg",
+  "title": "Anatomy of a Murder",
+  "tmdb": 93
  },
  "movie|5- Thriller:Mystery/Backdraft (1991).mp4": {
   "date": "1991-05-24",
@@ -4156,6 +4292,14 @@
   "title": "Harry Potter and the Chamber of Secrets",
   "tmdb": 672
  },
+ "movie|5- Thriller:Mystery/Hollywoodland (2006).mp4": {
+  "date": "2006-08-31",
+  "kind": "movie",
+  "overview": "When Hollywood superstar George Reeves dies in his home, private detective Louis Simo is hired to investigate his death and gets caught in a web of lies involving a big studio executive's wife. Based on a true story.",
+  "poster": "/8FgNVvJEEwRgFURiAcW7VuXwvf1.jpg",
+  "title": "Hollywoodland",
+  "tmdb": 1249
+ },
  "movie|5- Thriller:Mystery/How to make a killing (2026).mp4": {
   "date": "2026-02-16",
   "kind": "movie",
@@ -4251,6 +4395,14 @@
   "poster": "/8Bqlv2kbOyZFqfiPNgzdBscqYPn.jpg",
   "title": "Payback",
   "tmdb": 2112
+ },
+ "movie|5- Thriller:Mystery/Poodle Springs (1998).mp4": {
+  "date": "1998-07-25",
+  "kind": "movie",
+  "overview": "Private eye Philip Marlowe and his bride move to a desert town, where he uncovers a land scheme.",
+  "poster": "/ySroOZG9J50vMlKTc4fwyiOxmxR.jpg",
+  "title": "Poodle Springs",
+  "tmdb": 1848
  },
  "movie|5- Thriller:Mystery/Premonition (2007).mp4": {
   "date": "2007-02-08",
@@ -5093,6 +5245,14 @@
   "title": "Still Alice",
   "tmdb": 284293
  },
+ "movie|6- Romance:Drama/Sweet Home Alabama (2002).mp4": {
+  "date": "2002-09-26",
+  "kind": "movie",
+  "overview": "New York fashion designer Melanie Carmichael suddenly finds herself engaged to the city's most eligible bachelor. But her past holds many secrets—including Jake, the redneck husband she married in high school, who refuses to divorce her. Bound and determined to end their contentious relationship once and for all, Melanie sneaks back home to Alabama to confront her past.",
+  "poster": "/698cbxq0SRwCdOPG5Bwi7JDk12d.jpg",
+  "title": "Sweet Home Alabama",
+  "tmdb": 11529
+ },
  "movie|6- Romance:Drama/That touch of mink (1962).mp4": {
   "date": "1962-06-14",
   "kind": "movie",
@@ -5108,6 +5268,14 @@
   "poster": "/hudVVQa0jCspRPYGLJwUVsteKsk.jpg",
   "title": "The American President",
   "tmdb": 9087
+ },
+ "movie|6- Romance:Drama/The End of the Tour (2015).mp4": {
+  "date": "2015-07-31",
+  "kind": "movie",
+  "overview": "The story of the five-day interview between Rolling Stone reporter David Lipsky and acclaimed novelist David Foster Wallace, which took place right after the 1996 publication of Wallace's groundbreaking epic novel, 'Infinite Jest.'",
+  "poster": "/3fEuVd8Xorwtk5kFVvyiNlOtcIw.jpg",
+  "title": "The End of the Tour",
+  "tmdb": 249688
  },
  "movie|6- Romance:Drama/The Mirror Has Two Faces (1996).mp4": {
   "date": "1996-11-15",
@@ -5132,6 +5300,14 @@
   "poster": "/xQ6hxfpD5XQGJz0ekVle5zegam7.jpg",
   "title": "The Way Back",
   "tmdb": 49009
+ },
+ "movie|6- Romance:Drama/The Way We Were (1973).mp4": {
+  "date": "1973-10-17",
+  "kind": "movie",
+  "overview": "Opposites attract when, during their college days, Katie Morosky, a politically active Jew, meets Hubbell Gardiner, a feckless WASP. Years later, in the wake of World War II, they meet once again and, despite their obvious differences, attempt to make their love for each other work.",
+  "poster": "/o5x563ze56iI4iNsCBxTnDkt28i.jpg",
+  "title": "The Way We Were",
+  "tmdb": 10236
  },
  "movie|6- Romance:Drama/The Year of Living Dangerously (1982).mp4": {
   "date": "1982-12-17",
@@ -5679,6 +5855,14 @@
   "title": "They Call Me Trinity",
   "tmdb": 9394
  },
+ "movie|8- Western:Period/Unforgiven (1992).mp4": {
+  "date": "1992-08-07",
+  "kind": "movie",
+  "overview": "William Munny is a retired, once-ruthless killer turned gentle widower and hog farmer. To help support his two motherless children, he accepts one last bounty-hunter mission to find the men who brutalized a prostitute. Joined by his former partner and a cocky greenhorn, he takes on a corrupt sheriff.",
+  "poster": "/54roTwbX9fltg85zjsmrooXAs12.jpg",
+  "title": "Unforgiven",
+  "tmdb": 33
+ },
  "movie|8- Western:Period/Wagon master (1950).mp4": {
   "date": "1950-04-22",
   "kind": "movie",
@@ -5702,6 +5886,14 @@
   "poster": "/rqRgjWqSmK9oI6duvigPmn49aVG.jpg",
   "title": "Winchester '73",
   "tmdb": 14551
+ },
+ "movie|8- Western:Period/Young Washington (2026).mp4": {
+  "date": "2026-07-02",
+  "kind": "movie",
+  "overview": "Before he led a nation, George Washington was a young soldier thrown into a global conflict. With alliances crumbling and war closing in, he must choose who to trust and confront the leader he's becoming.",
+  "poster": "/6CdoTKnRQHJkjRGxTefFGkPQplB.jpg",
+  "title": "Young Washington",
+  "tmdb": 1308767
  },
  "movie|9- Comedy/Airplane (1980).mp4": {
   "date": "1980-06-27",
@@ -5759,6 +5951,14 @@
   "title": "Beverly Hills Ninja",
   "tmdb": 9622
  },
+ "movie|9- Comedy/Blazing Saddles (1974).mp4": {
+  "date": "1974-02-07",
+  "kind": "movie",
+  "overview": "Crafty railroad worker Bart becomes the first Black sheriff of Rock Ridge, a frontier town about to be destroyed in order to make way for a new railroad. Initially, the citizens of Rock Ridge harbor a racial bias toward their new protector. However, they warm to him after realizing that Bart and his perpetually drunk gunfighter friend Jim are their only defense against a wave of thugs sent to rid ",
+  "poster": "/vNw1gOEDdYTDeNMuuq8OmiEHrfH.jpg",
+  "title": "Blazing Saddles",
+  "tmdb": 11072
+ },
  "movie|9- Comedy/Blended (2014).mp4": {
   "date": "2014-05-21",
   "kind": "movie",
@@ -5799,6 +5999,14 @@
   "title": "Dude, Where's My Car?",
   "tmdb": 8859
  },
+ "movie|9- Comedy/Galaxy Quest (1999).mp4": {
+  "date": "1999-12-25",
+  "kind": "movie",
+  "overview": "For four years, the courageous crew of the NSEA Protector —  Commander Peter Quincy Taggart, Lieutenant Tawny Madison, and Doctor Lazarus — set off on a thrilling and often dangerous mission in space... until their series was cancelled! Now, twenty years later, aliens under attack have mistaken the Galaxy Quest television transmissions for \"historical documents\" and beam up the crew of has-been ac",
+  "poster": "/fZXSwgZknp81vmciTb86rw0MejV.jpg",
+  "title": "Galaxy Quest",
+  "tmdb": 926
+ },
  "movie|9- Comedy/Grown ups (2010).mp4": {
   "date": "2010-06-24",
   "kind": "movie",
@@ -5806,6 +6014,22 @@
   "poster": "/cQGM5k1NtU85n4TUlrOrwijSCcm.jpg",
   "title": "Grown Ups",
   "tmdb": 38365
+ },
+ "movie|9- Comedy/Hot Shots! (1991).mp4": {
+  "date": "1991-07-31",
+  "kind": "movie",
+  "overview": "The gang that created Airplane! and The Naked Gun sets its sights on Top Gun in this spoof. Topper Harley is a talented but unstable fighter pilot with an axe to grind: clearing the family name. His mission is to avenge his father and save a mission sabotaged by greedy weapons manufacturers. He also gets involved in a relationship with Ramada Thompson, a woman with an unusually talented stomach. H",
+  "poster": "/koLIB5263emHxewmwgBBK26vjeS.jpg",
+  "title": "Hot Shots!",
+  "tmdb": 9595
+ },
+ "movie|9- Comedy/Hot Shots! Part Deux (1993).mp4": {
+  "date": "1993-05-21",
+  "kind": "movie",
+  "overview": "Topper Harley is found to be working as an odd-job-man in a monastery. The CIA want him to lead a rescue mission into Iraq, to rescue the last rescue team, who went in to rescue the last rescue team—who went in to rescue hostages left behind after Desert Storm.",
+  "poster": "/zh9EGK970GHo10ETclWBOjZVUOK.jpg",
+  "title": "Hot Shots! Part Deux",
+  "tmdb": 9255
  },
  "movie|9- Comedy/Loaded weapon (1993).mp4": {
   "date": "1993-02-04",
@@ -5822,6 +6046,22 @@
   "poster": "/2QAb0gZusyMsZ1W5ce85plVciDp.jpg",
   "title": "Major League II",
   "tmdb": 11067
+ },
+ "movie|9- Comedy/Monty Python and the Holy Grail (1975).mp4": {
+  "date": "1975-04-03",
+  "kind": "movie",
+  "overview": "King Arthur, accompanied by his squire, recruits his Knights of the Round Table, including Sir Bedevere the Wise, Sir Lancelot the Brave, Sir Robin the Not-Quite-So-Brave-As-Sir-Lancelot and Sir Galahad the Pure. On the way, Arthur battles the Black Knight who, despite having had all his limbs chopped off, insists he can still fight. They reach Camelot, but Arthur decides not  to enter, as \"it is ",
+  "poster": "/7nTkHjETdGMYK1phHwDbPsrzbYl.jpg",
+  "title": "Monty Python and the Holy Grail",
+  "tmdb": 762
+ },
+ "movie|9- Comedy/Naked Gun 33⅓ - The Final Insult (1994).mp4": {
+  "date": "1994-03-18",
+  "kind": "movie",
+  "overview": "Frank Drebin is persuaded out of retirement to go undercover in a state prison. There he has to find out what top terrorist, Rocco, has planned for when he escapes. Adding to his problems, Frank's wife, Jane, is desperate for a baby.",
+  "poster": "/p0AYsdgkudR9P5fNV5AjzbwQt8W.jpg",
+  "title": "Naked Gun 33⅓: The Final Insult",
+  "tmdb": 36593
  },
  "movie|9- Comedy/Neighbors 2 sorority rising (2016).mp4": {
   "date": "2016-05-04",
@@ -5871,6 +6111,14 @@
   "title": "Sgt. Bilko",
   "tmdb": 9099
  },
+ "movie|9- Comedy/Spaceballs (1987).mp4": {
+  "date": "1987-06-24",
+  "kind": "movie",
+  "overview": "When the nefarious Dark Helmet hatches a plan to snatch Princess Vespa and steal her planet's air, space-bum-for-hire Lone Starr and his clueless sidekick fly to the rescue. Along the way, they meet Yogurt, who puts Lone Starr wise to the power of \"The Schwartz.\" Can he master it in time to save the day?",
+  "poster": "/kNbaxEsnCyWBTfANVPHayujBsxp.jpg",
+  "title": "Spaceballs",
+  "tmdb": 957
+ },
  "movie|9- Comedy/The Animal (2001).mp4": {
   "date": "2001-06-01",
   "kind": "movie",
@@ -5878,6 +6126,22 @@
   "poster": "/oNxEXmKTZtECHs0bQbI6dQoXYMV.jpg",
   "title": "The Animal",
   "tmdb": 11090
+ },
+ "movie|9- Comedy/The Naked Gun - From the Files of Police Squad! (1988).mp4": {
+  "date": "1988-12-02",
+  "kind": "movie",
+  "overview": "When the bumbling Lieutenant Frank Drebin investigates events following the shooting of his partner, he stumbles upon an attempt to assassinate Queen Elizabeth II.",
+  "poster": "/zT0mhZqZQJE1gSY5Eg9qcGP4NYo.jpg",
+  "title": "The Naked Gun: From the Files of Police Squad!",
+  "tmdb": 37136
+ },
+ "movie|9- Comedy/The Naked Gun 2½ - The Smell of Fear (1991).mp4": {
+  "date": "1991-06-28",
+  "kind": "movie",
+  "overview": "Bumbling lieutenant Frank Drebin is out to foil the big boys in the energy industry, who intend to suppress technology that will put them out of business.",
+  "poster": "/v9niLQWVzVPB1cP1ThNdEaLZG1Q.jpg",
+  "title": "The Naked Gun 2½: The Smell of Fear",
+  "tmdb": 37137
  },
  "movie|9- Comedy/The Pink Panther (2006).mp4": {
   "date": "2006-02-10",
@@ -5910,6 +6174,14 @@
   "poster": "/tNIW0NhX1hKvUsy6PQ80DOKUhkD.jpg",
   "title": "This Is the End",
   "tmdb": 109414
+ },
+ "movie|9- Comedy/Top Secret! (1984).mp4": {
+  "date": "1984-06-22",
+  "kind": "movie",
+  "overview": "Popular and dashing American singer Nick Rivers travels to East Germany to perform in a music festival. When he loses his heart to the gorgeous Hillary Flammond, he finds himself caught up in an underground resistance movement. Rivers joins forces with Agent Cedric and Flammond to attempt the rescue of her father, Dr. Paul, from the Germans, who have captured the scientist in hopes of coercing him",
+  "poster": "/hRTbfR27xghnVMs3ZJ3EhK3zzud.jpg",
+  "title": "Top Secret!",
+  "tmdb": 8764
  },
  "movie|9- Comedy/Waynes world (1992).mp4": {
   "date": "1992-02-14",
