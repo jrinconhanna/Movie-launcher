@@ -23,6 +23,13 @@
     return more; }
   /* how much of a stretch of playback counts: media time moved forward by dt while wall time moved by rw (seconds); skips, rewinds and gaps count 0 */
   function ptCount(dt, rw) { return dt > 0 && dt <= 3 && dt <= rw + 0.5 ? dt : 0; }
-  var api = { PT0: PT0, PTG: PTG, ptGrp: ptGrp, ptRate: ptRate, ptDay: ptDay, ptFix: ptFix, ptSum: ptSum, ptBal: ptBal, ptWeekRange: ptWeekRange, ptWeek: ptWeek, ptAddTo: ptAddTo, ptMergeInto: ptMergeInto, ptCount: ptCount };
+  /* Profiles (V4.2 piece 1, 4 Dec): each person gets their own space on the device. Javier keeps the existing, unlabelled space
+     (so live and staging share his data, nothing moves); everyone else's keys carry their name ("chrissi:proto2"). A few keys are the device's, not a person's. */
+  var PROFILES = ['javier', 'chrissi'], DEVICE_KEYS = ['ff-profile'];
+  function profOk(p) { return PROFILES.indexOf(p) >= 0; }
+  function profKey(p, k) { k = String(k); if (!p || p === 'javier' || DEVICE_KEYS.indexOf(k) >= 0) return k; return p + ':' + k; }
+  /* can this profile see that stored key? (used by tests: a profile only ever sees its own space) */
+  function profSees(p, stored) { var other = PROFILES.some(function (q) { return q !== 'javier' && stored.indexOf(q + ':') === 0; }); if (DEVICE_KEYS.indexOf(stored) >= 0) return true; if (!p || p === 'javier') return !other; return stored.indexOf(p + ':') === 0; }
+  var api = { PROFILES: PROFILES, DEVICE_KEYS: DEVICE_KEYS, profOk: profOk, profKey: profKey, profSees: profSees, PT0: PT0, PTG: PTG, ptGrp: ptGrp, ptRate: ptRate, ptDay: ptDay, ptFix: ptFix, ptSum: ptSum, ptBal: ptBal, ptWeekRange: ptWeekRange, ptWeek: ptWeek, ptAddTo: ptAddTo, ptMergeInto: ptMergeInto, ptCount: ptCount };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FFLogic = api;
 })(typeof window !== 'undefined' ? window : this);
