@@ -60,6 +60,6 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_timeout(3000)
     rec("L10 live (V3.4): merged area label and the tight line, no test pill", not pg.evaluate("!!document.querySelector('#nwsw.lblsw')") and pg.evaluate("document.documentElement.classList.contains('lb2') && document.documentElement.classList.contains('nosw')") and pg.evaluate("!!document.querySelector('.p2r .km')"))
-    rec("L21 live (V3.4+): the TMDB notice sits behind Credits, Library checks fold, version says V3.5", pg.evaluate("!!document.querySelector('#foot .crb') && !document.querySelector('#foot .fcred') && !!document.querySelector('#foot > details.libchk')") and "V3.5" in (pg.text_content("#foot") or ""))
+    rec("L21 live (V3.4+): the TMDB notice sits behind Credits, Library checks fold, version says V3.6", pg.evaluate("!!document.querySelector('#foot .crb') && !document.querySelector('#foot .fcred') && !!document.querySelector('#foot > details.libchk')") and "V3.6" in (pg.text_content("#foot") or ""))
     rec("L11 no page errors", not errs, errs); b.close()
 print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)
