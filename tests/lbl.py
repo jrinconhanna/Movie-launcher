@@ -44,7 +44,7 @@ with sync_playwright() as p:
     vis = lambda sel: pg.evaluate("[...document.querySelectorAll(%r)].filter(e=>e.offsetParent&&getComputedStyle(e).display!=='none').length" % sel)
     lh = pg.evaluate("(document.querySelector('.nowlbl:not(.nwtl)')||{}).offsetHeight||0")
     rec("L15 staging (no pill): merged by default, area starts the line under the title, no label", vis(".p2r .m .km") > 0 and vis(".p2r .k") == 0 and not pg.evaluate("!!document.querySelector('#nwsw.lblsw')"))
-    rec("L16 staging: a thin line instead of 'Switch the channel', tight (16px above, 10px below + row padding)", lh <= 2 and pg.evaluate("parseFloat(getComputedStyle(document.querySelector('.nowlbl:not(.nwtl)')).marginTop)") == 16, lh)
+    rec("L16 staging: a thin line instead of 'Switch the channel', tight (16px above, 22 since 3 Dec wv36 = 26 under the card; 10px below + row padding)", lh <= 2 and pg.evaluate("parseFloat(getComputedStyle(document.querySelector('.nowlbl:not(.nwtl)')).marginTop)") in (16, 22), lh)
     cr = pg.evaluate("(function(){var c=document.querySelector('.nowc .pgr .cnt'),s=document.querySelector('.nowc .bd small');return c?[c.textContent,s.textContent]:null})()")
     rec("L18 staging: Now watching counter sits at the right end of the progress bar, not on the info line", bool(cr) and "/" in cr[0] and cr[0] not in cr[1] and not cr[1].rstrip().endswith("\u2022"), cr)
     lc = pg.evaluate("(function(){var d=document.querySelector('#foot > details.libchk');if(!d)return null;return [d.querySelector('summary').textContent, !!d.querySelector('details.tocheck'), !!d.querySelector('details.jfst'), !document.querySelector('#foot > details.tocheck, #foot > details.jfst')]})()")
