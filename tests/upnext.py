@@ -11,7 +11,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 R = []
 def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
 F = "f:Steve Jobs/1976-1984 (Apple I & Mac)"
-def btn(pg, label): return pg.evaluate("l=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith(l))?.click()", label)
+def btn(pg, label): return pg.evaluate("l=>[...document.querySelectorAll('button')].find(b=>b.textContent.replace(/[^A-Za-z ]/g,'').trim().startsWith(l))?.click()", label)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     for size, vp in [("desktop", {"width": 1280, "height": 900}), ("phone", {"width": 390, "height": 844})]:

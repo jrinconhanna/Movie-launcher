@@ -10,8 +10,8 @@ srv = socketserver.TCPServer(("127.0.0.1", 0), Q); P = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 R = []
 def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
-def btn(pg, label): pg.evaluate("l=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith(l))?.click()", label); pg.wait_for_timeout(250)
-def chip(pg): return pg.evaluate("document.querySelector('.p2chips [aria-pressed=\"true\"]')?.firstChild.textContent.trim()")
+def btn(pg, label): pg.evaluate("l=>[...document.querySelectorAll('button')].find(b=>b.textContent.replace(/[^A-Za-z ]/g,'').trim().startsWith(l))?.click()", label); pg.wait_for_timeout(250)
+def chip(pg): return pg.evaluate("document.querySelector('.p2chips [aria-pressed=\"true\"]')?.textContent.replace(/[^A-Za-z ]/g,'').trim()")
 def swipe(pg, cdp, x0, x1, y0=500, y1=500):
     cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x0, "y": y0}]})
     for i in range(1, 6): cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x0 + (x1 - x0) * i / 5, "y": y0 + (y1 - y0) * i / 5}]})
