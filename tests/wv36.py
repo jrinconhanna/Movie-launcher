@@ -82,6 +82,9 @@ with sync_playwright() as p:
     nx = ev("(function(){var r=[...document.querySelectorAll('.p2n')];return r.map(function(e){var c=e.querySelector('.sg36 .cnt');return {lb:!!e.querySelector('.lb36'),st:e.querySelector('.st')?getComputedStyle(e.querySelector('.st')).display:'',cnt:c?Math.round(c.getBoundingClientRect().right):null,toc:e.classList.contains('toc36'),col:getComputedStyle(e.querySelector('.nm')).color}})})()")
     rec("W31 Next rows: one label line, count at the end on the 28pt edge", len(nx) > 0 and all(x['lb'] and x['st'] == 'none' for x in nx) and all(x['cnt'] in (None, W-28) for x in nx), nx[:3])
     rec("W32 Next: the TOC focus course is amber", any(x['toc'] and x['col'] == 'rgb(245, 185, 66)' for x in nx), [x for x in nx if x['toc']])
+    # 3 Dec: bottom menu stands out
+    mb = ev("(function(){var t=document.querySelector('#top'),s=getComputedStyle(t),b=t.querySelector('button[aria-selected=true]');return [s.backgroundColor,s.boxShadow.indexOf('rgba(0, 0, 0, 0.55)')>=0,b?getComputedStyle(b).backgroundColor:null]})()")
+    rec("W33 bottom menu: lighter bar, shadow, brighter selected tab", mb[0] == 'rgb(28, 28, 32)' and mb[1] and mb[2] == 'rgb(58, 58, 64)', mb)
     rec("W11b no page errors after the tab checks", not errs, errs[:2])
     b.close()
 print(f"{sum(R)}/{len(R)} passed in {time.time()-t0:.1f}s")
