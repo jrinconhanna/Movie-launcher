@@ -1,4 +1,5 @@
 # V3.5 piece 1 (2 Dec, staging): my ratings 1–10 saved to Trakt (movie, series, season, episode); 0 clears; a failed save keeps the rating here
+# layer: e2e
 import http.server, socketserver, threading, json, os, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

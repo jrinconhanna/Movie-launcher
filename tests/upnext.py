@@ -1,4 +1,5 @@
 # Fast area test (17 Nov): "Up next" pin on a channel (staging)
+# layer: e2e
 import http.server, socketserver, threading, os, time
 from playwright.sync_api import sync_playwright
 T0 = time.time()

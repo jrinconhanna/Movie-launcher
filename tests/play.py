@@ -1,4 +1,5 @@
 # Fast area test (1 Dec, V3.2 step 3): ?staging&play opens the launcher's own player for linked titles; Infuse otherwise
+# layer: e2e
 import http.server, socketserver, threading, json, os, sys
 STEP = sys.argv[1] if len(sys.argv) > 1 else ""  # 2 Dec: "chip" runs only the minutes-chip checks (micro change); 1 Dec: "4" runs only the step-4 tests (small fixes); no argument = the whole play file
 from playwright.sync_api import sync_playwright

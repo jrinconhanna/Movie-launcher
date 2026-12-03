@@ -1,4 +1,5 @@
 # Fast area test (1 Dec, V3.2): Jellyfin sign-in kept by the launcher only (footer form), on ?staging&play
+# layer: e2e
 import http.server, socketserver, threading, json, os
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

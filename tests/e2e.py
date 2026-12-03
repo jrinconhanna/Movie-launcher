@@ -1,3 +1,4 @@
+# layer: e2e
 """Launcher integration test: every V2.3 piece together + V2/V2.2 regression,
 on phone and desktop sizes, with the ?v23 preview on and off.
 Run: python3 tests/e2e.py   (serves the repo on a local port, Trakt calls blocked)"""

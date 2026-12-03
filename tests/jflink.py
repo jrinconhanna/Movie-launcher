@@ -1,4 +1,5 @@
 # Fast area test (1 Dec, V3.2 step 2): staging links titles to Jellyfin by path; live doesn't touch Jellyfin
+# layer: e2e
 import http.server, socketserver, threading, json, os
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

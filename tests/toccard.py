@@ -1,4 +1,5 @@
 # Fast area test (30 Nov): ?staging&toccard switcher for TOC on the Now watching card
+# layer: e2e
 import os; __file__ = os.path.abspath(__file__)
 exec(open(os.path.join(os.path.dirname(__file__), 'slots.py')).read().split('with sync_playwright')[0])
 RETIRED = {'C1', 'C2'}

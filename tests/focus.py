@@ -1,4 +1,5 @@
 # Fast area test (30 Nov): GSP hand-made covers on staging; ?staging&focus switcher for how TOC is marked
+# layer: e2e
 import os; __file__ = os.path.abspath(__file__)
 exec(open(os.path.join(os.path.dirname(__file__), 'slots.py')).read().split('with sync_playwright')[0])
 RETIRED = {'F3', 'F2'}

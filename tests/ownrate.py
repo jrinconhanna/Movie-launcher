@@ -1,4 +1,5 @@
 # (after a talk ends, headless Chrome stops delivering mouse input to the page, so those taps use JS clicks, like jflink.py)
+# layer: e2e
 # V3.5 piece 4: ratings for my own videos, courses and playlists (snapshot field R) + failed save / Try again
 import http.server, socketserver, threading, json, os, sys, time
 from playwright.sync_api import sync_playwright

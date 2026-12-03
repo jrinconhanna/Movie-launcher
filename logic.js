@@ -1,0 +1,28 @@
+/* FamilyFlix pure logic (V-Test1.1, 3 Dec 2026): functions with no screen, no storage and no network,
+   so they can be unit-tested in Node (tests/unit/*.test.js) and used by the page as window.FFLogic.
+   Points for learning (V3.7): minutes actually played, per group: g = Growth (Tech + Playlists), gf = Growth-fun (Business docs), f = Fun (the rest).
+   Log shape: { device: { 'YYYY-MM-DD': { g: seconds, gf: seconds, f: seconds } } }. Points = 2 a Growth minute + 1 a Growth-fun minute, since PT0. */
+(function (root) {
+  var PT0 = '2026-12-03', PTG = ['g', 'gf', 'f'], RATE = { g: 2, gf: 1, f: 0 };
+  function ptGrp(it) { if (!it) return 'f'; if (it.kind === 'learn') return 'g'; if (it.group === 'Docs' && it.category === 'Business') return 'gf'; return 'f'; }
+  function ptRate(it) { return RATE[ptGrp(it)]; }
+  function ptDay(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  /* the first version kept one weighted number a day: it was all Growth (x2) */
+  function ptFix(L) { Object.keys(L || {}).forEach(function (dv) { Object.keys(L[dv] || {}).forEach(function (k) { if (typeof L[dv][k] === 'number') L[dv][k] = { g: L[dv][k] / 2 }; }); }); return L; }
+  function ptSum(L, from, to) { var o = { g: 0, gf: 0, f: 0 }; Object.keys(L || {}).forEach(function (dv) { Object.keys(L[dv] || {}).forEach(function (k) { if (k < from || (to && k > to)) return; PTG.forEach(function (x) { o[x] += +(L[dv][k] || {})[x] || 0; }); }); }); return o; }
+  function ptBal(L) { var o = ptSum(L, PT0); return Math.floor((2 * o.g + o.gf) / 60); }
+  /* this week, Monday to Sunday, around the given day */
+  function ptWeekRange(d) { d = d || new Date(); var m = new Date(d); m.setDate(d.getDate() - ((d.getDay() + 6) % 7)); var e = new Date(m); e.setDate(m.getDate() + 6); return [ptDay(m), ptDay(e)]; }
+  function ptWeek(L, d) { var r = ptWeekRange(d), o = ptSum(L, r[0], r[1]); return { g: Math.round(o.g / 60), gf: Math.round(o.gf / 60), f: Math.round(o.f / 60) }; }
+  /* add seconds for a group to today's line of one device (rounded to 0.1 s); returns false when nothing was added */
+  function ptAddTo(L, dev, grp, sec, day) { if (!(sec > 0) || PTG.indexOf(grp) < 0) return false; var D = L[dev] = L[dev] || {}, k = day || ptDay(), o = D[k] = D[k] || {}; o[grp] = Math.round(((o[grp] || 0) + sec) * 10) / 10; return true; }
+  /* merge another device's copy into ours by taking the bigger number; returns true when ours has something the other copy lacks (so it should be pushed back) */
+  function ptMergeInto(L, R) { if (!R || typeof R !== 'object') return false; R = ptFix(JSON.parse(JSON.stringify(R))); var more = false;
+    Object.keys(R).forEach(function (dv) { var A = L[dv] = L[dv] || {}; Object.keys(R[dv] || {}).forEach(function (k) { var a = A[k] = A[k] || {}; PTG.forEach(function (x) { var r = +(R[dv][k] || {})[x] || 0; if (r > (a[x] || 0)) a[x] = r; }); }); });
+    Object.keys(L).forEach(function (dv) { Object.keys(L[dv]).forEach(function (k) { PTG.forEach(function (x) { var l = +L[dv][k][x] || 0; if (l && (!R[dv] || !R[dv][k] || (+R[dv][k][x] || 0) < l)) more = true; }); }); });
+    return more; }
+  /* how much of a stretch of playback counts: media time moved forward by dt while wall time moved by rw (seconds); skips, rewinds and gaps count 0 */
+  function ptCount(dt, rw) { return dt > 0 && dt <= 3 && dt <= rw + 0.5 ? dt : 0; }
+  var api = { PT0: PT0, PTG: PTG, ptGrp: ptGrp, ptRate: ptRate, ptDay: ptDay, ptFix: ptFix, ptSum: ptSum, ptBal: ptBal, ptWeekRange: ptWeekRange, ptWeek: ptWeek, ptAddTo: ptAddTo, ptMergeInto: ptMergeInto, ptCount: ptCount };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FFLogic = api;
+})(typeof window !== 'undefined' ? window : this);

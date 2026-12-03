@@ -1,4 +1,5 @@
 # Fast area test (30 Nov): ?staging&ow switcher for how Next's On Watching rows stand out
+# layer: e2e
 import os; __file__ = os.path.abspath(__file__)
 exec(open(os.path.join(os.path.dirname(__file__), 'slots.py')).read().split('with sync_playwright')[0])
 def btn(pg, label): pg.evaluate("l=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith(l)||[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim().startsWith(l))?.click()", label); pg.wait_for_timeout(250)

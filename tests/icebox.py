@@ -1,4 +1,5 @@
 # V3.5 Icebox on Next (staging), copied from mockup v1.2
+# layer: e2e
 import json,http.server,socketserver,threading,sys,time
 from playwright.sync_api import sync_playwright
 ROOT='/home/claude/movie-launcher'

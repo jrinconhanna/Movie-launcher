@@ -1,3 +1,5 @@
+# layer: e2e
+# V-Test1.1 (3 Dec): points maths, merging, groups and first-version logs moved to unit tests (tests/unit/points.test.js); P6, P7, P16, P21 removed here. This file keeps what needs the screen.
 # V3.7 piece 1 (staging 3 Dec): learning earns points. The player counts seconds actually played:
 # Tech and Playlists x2, Business docs x1, nothing else; skips and pauses don't count; saved on pause, close and every 30 s;
 # kept per device and per day in ptlog, synced in the Trakt snapshot (field PT), devices merged by taking the bigger number.
@@ -40,6 +42,7 @@ def gsprow(pg): return pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text="
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     pg, errs = page(b)
+    rec("P23 the page loads logic.js (window.FFLogic)", pg.evaluate("!!(window.FFLogic&&FFLogic.ptBal)"))
     rec("P1 the balance starts at 0", pg.evaluate("window.__pt.bal()") == 0, pg.evaluate("window.__pt.bal()"))
     gsprow(pg).click(); pg.wait_for_timeout(600); pg.evaluate(FAKE)
     play(pg, 2)
@@ -57,9 +60,6 @@ with sync_playwright() as p:
     rec("P5 the points go into the Trakt snapshot (field PT)", bool(pg.evaluate("(()=>{var s=window.__snapshot();return s.PT&&Object.keys(s.PT).length})()")))
     dv = pg.evaluate("JSON.parse(localStorage.getItem('ptdev'))")
     pg.evaluate("window.__pt.merge({other:{'2026-12-03':{g:300}}, %s:{'2026-12-03':{g:0.5}}})" % json.dumps(dv))
-    rec("P6 another device's 10 points (5 Growth minutes) are added; a lower number for this device never lowers it", pg.evaluate("window.__pt.bal()") == 10 and today(pg) >= w2, [pg.evaluate("window.__pt.bal()"), pg.evaluate("window.__pt.log()")])
-    rec("P7 Tech/Playlists = Growth (2 points), Business docs = Growth-fun (1), movies and other docs = Fun (0)",
-        pg.evaluate("[__pt.rate({kind:'learn'}),__pt.rate({group:'Docs',category:'Business',kind:'movie'}),__pt.rate({group:'Movies',kind:'movie'}),__pt.rate({group:'Docs',category:'Tennis',kind:'tv'}),__pt.grp({group:'Series',kind:'tv'})]") == [2, 1, 0, 0, 'f'])
     pg.reload(); pg.wait_for_timeout(3000)
     rec("P8 still there after a reload", pg.evaluate("window.__pt.bal()") == 10)
     CHIP = "(()=>{var l=document.querySelector('.nowlbl.nwtl'),c=document.querySelector('.nowc');if(!l||!c)return null;var a=getComputedStyle(l,'::after'),lr=l.getBoundingClientRect(),cr=c.getBoundingClientRect();return [l.getAttribute('data-pt'),a.content,Math.round(lr.right-cr.right),l.textContent]})()"
@@ -70,7 +70,6 @@ with sync_playwright() as p:
     pg.evaluate("window.__pt.add('g',30)"); pg.evaluate("document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(400)
     rec("P14 after watching, the chip shows the new balance without a reload (\u26a1 11)", pg.evaluate(CHIP)[0] == "\u26a1 11", pg.evaluate(CHIP))
     pg.evaluate("window.__pt.add('gf',300);window.__pt.add('f',180)")
-    rec("P16 Business docs add Growth-fun minutes (1 point each), Fun adds none", pg.evaluate("window.__pt.bal()") == 16, pg.evaluate("window.__pt.bal()"))
     box = pg.evaluate("(()=>{var r=document.querySelector('.nowlbl.nwtl').getBoundingClientRect();return [r.right-20,r.top+r.height/2,r.left+20]})()")
     pg.mouse.click(box[2], box[1]); pg.wait_for_timeout(200)
     rec("P17 a tap on the label text doesn't open the week", pg.locator("#ptpop").count() == 0)
@@ -84,10 +83,9 @@ with sync_playwright() as p:
     rec("P19 a tap outside closes it", pg.locator("#ptpop").count() == 0, hit)
     pg.evaluate("window.__pt.pop()"); pg.evaluate("document.querySelector('#ptpop .ptx').click()")
     rec("P20 \u2715 closes it", pg.locator("#ptpop").count() == 0)
-    pg.evaluate("localStorage.setItem('ptlog', JSON.stringify({old:{'2026-12-03':120}}))"); pg.reload(); pg.wait_for_timeout(3000)
-    rec("P21 a log from the first version (one number a day) reads as Growth: 120 -> 1 Growth minute, 2 points", pg.evaluate("window.__pt.log().old['2026-12-03'].g") == 60 and pg.evaluate("window.__pt.bal()") >= 2)
     rec("P9 no page errors", not errs, errs); pg.close()
     pg, errs = page(b, q="?play", extra="localStorage.setItem('ptlog', JSON.stringify({dX:{'2026-12-03':{g:300}}}));")
+    rec("P24 live: the page loads logic.js too", pg.evaluate("!!(window.FFLogic&&FFLogic.ptBal)"))
     rec("P10 live (V3.7 live 3 Dec): points go into the snapshot", bool(pg.evaluate("window.__snapshot().PT")))
     rec("P15 live: the points chip shows (\u26a1 10)", pg.evaluate("(document.querySelector('.nowlbl.pt37')||{getAttribute:()=>null}).getAttribute('data-pt')") == "\u26a1 10")
     rec("P11 no page errors (live)", not errs, errs); pg.close()

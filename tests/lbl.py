@@ -1,4 +1,5 @@
 # Fast area test (2 Dec, staging): ?staging&lbl tries the kind label on Watching channels in 5 ways, plus 'Switch the channel' vs a plain line
+# layer: e2e
 import http.server, socketserver, threading, os, sys
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

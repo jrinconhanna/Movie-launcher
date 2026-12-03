@@ -1,4 +1,5 @@
 # Fast area test (30 Nov): Next, swipe left/right (or ← / →) moves between chips; chips still work (staging)
+# layer: e2e
 import http.server, socketserver, threading, os, time
 from playwright.sync_api import sync_playwright
 T0 = time.time()

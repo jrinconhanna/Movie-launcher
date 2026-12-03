@@ -1,4 +1,5 @@
 # Fast area test (3 Dec, staging): Watching look (wv36) from mockup v1.15 — white Now watching + Play button, quieter TOC row, thin step progress, same labels top and below
+# layer: e2e
 import http.server, socketserver, threading, os, sys, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

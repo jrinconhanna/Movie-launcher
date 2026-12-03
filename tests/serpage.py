@@ -1,4 +1,5 @@
 # Fast area test (17 Nov): series page (staging) — Discover › tap a matched series
+# layer: e2e
 import http.server, socketserver, threading, os, time, json
 from playwright.sync_api import sync_playwright
 T0 = time.time(); ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

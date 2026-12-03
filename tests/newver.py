@@ -1,4 +1,5 @@
 # Fast area test (17 Nov): staging "New version · tap to reload" pill + build time in footer
+# layer: e2e
 import http.server, socketserver, threading, re
 from playwright.sync_api import sync_playwright
 ROOT = __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__)))

@@ -1,4 +1,5 @@
 # Fast area test (30 Nov): ?staging&tocrow switcher for the TOC row when it isn't playing; 'left to finish' gone on staging
+# layer: e2e
 import os; __file__ = os.path.abspath(__file__)
 exec(open(os.path.join(os.path.dirname(__file__), 'slots.py')).read().split('with sync_playwright')[0])
 L2 = dict(LISTS); L2["Playlists"] = ["f:Steve Jobs/1996-1999 (Apple Comeback)"]

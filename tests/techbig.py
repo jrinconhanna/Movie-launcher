@@ -1,4 +1,5 @@
 # Fast area test (18 Nov): Tech folders in the series-page style (staging)
+# layer: e2e
 import http.server, socketserver, threading, os, time
 from playwright.sync_api import sync_playwright
 T0 = time.time(); ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -1,4 +1,5 @@
 # V3.5 piece 3: rating stars on every screen (staging only)
+# layer: e2e
 import json,http.server,socketserver,threading,sys
 from playwright.sync_api import sync_playwright
 ROOT='/home/claude/movie-launcher'

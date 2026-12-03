@@ -1,4 +1,5 @@
 # Fast area test (30 Nov): Watching slots, one per kind; Docu and Series flip sideways to a 2nd slot (staging)
+# layer: e2e
 import http.server, socketserver, threading, os, time, json
 from playwright.sync_api import sync_playwright
 T0 = time.time()

@@ -1,4 +1,5 @@
 # V3.5 piece 2 (2 Dec, staging): the end-of-video popup. Based on play.py
+# layer: e2e
 # (setup copied from play.py): ?staging&play opens the launcher's own player for linked titles; Infuse otherwise
 import http.server, socketserver, threading, json, os, sys
 STEP = sys.argv[1] if len(sys.argv) > 1 else ""  # 2 Dec: "chip" runs only the minutes-chip checks (micro change); 1 Dec: "4" runs only the step-4 tests (small fixes); no argument = the whole play file
