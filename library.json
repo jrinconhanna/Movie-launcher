@@ -12523,23 +12523,14 @@
    "group": "Series",
    "key": "tv|Rick and Morty",
    "kind": "tv",
-   "next_ep": {
-    "e": 10,
-    "name": "Rickmurai Jack",
-    "rt": 22,
-    "s": 5,
-    "sn": 10,
-    "still": "/6yPSy0ipNQfFUAX3tHSEf75rCdu.jpg",
-    "sw": 9
-   },
    "order": "000",
    "overview": "Follows a sociopathic genius scientist who drags his inherently timid grandson on adventures across the universe.",
    "poster": "/owhkU6KRqdXoUQpjV8uyZGPtX58.jpg",
    "progress": [
-    29,
+    30,
     30
    ],
-   "status": "progress",
+   "status": "watched",
    "title": "Rick and Morty",
    "tmdb": 60625
   },
@@ -27828,5 +27819,5 @@
    "year": 1959
   }
  ],
- "updated": "2026-12-02T17:31Z"
+ "updated": "2026-12-03T19:36Z"
 }
