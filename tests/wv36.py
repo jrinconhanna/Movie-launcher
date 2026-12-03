@@ -72,6 +72,11 @@ with sync_playwright() as p:
             pg.evaluate("window.scrollTo(0,0)"); pg.evaluate("[...document.querySelectorAll('#tabs button')].find(b=>/Series/.test(b.textContent)).click()"); pg.wait_for_timeout(900)
             sc = ev("[...document.querySelectorAll('#chips button')].map(function(b){return (b.querySelector('.em36')?'e':'')+b.textContent})")
             rec("W29 Discover: Series genres with small emoji", any('Comedy' in x for x in sc) and any('Sci-fi' in x for x in sc), sc)
+    # 3 Dec: a season that ends with nothing more in the library keeps its last episode and 10/10
+    pg.evaluate("localStorage.setItem('jfnext2', JSON.stringify({'tv|Rick and Morty': {f: [5, 10], fin: 1}}))"); pg.evaluate("t=>sessionStorage.setItem('mlTop',t)", "Watching"); pg.reload(); pg.wait_for_timeout(1500)
+    fin = ev("(function(){var t=[...document.querySelectorAll('.p2r, .nowc')].find(function(e){return /Rick and Morty/.test(e.textContent)});if(!t)return null;return t.textContent})()")
+    rec("W30 finished season shows its last episode and 10/10, not Episode 30 of 30", bool(fin) and 'Rickmurai Jack' in fin and '10/10' in fin and 'Episode 30' not in fin and '30/30' not in fin, (fin or '')[:120])
+    pg.evaluate("localStorage.removeItem('jfnext2')")
     rec("W11b no page errors after the tab checks", not errs, errs[:2])
     b.close()
 print(f"{sum(R)}/{len(R)} passed in {time.time()-t0:.1f}s")
