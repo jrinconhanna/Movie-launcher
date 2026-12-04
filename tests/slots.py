@@ -45,7 +45,7 @@ with sync_playwright() as p:
         xy = pg.evaluate("window.__xy"); pg.mouse.click(xy[0], xy[1]); pg.wait_for_timeout(500)
         L = pg.evaluate("JSON.parse(localStorage.getItem('proto2')).lists.Series")
         rec(f"S6 {tag} playing the 2nd slot moves it in front (saved)", L[:2] == ["i:tv|Gold Rush", "i:tv|Murder She Wrote"], L)
-        rec(f"S7 {tag} Now watching shows it; Series row keeps the other one", "Million Dollar" in (pg.evaluate("document.querySelector('.nowc b')?.textContent") or "") and "i:tv|Murder She Wrote" in ids(pg, ".p2list .p2r"), (pg.evaluate("document.querySelector('.nowc b')?.textContent"), ids(pg, ".p2list .p2r")))
+        rec(f"S7 {tag} Now watching shows it; the other series sits next to it on top (V-Fix1, 4 Dec), not in the rows", "Million Dollar" in (pg.evaluate("document.querySelector('.nowc b')?.textContent") or "") and "i:tv|Murder She Wrote" in ids(pg, ".nwcar .nowc") and "i:tv|Murder She Wrote" not in ids(pg, ".p2list .p2r"), (pg.evaluate("document.querySelector('.nowc b')?.textContent"), ids(pg, ".p2list .p2r")))
         if size == "phone": pg.screenshot(path="/tmp/slots_phone.png", full_page=True)
         rec(f"S8 {tag} no page errors", not errs, errs); pg.close()
     b.close()
