@@ -11,8 +11,8 @@ srv = socketserver.TCPServer(("127.0.0.1", 0), Q); P = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 R = []; T0 = time.time()
 def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
-def lists(tech, ser):
-    return "localStorage.setItem('proto2', JSON.stringify({lists:{Tech:%s,Playlists:[],'Docu-series':[],Series:%s,Movies:[],Other:[]}}));" % (tech, ser)
+def lists(tech, ser, docs='[]'):
+    return "localStorage.setItem('proto2', JSON.stringify({lists:{Tech:%s,Playlists:[],'Docu-series':%s,Series:%s,Movies:[],Other:[]}}));" % (tech, docs, ser)
 TWO = "['i:tv|Rick and Morty','i:tv|Star Trek TNG']"
 ST = """(()=>{var l=document.querySelector('.nowlbl.nwtl'),c=document.querySelector('.nowc'),car=document.querySelector('.nwcar'),pg=car&&car.querySelector('.p2pg');
 var lb=l&&getComputedStyle(l,'::before').display,lr=l&&l.getBoundingClientRect(),cr=c&&c.getBoundingClientRect();
@@ -22,9 +22,9 @@ return {tri:lb, dx:lr&&cr?Math.round(lr.left-cr.left):null, cards:pg?[...pg.chil
  labelFirst:l?l.nextElementSibling===car||l.nextElementSibling===c:null, snap:pg?getComputedStyle(pg).scrollSnapType:''}})()"""
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
-    def go(tech, ser, q="?staging"):
+    def go(tech, ser, q="?staging", docs='[]'):
         pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.add_init_script(lists(tech, ser))
+        pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.add_init_script(lists(tech, ser, docs))
         pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3000); return pg, errs
     pg, errs = go("[]", TWO); s = pg.evaluate(ST)
     rec("S1 no triangle in front of Now watching", s["tri"] == "none", s)
@@ -47,5 +47,11 @@ with sync_playwright() as p:
     rec("S12 only one series: no swipe area", s["cards"] == [], s); pg.close()
     pg, errs = go("[]", TWO, ""); s = pg.evaluate(ST)
     rec("S13 live (V-Fix1 live 4 Dec): no triangle, both series on top", s["tri"] == "none" and len(s["cards"]) == 2, s); pg.close()
+    DOCS = "['i:doc|1- Business/Company Man','i:doc|1- Business/G4 Icons']"
+    pg, errs = go("[]", "[]", docs=DOCS); s = pg.evaluate(ST)
+    rec("S14 a doc on the card brings the other doc up next to it (staging, 5 Dec)", len(s["cards"]) == 2 and all("Docs" in c for c in s["cards"]) and s["dots"] == ["10", "01"] and not any(m.startswith("Docs") and "Empty" not in m for m in s["rows"]), s)
+    rec("S15 no page errors (docs)", not errs, errs); pg.close()
+    pg, errs = go("[]", "[]", "", docs=DOCS); s = pg.evaluate(ST)
+    rec("S16 live: docs stay in their row until the go", s["cards"] == [], s); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))
