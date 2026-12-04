@@ -23,6 +23,15 @@ test('U5 balance rounds down to whole points', () => {
   assert.equal(L.ptBal({ a: { '2026-12-03': { g: 59 } } }), 1);
   assert.equal(L.ptBal({ a: { '2026-12-03': { g: 29 } } }), 0);
 });
+test('U5b spend (V3.7.2): Fun minutes are taken off the balance', () => {
+  assert.equal(L.ptBal({ a: { '2026-12-03': { g: 600, gf: 300, f: 180 } } }, true), 22);
+  assert.equal(L.ptBal({ a: { '2026-12-03': { g: 600, gf: 300, f: 180 } } }, false), 25);
+});
+test('U5c spend: the balance can go below 0, whole minutes only', () => {
+  assert.equal(L.ptBal({ a: { '2026-12-03': { g: 60, f: 900 } } }, true), -13);
+  assert.equal(L.ptBal({ a: { '2026-12-03': { f: 59 } } }, true), 0);
+  assert.equal(L.ptBal({ a: { '2026-12-02': { f: 6000 } } }, true), 0);
+});
 test('U6 adding seconds goes to today, this device, that group; rounded to 0.1 s', () => {
   const log = {};
   assert.equal(L.ptAddTo(log, 'd1', 'g', 1.234, '2026-12-03'), true);

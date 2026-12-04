@@ -10,7 +10,8 @@
   /* the first version kept one weighted number a day: it was all Growth (x2) */
   function ptFix(L) { Object.keys(L || {}).forEach(function (dv) { Object.keys(L[dv] || {}).forEach(function (k) { if (typeof L[dv][k] === 'number') L[dv][k] = { g: L[dv][k] / 2 }; }); }); return L; }
   function ptSum(L, from, to) { var o = { g: 0, gf: 0, f: 0 }; Object.keys(L || {}).forEach(function (dv) { Object.keys(L[dv] || {}).forEach(function (k) { if (k < from || (to && k > to)) return; PTG.forEach(function (x) { o[x] += +(L[dv][k] || {})[x] || 0; }); }); }); return o; }
-  function ptBal(L) { var o = ptSum(L, PT0); return Math.floor((2 * o.g + o.gf) / 60); }
+  /* spend (V3.7.2, 4 Dec): Fun minutes are taken off, so the balance is what's left to spend; it can go below 0 */
+  function ptBal(L, spend) { var o = ptSum(L, PT0), x = 2 * o.g + o.gf - (spend ? o.f : 0), n = Math.trunc(x / 60); return n === 0 ? 0 : n; }
   /* this week, Monday to Sunday, around the given day */
   function ptWeekRange(d) { d = d || new Date(); var m = new Date(d); m.setDate(d.getDate() - ((d.getDay() + 6) % 7)); var e = new Date(m); e.setDate(m.getDate() + 6); return [ptDay(m), ptDay(e)]; }
   function ptWeek(L, d) { var r = ptWeekRange(d), o = ptSum(L, r[0], r[1]); return { g: Math.round(o.g / 60), gf: Math.round(o.gf / 60), f: Math.round(o.f / 60) }; }

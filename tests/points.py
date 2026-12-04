@@ -89,5 +89,14 @@ with sync_playwright() as p:
     rec("P10 live (V3.7 live 3 Dec): points go into the snapshot", bool(pg.evaluate("window.__snapshot().PT")))
     rec("P15 live: the points chip shows (\u26a1 10)", pg.evaluate("(document.querySelector('.nowlbl.pt37')||{getAttribute:()=>null}).getAttribute('data-pt')") == "\u26a1 10")
     rec("P11 no page errors (live)", not errs, errs); pg.close()
+    # V3.7.3 (staging 4 Dec): the chip = points left to spend: Fun minutes are taken off and it can go below 0; live keeps the old chip until the go
+    SP = "localStorage.setItem('ptlog', JSON.stringify({dX:{'2026-12-03':{g:300,f:900}}}));"
+    CHIPV = "(document.querySelector('.nowlbl.pt37')||{getAttribute:()=>null}).getAttribute('data-pt')"
+    pg, errs = page(b, extra=SP); pg.wait_for_timeout(300)
+    rec("P25 staging: 5 Growth min (10 points) - 15 Fun min = \u26a1 -5 on the chip", pg.evaluate(CHIPV) == "\u26a1 -5", pg.evaluate(CHIPV))
+    pg.screenshot(path="/tmp/points-spend.png", clip={"x": 0, "y": 0, "width": 390, "height": 330})
+    rec("P26 no page errors (spend)", not errs, errs); pg.close()
+    pg, errs = page(b, q="?play", extra=SP)
+    rec("P27 live: Fun not taken off yet (\u26a1 10)", pg.evaluate(CHIPV) == "\u26a1 10", pg.evaluate(CHIPV)); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))
