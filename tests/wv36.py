@@ -47,7 +47,7 @@ with sync_playwright() as p:
     pg.evaluate("window.scrollTo(0,0)")
     # batch 2 (3 Dec): alignment + three tabs + chips
     TXT = "(e=>{const r=document.createRange();r.selectNodeContents(e);const c=[...r.getClientRects()];return c.length?Math.round(c[0].left):null})"
-    rec("W15 NOW WATCHING text starts at the card's edge, 14pt (no triangle, V-Fix1 4 Dec)" if not LIVE else "W15 NOW WATCHING text starts at 28pt", ev("(%s)(document.querySelector('.nowlbl.nwtl'))" % TXT) == (28 if LIVE else 14))
+    rec("W15 NOW WATCHING text starts at the card's edge, 14pt (no triangle, V-Fix1 live 4 Dec)", ev("(%s)(document.querySelector('.nowlbl.nwtl'))" % TXT) == 14)
     rec("W16 card to the line below is 26", ev("(function(){var c=document.querySelector('.nowc'),l=document.querySelector('.nowc+.nowlbl');return l?Math.round(l.getBoundingClientRect().top-c.getBoundingClientRect().bottom):26})()") == 26)
     rec("W17 row counts end 28pt from the right edge (347 on a 375 phone)", ev("[...document.querySelectorAll('.p2cp > :last-child')].filter(function(e){return e.getBoundingClientRect().right<innerWidth}).every(function(e){return Math.round(e.getBoundingClientRect().right)===innerWidth-28})") is True)
     rec("W18 picture chips 8pt from the corner", ev("[...document.querySelectorAll('.p2v .bpair, .p2v > .badge:not(.epb), .nowc .im .nbp, .nowc .im > .lenb')].every(function(e){var a=e.getBoundingClientRect(),p=e.closest('.p2v,.im').getBoundingClientRect();return Math.round(p.right-a.right)===8&&Math.round(p.bottom-a.bottom)===8})") is True)

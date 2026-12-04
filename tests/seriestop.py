@@ -46,6 +46,6 @@ with sync_playwright() as p:
     pg, errs = go("[]", "['i:tv|Rick and Morty']"); s = pg.evaluate(ST)
     rec("S12 only one series: no swipe area", s["cards"] == [], s); pg.close()
     pg, errs = go("[]", TWO, ""); s = pg.evaluate(ST)
-    rec("S13 live unchanged: triangle still there, no swipe area", s["tri"] != "none" and s["cards"] == [], s); pg.close()
+    rec("S13 live (V-Fix1 live 4 Dec): no triangle, both series on top", s["tri"] == "none" and len(s["cards"]) == 2, s); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))
