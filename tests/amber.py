@@ -30,6 +30,6 @@ with sync_playwright() as p:
     pg, errs = go("['f:TOC/GSP Series']", "[]")
     a = pg.evaluate(AMB); rec("A6 TOC still gets the amber focus look", a["card"] is True or len(a["top"]) == 1, a); rec("A7 no page errors", not errs, errs); pg.close()
     pg, errs = go("[]", "[]", "")
-    a = pg.evaluate(AMB); rec("A8 live (until the go): unchanged", a["card"] is not None, a); pg.close()
+    a = pg.evaluate(AMB); rec("A8 live: no Tech on Watching, the card is not amber", a["card"] is False and a["top"] == [], a); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))
