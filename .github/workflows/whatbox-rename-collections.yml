@@ -1,0 +1,45 @@
+name: Whatbox rename (Collections, Moviename (year))
+
+# 5 Dec 2026, approved by Javier: files in z- Other/1- Movies/0- Collections are renamed to "Moviename (year).ext"
+# so TMDB matches them. Trial first (the 2 files Javier approved), the rest after he checks.
+# Safe: renames only if the old name exists and the new name doesn't; prints the folder after.
+# The list of renames is passed as input: lines "old|new", relative to the Collections folder.
+
+on:
+  workflow_dispatch:
+    inputs:
+      pairs:
+        description: "old|new lines separated by ;; (relative to 0- Collections)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up the key
+        env:
+          KEY: ${{ secrets.WHATBOX_SSH_KEY }}
+        run: |
+          test -n "$KEY" || { echo "Secret WHATBOX_SSH_KEY is missing"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/whatbox && chmod 600 ~/.ssh/whatbox
+          ssh-keyscan -H kiwi.whatbox.ca >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Write the pairs
+        env:
+          PAIRS: ${{ github.event.inputs.pairs }}
+        run: printf '%s' "$PAIRS" | sed 's/;;/\n/g' > pairs.txt && cat pairs.txt
+      - name: Rename (pairs on stdin)
+        run: |
+          ssh -i ~/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 javierrincon@kiwi.whatbox.ca '
+            cd "files/Javi/z- Other/1- Movies/0- Collections" || exit 1
+            while IFS= read -r line; do
+              [ -z "$line" ] && continue
+              from="${line%%|*}"; to="${line##*|}"
+              if [ -e "$from" ] && [ ! -e "$to" ]; then mv -n -- "$from" "$to" && echo "RENAMED: $from -> $to"
+              else echo "SKIPPED: $from (exists: $([ -e "$from" ] && echo yes || echo no), target exists: $([ -e "$to" ] && echo yes || echo no))"; fi
+            done
+            echo "--- folder now:"; find . -type f | sort' < pairs.txt
+          rm -f ~/.ssh/whatbox
