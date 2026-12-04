@@ -13068,19 +13068,19 @@
    "key": "tv|Rick and Morty",
    "kind": "tv",
    "next_ep": {
-    "e": 1,
-    "name": "Solaricks",
+    "e": 2,
+    "name": "Rick: A Mort Well Lived",
     "rt": 23,
     "s": 6,
     "sn": 10,
-    "still": "/5tiOEjp03nvaGiKT73knretU8e8.jpg",
-    "sw": 0
+    "still": "/ezzPXWo8zAKl8eW2FivYRfng0jq.jpg",
+    "sw": 1
    },
    "order": "000",
    "overview": "Follows a sociopathic genius scientist who drags his inherently timid grandson on adventures across the universe.",
    "poster": "/owhkU6KRqdXoUQpjV8uyZGPtX58.jpg",
    "progress": [
-    30,
+    31,
     50
    ],
    "status": "progress",
@@ -28372,5 +28372,5 @@
    "year": 1959
   }
  ],
- "updated": "2026-12-03T23:46Z"
+ "updated": "2026-12-04T10:18Z"
 }
