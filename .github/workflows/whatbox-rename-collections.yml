@@ -30,7 +30,7 @@ jobs:
       - name: Write the pairs
         env:
           PAIRS: ${{ github.event.inputs.pairs }}
-        run: printf '%s' "$PAIRS" | sed 's/;;/\n/g' > pairs.txt && cat pairs.txt
+        run: printf '%s\n' "$PAIRS" | sed 's/;;/\n/g' > pairs.txt && cat pairs.txt
       - name: Rename (pairs on stdin)
         run: |
           ssh -i ~/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 javierrincon@kiwi.whatbox.ca '
