@@ -30,6 +30,10 @@
   function profKey(p, k) { k = String(k); if (!p || p === 'javier' || DEVICE_KEYS.indexOf(k) >= 0) return k; return p + ':' + k; }
   /* can this profile see that stored key? (used by tests: a profile only ever sees its own space) */
   function profSees(p, stored) { var other = PROFILES.some(function (q) { return q !== 'javier' && stored.indexOf(q + ':') === 0; }); if (DEVICE_KEYS.indexOf(stored) >= 0) return true; if (!p || p === 'javier') return !other; return stored.indexOf(p + ':') === 0; }
-  var api = { PROFILES: PROFILES, DEVICE_KEYS: DEVICE_KEYS, profOk: profOk, profKey: profKey, profSees: profSees, PT0: PT0, PTG: PTG, ptGrp: ptGrp, ptRate: ptRate, ptDay: ptDay, ptFix: ptFix, ptSum: ptSum, ptBal: ptBal, ptWeekRange: ptWeekRange, ptWeek: ptWeek, ptAddTo: ptAddTo, ptMergeInto: ptMergeInto, ptCount: ptCount };
+  /* Season counts (V3.7.1 fix, 4 Dec): the counter on a series row always counts the season of the next episode, never the whole show.
+     ne = next episode {s, e, sn (season size, 0 if unknown), sw (watched in that season)}; seasons = the show's episode list by season (eps/<tmdb>.json); lw = watched in that season from the live Trakt list. */
+  function seasonSize(ne, seasons) { if (!ne) return 0; if (ne.sn) return ne.sn; var L = seasons && seasons[ne.s]; return L && L.length ? L.length : 0; }
+  function seasonCount(ne, seasons, lw) { var of = seasonSize(ne, seasons); if (!of) return null; return { n: Math.min(Math.max(ne.sw || 0, lw || 0), of), of: of }; }
+  var api = { seasonSize: seasonSize, seasonCount: seasonCount, PROFILES: PROFILES, DEVICE_KEYS: DEVICE_KEYS, profOk: profOk, profKey: profKey, profSees: profSees, PT0: PT0, PTG: PTG, ptGrp: ptGrp, ptRate: ptRate, ptDay: ptDay, ptFix: ptFix, ptSum: ptSum, ptBal: ptBal, ptWeekRange: ptWeekRange, ptWeek: ptWeek, ptAddTo: ptAddTo, ptMergeInto: ptMergeInto, ptCount: ptCount };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FFLogic = api;
 })(typeof window !== 'undefined' ? window : this);

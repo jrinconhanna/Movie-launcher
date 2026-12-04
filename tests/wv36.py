@@ -74,6 +74,9 @@ with sync_playwright() as p:
             sc = ev("[...document.querySelectorAll('#chips button')].map(function(b){return (b.querySelector('.em36')?'e':'')+b.textContent})")
             rec("W29 Discover: Series genres with small emoji", any('Comedy' in x for x in sc) and any('Sci-fi' in x for x in sc), sc)
     # 3 Dec: a season that ends with nothing more in the library keeps its last episode and 10/10
+    # 4 Dec: the real library now has seasons 6-7, so this check uses its own copy where Rick and Morty ends at S5 E10, fully watched
+    import json as _j; _L = _j.load(open(ROOT + "/library.json", encoding="utf-8")); _r = [x for x in _L["items"] if x["title"] == "Rick and Morty"][0]; _r.update({"next_ep": None, "status": "watched", "progress": [30, 30], "files": 30}); _B = _j.dumps(_L)
+    pg.route("**/library.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=_B))
     pg.evaluate("localStorage.setItem('jfnext2', JSON.stringify({'tv|Rick and Morty': {f: [5, 10], fin: 1}}))"); pg.evaluate("t=>sessionStorage.setItem('mlTop',t)", "Watching"); pg.reload(); pg.wait_for_timeout(1500)
     fin = ev("(function(){var t=[...document.querySelectorAll('.p2r, .nowc')].find(function(e){return /Rick and Morty/.test(e.textContent)});if(!t)return null;return t.textContent})()")
     rec("W30 finished season shows its last episode and 10/10, not Episode 30 of 30", bool(fin) and 'Rickmurai Jack' in fin and '10/10' in fin and 'Episode 30' not in fin and '30/30' not in fin, (fin or '')[:120])
