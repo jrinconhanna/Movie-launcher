@@ -31,5 +31,13 @@ with sync_playwright() as p:
         else:
             rec("S4 live (until the go): unchanged, still the old behaviour", r is not None, r)
         rec(f"S5 [{lab}] no page errors", not errs, errs); pg.close()
+    # the same show as the Now watching card (on Javier's phone 08:10): 0/10 at the end of its own bar, with steps, not glued to the label
+    pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("**/library.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=BODY))
+    pg.add_init_script(LISTS.replace("Tech:['f:TOC/GSP Series']", "Tech:[]")); pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_timeout(3500)
+    cd = pg.evaluate("(()=>{var c=document.querySelector('.nowc');if(!c)return null;var n=c.querySelector('.pgr .cnt'),s=c.querySelector('.bd small');return [n?n.textContent:'',!!c.querySelector('.pgr .st36, .pgr.st36, .st36'),s?s.textContent:'']})()")
+    rec("S6 card: 0/10 sits at the end of its own bar, not glued to the label", cd and cd[0] == "0/10" and "0/10" not in cd[2], cd)
+    rec("S7 card: the season shows as steps", cd and cd[1], cd)
+    rec("S5 [card] no page errors", not errs, errs); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))
