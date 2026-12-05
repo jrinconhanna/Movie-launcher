@@ -118,7 +118,14 @@ def group_items(lines):
             continue
         parts = path.lstrip("./").split("/")
         fname = parts[-1]
-        if parts[:2] == ["z- Other", "1- Movies"] and len(parts) >= 4:
+        if parts[:3] == ["z- Other", "1- Movies", "0- Collections"] and len(parts) >= 5:
+            # V4.2 piece 1 (5 Dec): Movies > 0- Collections > <Theme> > "Moviename (year).ext" = a movie in that theme.
+            # Its own group, "Collections", so pages that don't know themes (mine, live) don't show it; the theme rides in "category".
+            theme = clean_cat(parts[3])
+            t, y = title_year(fname)
+            it = add("movie|" + "/".join(parts[2:]), group="Collections", category=theme,
+                     order=cat_num(parts[3]), name=t, year=y, prefer="movie")
+        elif parts[:2] == ["z- Other", "1- Movies"] and len(parts) >= 4:
             cat = clean_cat(parts[2])
             t, y = title_year(fname)
             it = add("movie|" + "/".join(parts[2:]), group="Movies", category=cat,

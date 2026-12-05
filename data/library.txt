@@ -2808,6 +2808,16 @@
 ./z- Other/1- Movies/9- Comedy/The Naked Gun - From the Files of Police Squad! (1988).mp4
 ./z- Other/1- Movies/9- Comedy/The Naked Gun 2½ - The Smell of Fear (1991).mp4
 ./z- Other/1- Movies/9- Comedy/Top Secret! (1984).mp4
+./z- Other/1- Movies/0- Collections/Christmas/A Dog's Perfect Christmas (2026).mp4
+./z- Other/1- Movies/0- Collections/Christmas/Blessings of Christmas (2023).mp4
+./z- Other/1- Movies/0- Collections/Christmas/Destined at Christmas (2022).mp4
+./z- Other/1- Movies/0- Collections/Christmas/Holiday Touchdown - A Bears Love Story (2026).mp4
+./z- Other/1- Movies/0- Collections/Christmas/Love Finds You (2026).mp4
+./z- Other/1- Movies/0- Collections/Christmas/Merry Christmas, Ted Cooper (2025).mp4
+./z- Other/1- Movies/0- Collections/Christmas/Much Ado About Christmas (2021).mp4
+./z- Other/1- Movies/0- Collections/Christmas/My Christmas Hero (2023).mp4
+./z- Other/1- Movies/0- Collections/Christmas/Santa Tell Me (2024).mp4
+./z- Other/1- Movies/0- Collections/Christmas/Solo Mio (2026).mp4
 ./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 06x01 - Solaricks.mp4
 ./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 06x02 - Rick A Mort Well Lived.mp4
 ./z- Other/2- TV Series/Rick and Morty/Rick and Morty (2013) - 06x03 - Bethic Twinstinct.mp4
