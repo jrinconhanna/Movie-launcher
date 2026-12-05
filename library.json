@@ -5640,7 +5640,7 @@
    "poster": "/vUbn2Dy9qWWV8VnktvuGn9YiCRL.jpg",
    "progress": null,
    "rt": 98,
-   "status": "unwatched",
+   "status": "watched",
    "title": "Spanish Affair",
    "tmdb": 236737
   },
@@ -6920,7 +6920,7 @@
    "poster": "/cldAwhvBmOv9jrd3bXWuqRHoXyq.jpg",
    "progress": null,
    "rt": 116,
-   "status": "unwatched",
+   "status": "watched",
    "title": "Star Trek: Nemesis",
    "tmdb": 201
   },
@@ -8168,7 +8168,7 @@
    "poster": "/a8jmJPs5eZBARmnuEEvZwbjwyz4.jpg",
    "progress": null,
    "rt": 154,
-   "status": "unwatched",
+   "status": "watched",
    "title": "The Last Samurai",
    "tmdb": 616
   },
@@ -9144,7 +9144,7 @@
    "poster": "/sdEOH0992YZ0QSxgXNIGLq1ToUi.jpg",
    "progress": null,
    "rt": 161,
-   "status": "unwatched",
+   "status": "watched",
    "title": "Harry Potter and the Chamber of Secrets",
    "tmdb": 672
   },
@@ -10984,7 +10984,7 @@
    "poster": "/vgP1ikT5tYv2pAlkpAN1SjGZmsh.jpg",
    "progress": null,
    "rt": 86,
-   "status": "unwatched",
+   "status": "watched",
    "title": "Safety Not Guaranteed",
    "tmdb": 84332
   },
@@ -12872,7 +12872,7 @@
    "poster": "/bVWM0L3DqFpNE3Yt49WjAgTQUc0.jpg",
    "progress": null,
    "rt": 116,
-   "status": "unwatched",
+   "status": "watched",
    "title": "The Heartbreak Kid",
    "tmdb": 9038
   },
@@ -28532,5 +28532,5 @@
    "year": 1959
   }
  ],
- "updated": "2026-12-05T12:09Z"
+ "updated": "2026-12-05T20:38Z"
 }
