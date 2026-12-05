@@ -1,6 +1,6 @@
 # layer: e2e
 # V4.2 piece 3 (staging 5 Dec): Chrissi's Discover > Movies. The filter menu has Show (Unwatched / Watched / All) and Group (Genres / Themes),
-# opening on Genres. Themes come from Movies > 0- Collections (#Christmas: 10). Collections movies never make a genre chip, and land in Next > Movies.
+# opening on Genres. Themes come from Movies > 0- Collections (#Christmas: 21). Collections movies never make a genre chip, and land in Next > Movies.
 # My Discover is unchanged: the plain three-option filter, no Collections movies.
 import http.server, socketserver, threading, os, time, json
 from playwright.sync_api import sync_playwright
@@ -29,18 +29,18 @@ with sync_playwright() as p:
         pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_timeout(2500)
         pg.evaluate("()=>{var b=[...document.querySelectorAll('button,a,div')].filter(e=>e.children.length<4&&e.textContent.trim().startsWith('Discover'));(b.find(e=>e.closest('nav,.tabs,#tabs'))||b[0]).click()}"); pg.wait_for_timeout(800)
         return pg, errs
-    rec("T0 the library has the 10 Christmas movies (group Collections)", len(COLL) == 10, COLL)
+    rec("T0 the library has the 21 Christmas movies (group Collections)", len(COLL) == 21, COLL)
     pg, errs = go("chrissi")
     og = pg.evaluate(OPT)
     rec("T1 her filter menu: Show (Unwatched, Watched, All) and Group (Genres, Themes), Genres ticked", og == ["Show:Unwatched,Watched,All", "Group:Genres ✓,Themes"], og)
     ch = pg.evaluate(CH)
     rec("T2 opens on Genres: All first, no genre called Christmas or Collections", ch and ch[0].startswith("All") and not any(c.startswith(("Christmas", "Collections", "#")) for c in ch), ch[:6])
     nmov = len([i for i in LIB["items"] if i.get("group") == "Movies"])
-    rec("T3 her All includes the 10 Christmas movies", ch and ch[0] == "All %d" % (nmov + 10), (ch[:1], nmov))
+    rec("T3 her All includes the 21 Christmas movies", ch and ch[0] == "All %d" % (nmov + 21), (ch[:1], nmov))
     pg.select_option("#wf", "g:Themes"); pg.wait_for_timeout(500)
     ch = pg.evaluate(CH); titles = pg.evaluate("[...document.querySelectorAll('#grid .card')].map(c=>c.textContent)")
-    rec("T4 Group › Themes: one chip #Christmas 10, selected", ch == ["#Christmas 10"] and pg.evaluate("document.querySelector('#chips button').getAttribute('aria-pressed')") == "true", ch)
-    rec("T5 #Christmas shows exactly the 10 Christmas movies", len(titles) == 10 and all(any(t in x for x in titles) for t in COLL), (len(titles), titles[:3]))
+    rec("T4 Group › Themes: one chip #Christmas 21, selected", ch == ["#Christmas 21"] and pg.evaluate("document.querySelector('#chips button').getAttribute('aria-pressed')") == "true", ch)
+    rec("T5 #Christmas shows exactly the 21 Christmas movies", len(titles) == 21 and all(any(t in x for x in titles) for t in COLL), (len(titles), titles[:3]))
     rec("T6 the menu now ticks Themes and still shows All / Unwatched / Watched", pg.evaluate(OPT) == ["Show:Unwatched,Watched,All", "Group:Genres,Themes ✓"], pg.evaluate(OPT))
     pg.evaluate("document.querySelector('#grid .card button[aria-label=\"Add to top of Next\"]').click()"); pg.wait_for_timeout(500)
     L = pg.evaluate("JSON.parse(localStorage.getItem('proto2')||'{}')")
