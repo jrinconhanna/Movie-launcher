@@ -52,6 +52,6 @@ with sync_playwright() as p:
     rec("S14 a doc on the card brings the other doc up next to it (staging, 5 Dec)", len(s["cards"]) == 2 and all("Docs" in c for c in s["cards"]) and s["dots"] == ["10", "01"] and not any(m.startswith("Docs") and "Empty" not in m for m in s["rows"]), s)
     rec("S15 no page errors (docs)", not errs, errs); pg.close()
     pg, errs = go("[]", "[]", "", docs=DOCS); s = pg.evaluate(ST)
-    rec("S16 live: docs stay in their row until the go", s["cards"] == [], s); pg.close()
+    rec("S16 live (5 Dec): a doc on the card brings the other doc up too", len(s["cards"]) == 2, s); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))

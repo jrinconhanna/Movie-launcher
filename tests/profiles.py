@@ -19,9 +19,10 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={"width": 390, "height": 844}); pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/api.trakt.tv/**", lambda r: r.abort())
     # Javier's existing data on this device (as on his phone today)
+    # 5 Dec (V4.2 live): his data is written as the old app wrote it (plain keys, before any page code), not through the page after the picker shows
+    ctx.add_init_script("if(!sessionStorage.getItem('seeded')){Storage.prototype.setItem.call(localStorage,'ownrate', JSON.stringify({'v:x':7}));Storage.prototype.setItem.call(localStorage,'jf_s', JSON.stringify({srv:'https://jf.test',token:'JAVI'}));sessionStorage.setItem('seeded','1')}")
     pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_timeout(1500)
-    pg.evaluate("localStorage.setItem('ownrate', JSON.stringify({'v:x':7})); localStorage.setItem('jf_s', JSON.stringify({srv:'https://jf.test',token:'JAVI'}))")
-    rec("W1 live: no picker", pg.locator("#whopick").count() == 0)
+    rec("W1 live (V4.2 live 5 Dec): first open shows Who's watching? too", pg.locator("#whopick").count() == 1)
     pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_timeout(2500)
     rec("W2 staging, first open: Who's watching? with Javier and Chrissi", pg.locator("#whopick").count() == 1 and pg.locator("#whopick button").all_inner_texts() == ["Javier", "Chrissi"], pg.locator("#whopick button").all_inner_texts())
     pg.locator("#whopick button", has_text="Chrissi").click(); pg.wait_for_timeout(2500)
