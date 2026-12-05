@@ -1,0 +1,43 @@
+name: Rom-com list from TMDB (read-only)
+
+# 5 Dec 2026: for V4.3, list the movies in the library that TMDB tags both Romance and Comedy (plus their folder),
+# so Javier can judge the automatic #Rom-com theme before it is built. Prints to the log only; nothing is committed.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask TMDB for genres (read-only)
+        env:
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request, time
+          tok = os.environ["TMDB_TOKEN"]
+          lib = json.load(open("library.json", encoding="utf-8"))["items"]
+          mv = [i for i in lib if i.get("kind") == "movie" and i.get("tmdb") and i.get("group") in ("Movies", "Collections")]
+          names = {}
+          def get(u):
+              r = urllib.request.Request(u, headers={"Authorization": "Bearer " + tok, "accept": "application/json"})
+              return json.load(urllib.request.urlopen(r, timeout=20))
+          for g in get("https://api.themoviedb.org/3/genre/movie/list")["genres"]: names[g["id"]] = g["name"]
+          rows = []
+          for i in mv:
+              try: d = get("https://api.themoviedb.org/3/movie/%s" % i["tmdb"])
+              except Exception as e: print("ERR", i["title"], e); continue
+              gs = [g["name"] for g in d.get("genres", [])]
+              if "Romance" in gs and "Comedy" in gs:
+                  rows.append((d.get("popularity", 0), i["title"], (i.get("date") or "")[:4], i.get("category"), i.get("group"), ", ".join(gs), d.get("vote_average", 0), d.get("vote_count", 0)))
+              time.sleep(0.03)
+          rows.sort(key=lambda r: (-r[6] * min(r[7], 2000)))
+          print("ROMCOMS %d of %d movies (Romance + Comedy on TMDB), best rated first:" % (len(rows), len(mv)))
+          for r in rows: print("RC\t%s (%s)\t%s\t%s\t%.1f (%d votes)\t%s" % (r[1], r[2], r[3], r[4], r[6], r[7], r[5]))
+          EOF
