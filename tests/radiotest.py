@@ -124,5 +124,13 @@ with sync_playwright() as p:
     a = pg.evaluate("[document.getElementById('radioAudio').src, document.getElementById('rdlog').textContent]")
     rec("R30 Play / pause with nothing loaded resumes that episode at 12:30 (the test audio is 20 s, so only the choice is checked)", a[0].endswith("ep465.mp3") and "tap: #465 Episode 465 (resume at 12:30)" in a[1], a[0])
     rec("R31 no page errors (rows and play bar)", not errs, errs); pg.close()
+    # V1.2 fix: coming back to the page fetches my places again
+    pg, errs = go2()
+    ST["s"] = RS.merge(ST["s"], {"p": {"g459": {"t": 209.0, "at": int(time.time() * 1000) + 9000}}, "played": {}})
+    before = pg.evaluate("[...document.querySelectorAll('#rdtest .rde small')][6].textContent")
+    pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(1500)
+    after = pg.evaluate("[...document.querySelectorAll('#rdtest .rde small')][6].textContent")
+    rec("R32 saved on the iPhone while the Mac page was open: coming back to the Mac page shows it (resume at 3:27)", "resume" not in before and "resume at 3:27" in after, [before, after])
+    rec("R33 no page errors (coming back)", not errs, errs); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))
