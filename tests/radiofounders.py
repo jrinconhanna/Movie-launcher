@@ -16,7 +16,7 @@ def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + (""
 STAR = [("497d58c6-ad43-11f0-864d-bff3f4ddb337", "#403 How Jensen Works", "2025-10-20", 3300), ("aef7de2c-81d5-11f0-8fa2-a3b724b9d80b", "#399 How Elon Works", "2025-08-25", 5580),
         ("27066cd2-b92e-11f0-9dc5-9381e59b6094", "#404 How Larry Ellison Thinks", "2025-11-04", 3720), ("a190e8b0-70db-11f0-a7ce-4378a1959ae3", "#397 Jiro Ono: Simplicity Is The Ultimate Advantage", "2025-08-04", 2460),
         ("529f4e80-f26e-11f0-8916-431f4182f962", "The Singular Life of Rick Rubin", "2026-01-16", 4800), ("cbf381ac-82bb-4a57-8ce7-89867034c49d", "#328 Tom Murphy (Buffett's favorite manager)", "2023-11-22", 2520)]
-EPS = [{"id": "g%d" % i, "t": "#%d Episode %d" % (i, i), "d": "2024-%02d-01" % (1 + i % 12), "len": 1800, "desc": "About episode %d" % i, "mp3": "https://audio.test/ep%d.mp3" % i} for i in range(20, 0, -1)]
+EPS = [{"id": "g%d" % i, "t": ("#%d A Very Long Episode Title About The Life And Work Of Someone Remarkable" if i == 19 else "#%d Episode %d") % ((i,) if i == 19 else (i, i)), "d": "2024-%02d-01" % (1 + i % 12), "len": 1800, "desc": "About episode %d" % i, "mp3": "https://audio.test/ep%d.mp3" % i} for i in range(20, 0, -1)]
 EPS = [{"id": a, "t": t, "d": d, "len": l, "desc": "About " + t, "mp3": "https://audio.test/%s.mp3" % a[:8]} for a, t, d, l in STAR] + EPS
 LIST = json.dumps({"show": "Founders", "cover": None, "fetched": "2026-12-06T20:00:00Z", "count": len(EPS), "episodes": EPS})
 def wav(sec=20, rate=8000):
@@ -109,6 +109,7 @@ with sync_playwright() as p:
     POS = "(()=>{var r=document.querySelectorAll('#rffeed .rfrow')[5],t=r.getBoundingClientRect().top;return [(r.querySelector('.rfplay').getBoundingClientRect().top-t)|0,(r.querySelector('.rfq').getBoundingClientRect().top-t)|0,(r.querySelector('.rftt div').getBoundingClientRect().top-t)|0,r.querySelector('.rftt div').getBoundingClientRect().height|0]})()"
     a0 = pg.evaluate(POS); pg.locator("#rffeed .rfrow").nth(5).locator(".rftt").click(); pg.wait_for_timeout(400); a1 = pg.evaluate(POS)
     rec("F23 opening a description: picture, \u2192 and title stay where they were; the description opens below", a0 == a1 and "About" in pg.locator("#rffeed .rfrow").nth(5).inner_text(), [a0, a1])
+    rec("F27 a long title shows in full on up to 3 lines, the same open or closed", a0[3] > 30 and a0[3] < 56 and a1[3] == a0[3], [a0[3], a1[3]])
     pg.locator("#rdf .rfnow").click(); pg.wait_for_timeout(300)
     rec("F18 no page errors (staging)", not errs, errs)
     # another device changes the lists: shown when coming back
