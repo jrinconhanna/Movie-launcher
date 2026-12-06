@@ -16,7 +16,7 @@ LIB = json.load(open(ROOT + "/library.json", encoding="utf-8"))
 fr = [x for x in LIB["items"] if x["key"] == "tv|Friends"][0]
 fr["next_ep"] = {"s": 5, "e": 3, "name": "The One with the Kips", "rt": 22, "sn": 24, "sw": 2}; fr["progress"] = [100, 236]; fr["status"] = "progress"  # mine
 BODY = json.dumps(LIB)
-LISTS = {"lists": {"Tech": [], "Playlists": [], "Docu-series": [], "Series": ["i:tv|Friends"], "Movies": [], "Other": []}}
+LISTS = {"lists": {"Tech": [], "Playlists": [], "Docu-series": ["i:doc|1- Business/Company Man"], "Series": ["i:tv|Friends"], "Movies": [], "Other": []}}
 HER_LIVE = {"se": {str(fr["tmdb"]): {"1": [1, 2, 3, 4]}}}
 HER_S1 = {"se": {str(fr["tmdb"]): {"1": list(range(1, 25))}}}  # her season 1 done (24 episodes)
 def init(who, her=None):
@@ -44,9 +44,13 @@ with sync_playwright() as p:
     rec("H2 [staging] me: Friends still shows my next episode (S5 E3)", c == [5, 3], c)
     rec("H6 [staging] no page errors (me)", not e, e)
     c, e, v = look("chrissi", "")
-    rec("H7 [live] Chrissi: her own next episode once V4.4 is live (V44=%s), today unchanged" % v, c == ([1, 5] if v else [5, 3]), c)
+    rec("H7 [live] Chrissi: her own next episode (S1 E5), not mine (V4.4 live 7 Dec)", c == [1, 5], c)
     c, e, _ = look("javier", "")
     rec("H8 [live] me: unchanged (S5 E3)", c == [5, 3], c)
     rec("H9 [live] no page errors", not e, e)
+    pg = b.new_page(viewport={"width": 390, "height": 844}); pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("**/library.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=BODY))
+    pg.add_init_script(init("chrissi")); pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_timeout(3500)
+    t = pg.evaluate("(()=>{var c=[...document.querySelectorAll('.nowc,.p2r')].find(x=>/Our Man In The Company/.test(x.textContent));return c?c.innerText:''})()"); pg.close()
+    rec("H10 [live] Chrissi: a single doc (no episode list) keeps its title, never 'Episode 0 of 0'", t and "Episode 0 of 0" not in t, t[:120])
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))

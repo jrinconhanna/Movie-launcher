@@ -29,7 +29,7 @@ def shot(b, who, q):
 def diff(a, b):
     if a.size != b.size: return 1.0
     d = ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v > 24 else 0)
-    return sum(1 for v in d.get_flattened_data() if v) if hasattr(d, "get_flattened_data") else sum(1 for v in d.getdata() if v) / (a.size[0] * a.size[1])
+    return d.histogram()[255] / (a.size[0] * a.size[1])
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     for who in ("javier", "chrissi"):
