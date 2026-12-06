@@ -8,6 +8,8 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
 srv=socketserver.TCPServer(("127.0.0.1",0),Q);P=srv.server_address[1];threading.Thread(target=srv.serve_forever,daemon=True).start()
 lib=json.load(open(ROOT+'/library.json'))['items']; tv=[x for x in lib if x['key'].startswith('tv|')]
+# 6 Dec: the 13th series is used as the 'one too many'; pick one whose name isn't part of another series' name ("Star Trek" also matched "Star Trek: The Next Generation" after the library update)
+OUT_I=next(i for i in range(12,len(tv)) if not any(tv[i]['title'] in y['title'] and y is not tv[i] for y in tv))
 R=[];T0=time.time()
 def ok(n,c,m=''): R.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n+('' if c else '  '+str(m)))
 def st(n): return {"lists":{"Tech":[],"Playlists":[],"Docu-series":[],"Series":["i:"+x['key'] for x in tv[:n]],"Movies":[],"Other":[]},"lay":"x11b","chip":"Series"}
@@ -41,7 +43,7 @@ with sync_playwright() as p:
     pg,e=page(b,12)
     pg.locator('button:has-text("Discover")').first.click(); pg.wait_for_timeout(800); pg.locator('button:has-text("Series")').first.click(); pg.wait_for_timeout(1200)
     n0=pg.evaluate("JSON.parse(localStorage.getItem('proto2')).lists.Series.length")
-    out=tv[12]['title']
+    out=tv[OUT_I]['title']
     card=pg.locator('main.grid .card').filter(has_text=out).first
     card.locator('.more').click(); pg.wait_for_timeout(200)
     card.locator('.opts button[title="Add to bottom of Next"]').click(); pg.wait_for_timeout(400)
@@ -53,10 +55,10 @@ with sync_playwright() as p:
     # 9 waiting: adding one is fine, goes last (Icebox)
     pg,e=page(b,11)
     pg.locator('button:has-text("Discover")').first.click(); pg.wait_for_timeout(800); pg.locator('button:has-text("Series")').first.click(); pg.wait_for_timeout(1200)
-    card=pg.locator('main.grid .card').filter(has_text=tv[12]['title']).first
+    card=pg.locator('main.grid .card').filter(has_text=tv[OUT_I]['title']).first
     card.locator('.more').click(); pg.wait_for_timeout(200); card.locator('.opts button[title="Add to bottom of Next"]').click(); pg.wait_for_timeout(400)
     L=pg.evaluate("JSON.parse(localStorage.getItem('proto2')).lists.Series")
-    ok('I14 under the limit: added last (into the Icebox), no popup',L[-1]=='i:'+tv[12]['key'] and pg.locator('#icefull').count()==0,L[-3:])
+    ok('I14 under the limit: added last (into the Icebox), no popup',L[-1]=='i:'+tv[OUT_I]['key'] and pg.locator('#icefull').count()==0,L[-3:])
     pg.close()
     pg,e=page(b,10)  # menu actions keep my place on the page
     row=pg.locator('.p2list .p2n:not(.live)').nth(3); row.scroll_into_view_if_needed(); pg.mouse.wheel(0,150); pg.wait_for_timeout(300); y0=pg.evaluate('scrollY')
