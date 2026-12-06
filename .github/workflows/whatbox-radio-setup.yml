@@ -45,7 +45,7 @@ jobs:
               echo "--- crontab (radio lines)"; crontab -l | grep radio
               python3 --version
               python3 ~/radio/founders.py
-              pkill -f "radio/server.py" 2>/dev/null; sleep 1; ~/radio/start; sleep 2'
+              pkill -f "[r]adio/server.py" 2>/dev/null; sleep 1; ~/radio/start; sleep 2'
       - name: Check the list and the server
         run: |
           ssh -i ~/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 javierrincon@kiwi.whatbox.ca '
