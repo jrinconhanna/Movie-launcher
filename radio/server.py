@@ -1,30 +1,73 @@
 #!/usr/bin/env python3
-# Podcasts V1.1 spike (6 Dec): a tiny read-only server on Whatbox that hands FamiFlix the Founders list.
-# Behind Whatbox's HTTPS proxy (Manage Links > custom app "radio"). Only GET /founders.json and /health.
-# Only FamiFlix's own site may read it from a browser (CORS). No sign-in yet: the feed is public data;
-# a sign-in comes in V1.3, when this starts keeping Now, Backlog and positions.
+# Podcasts (6 Dec): a tiny server on Whatbox for FamiFlix's Radio, behind Whatbox's HTTPS proxy (custom app "radio").
+#   GET /founders.json   the Founders episode list (public data, no sign-in)            V1.1
+#   GET /state           where I stopped and what I played (my Jellyfin key needed)     V1.2
+#   PUT /state           save places and played marks; newest save per episode wins    V1.2
+#   GET /health          "ok"
+# Sign-in: the app sends the person's own Jellyfin key (X-Emby-Token); this server asks Jellyfin who it belongs to,
+# so there is no new password and each person's places are kept apart. Only FamiFlix's site may call it (CORS).
 # Run: python3 server.py PORT
-import gzip, os, sys
+import gzip, hashlib, json, os, sys, time, urllib.request
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import state
+
 ORIGIN = "https://jrinconhanna.github.io"
+JELLYFIN = os.environ.get("RADIO_JELLYFIN", "https://jellyfin.comfypigeon.box.ca")
+STATE_DIR = os.path.join(HERE, "state")
+MAX_BODY = 512 * 1024
+_who = {}  # hash of key -> (user id, checked at); a key is checked with Jellyfin at most every 10 minutes
+
+
+def who_is(key):
+    """Jellyfin user id for this key, or None if Jellyfin doesn't know it."""
+    if not key:
+        return None
+    h = hashlib.sha256(key.encode()).hexdigest()
+    hit = _who.get(h)
+    if hit and time.time() - hit[1] < 600:
+        return hit[0]
+    try:
+        req = urllib.request.Request(JELLYFIN + "/Users/Me", headers={"X-Emby-Token": key})
+        uid = json.loads(urllib.request.urlopen(req, timeout=10).read()).get("Id")
+    except Exception:
+        uid = None
+    if uid:
+        _who[h] = (uid, time.time())
+    return uid
 
 
 class H(BaseHTTPRequestHandler):
     server_version = "radio"
     sys_version = ""
+    check = staticmethod(who_is)  # tests swap this for a fake Jellyfin
+    state_dir = STATE_DIR
 
-    def _head(self, code, ctype, n, gz=False):
+    def _head(self, code, ctype, n, gz=False, cache=True):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(n))
         self.send_header("Access-Control-Allow-Origin", ORIGIN)
+        self.send_header("Access-Control-Allow-Methods", "GET, PUT, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Emby-Token")
+        self.send_header("Access-Control-Max-Age", "600")
         self.send_header("Vary", "Origin, Accept-Encoding")
-        self.send_header("Cache-Control", "max-age=300")
+        self.send_header("Cache-Control", "max-age=300" if cache else "no-store")
         if gz:
             self.send_header("Content-Encoding", "gzip")
         self.end_headers()
+
+    def _send(self, code, obj, cache=False):
+        b = json.dumps(obj, separators=(",", ":")).encode()
+        self._head(code, "application/json", len(b), cache=cache); self.wfile.write(b)
+
+    def _user(self):
+        uid = self.check(self.headers.get("X-Emby-Token") or "")
+        if not uid:
+            self._send(401, {"error": "not signed in"})
+        return uid
 
     def do_GET(self):
         p = self.path.split("?")[0]
@@ -35,14 +78,33 @@ class H(BaseHTTPRequestHandler):
             try:
                 b = open(os.path.join(HERE, "founders.json"), "rb").read()
             except OSError:
-                b = b'{"error":"no list yet"}'
-                self._head(503, "application/json", len(b)); self.wfile.write(b); return
+                return self._send(503, {"error": "no list yet"})
             gz = "gzip" in (self.headers.get("Accept-Encoding") or "")
             if gz:
                 b = gzip.compress(b)
             self._head(200, "application/json", len(b), gz); self.wfile.write(b); return
+        if p == "/state":
+            uid = self._user()
+            if uid:
+                self._send(200, state.load(self.state_dir, uid))
+            return
         b = b"not found"
         self._head(404, "text/plain", len(b)); self.wfile.write(b)
+
+    def do_PUT(self):
+        if self.path.split("?")[0] != "/state":
+            return self._send(404, {"error": "not found"})
+        uid = self._user()
+        if not uid:
+            return
+        n = int(self.headers.get("Content-Length") or 0)
+        if n <= 0 or n > MAX_BODY:
+            return self._send(400, {"error": "bad size"})
+        try:
+            incoming = json.loads(self.rfile.read(n))
+        except ValueError:
+            return self._send(400, {"error": "bad json"})
+        self._send(200, state.save(self.state_dir, uid, incoming))
 
     def do_OPTIONS(self):
         self._head(204, "text/plain", 0)

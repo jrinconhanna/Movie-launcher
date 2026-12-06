@@ -1,6 +1,6 @@
 name: Whatbox radio setup (Podcasts V1.1)
 
-# 6 Dec 2026, Podcasts V1.1 spike, on Javier's go: puts the Founders list on Whatbox.
+# 6 Dec 2026, Podcasts V1.1 spike, on Javier's go: puts the Founders list on Whatbox. V1.2: adds state.py (places and played marks per Jellyfin user, in ~/radio/state/).
 # Writes only to ~/radio on Whatbox and adds 2 crontab lines (at reboot: start the server; every hour at :07:
 # refresh the Founders list, then make sure the server runs). Nothing else on Whatbox is touched; nothing is committed.
 # Then: Whatbox > Manage Links > custom app "radio" with the PORT printed below (done by hand, like Jellyfin).
@@ -36,7 +36,7 @@ jobs:
         run: |
           S="timeout 120 ssh -i $HOME/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 javierrincon@kiwi.whatbox.ca"
           $S 'mkdir -p ~/radio'
-          for f in founders.py server.py start; do $S "cat > ~/radio/$f" < radio/$f; done
+          for f in founders.py server.py state.py start; do $S "cat > ~/radio/$f" < radio/$f; done
           $S 'chmod +x ~/radio/start
               ( crontab -l 2>/dev/null | grep -v "radio/start\|radio/founders.py"
                 echo "@reboot $HOME/radio/start"
@@ -59,5 +59,8 @@ jobs:
           print(\"WITH LENGTH\", sum(1 for x in e if x[\"len\"]), \"WITH DATE\", sum(1 for x in e if x[\"d\"]), \"WITH MP3\", sum(1 for x in e if x[\"mp3\"]))
           print(\"SAMPLE MP3\", e[0][\"mp3\"][:120])
           "
+            echo "--- /state without a key (should be 401): $(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$P/state")"
+            echo "--- /state with a wrong key, checked with Jellyfin (should be 401): $(curl -s -o /dev/null -w "%{http_code}" -H "X-Emby-Token: not-a-real-key" "http://127.0.0.1:$P/state")"
+            echo "--- can Whatbox reach Jellyfin: $(curl -s -o /dev/null -w "%{http_code}" https://jellyfin.comfypigeon.box.ca/System/Info/Public)"
             rm -f /tmp/radio-check.json'
           rm -f ~/.ssh/whatbox

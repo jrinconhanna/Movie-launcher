@@ -1,0 +1,51 @@
+# layer: unit
+# Podcasts V1.2 (6 Dec): places and played marks kept on Whatbox per Jellyfin user; newest save wins; a bad key is refused.
+# Run: python3 tests/unit/radiostate_test.py
+import json, os, sys, tempfile, threading, urllib.request, urllib.error
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "radio"))
+import state, server
+R = []
+def ok(n, c, d=""): R.append(c); print(("ok " if c else "not ok ") + n + ("" if c else "  " + str(d)))
+
+a = {"p": {"e1": {"t": 100, "at": 10}, "e2": {"t": 50, "at": 30}}, "played": {"e3": {"on": True, "at": 5}}}
+b = {"p": {"e1": {"t": 200, "at": 20}, "e2": {"t": 70, "at": 25}}, "played": {"e3": {"on": False, "at": 9}}}
+m = state.merge(a, b)
+ok("S1 newest save wins per episode (iPhone later than Mac)", m["p"]["e1"]["t"] == 200 and m["p"]["e2"]["t"] == 50, m)
+ok("S2 unplaying an episode later wins too", m["played"]["e3"]["on"] is False, m["played"])
+ok("S3 order doesn't matter (merge a,b == merge b,a)", state.merge(b, a) == m)
+junk = {"p": {"x": {"t": "lots", "at": 1}, "y": {"t": -5, "at": 1}, "z": {"t": 3, "at": 2, "evil": 1}}, "played": {"w": {"on": "yes", "at": 1}}, "other": 1}
+c = state.clean(junk)
+ok("S4 anything off-shape is dropped (bad numbers, extra fields)", c == {"p": {"z": {"t": 3.0, "at": 2}}, "played": {}}, c)
+d = tempfile.mkdtemp()
+state.save(d, "user-A", a); state.save(d, "user-B", b)
+ok("S5 each person has their own file; mine isn't touched by hers", state.load(d, "user-A")["p"]["e1"]["t"] == 100 and state.load(d, "user-B")["p"]["e1"]["t"] == 200)
+ok("S6 saving merges with what's stored", state.save(d, "user-A", b)["p"]["e1"]["t"] == 200)
+try:
+    state.path_for(d, "../../etc"); bad = os.path.basename(state.path_for(d, "../../etc")) == "etc.json"
+except ValueError:
+    bad = True
+ok("S7 a strange user id can't reach outside the state folder", bad)
+
+# the server, with a fake Jellyfin: key "good-A" belongs to user-A
+server.H.check = staticmethod(lambda k: {"good-A": "user-A", "good-B": "user-B"}.get(k))
+server.H.state_dir = tempfile.mkdtemp()
+srv = server.ThreadingHTTPServer(("127.0.0.1", 0), server.H); P = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+def call(method, path, key=None, body=None):
+    h = {"Content-Type": "application/json"}
+    if key: h["X-Emby-Token"] = key
+    rq = urllib.request.Request("http://127.0.0.1:%d%s" % (P, path), data=json.dumps(body).encode() if body is not None else None, headers=h, method=method)
+    try:
+        r = urllib.request.urlopen(rq); return r.status, json.loads(r.read() or b"null"), r.headers
+    except urllib.error.HTTPError as e:
+        return e.code, None, e.headers
+ok("S8 no key: refused (401)", call("GET", "/state")[0] == 401)
+ok("S9 a key Jellyfin doesn't know: refused (401)", call("PUT", "/state", "bad", a)[0] == 401)
+s, body, hd = call("PUT", "/state", "good-A", a)
+ok("S10 my key: saved, and the merged state comes back", s == 200 and body["p"]["e1"]["t"] == 100, (s, body))
+ok("S11 my key: reading gives my places", call("GET", "/state", "good-A")[1]["p"]["e2"]["t"] == 50)
+ok("S12 Chrissi's key sees none of my places", call("GET", "/state", "good-B")[1] == {"p": {}, "played": {}})
+ok("S13 only FamiFlix's site may call it; PUT and the key header allowed", hd["Access-Control-Allow-Origin"] == "https://jrinconhanna.github.io" and "PUT" in hd["Access-Control-Allow-Methods"] and "X-Emby-Token" in hd["Access-Control-Allow-Headers"])
+ok("S14 places are never cached", hd["Cache-Control"] == "no-store")
+srv.shutdown()
+print("%d of %d passed" % (sum(R), len(R))); sys.exit(0 if all(R) else 1)
