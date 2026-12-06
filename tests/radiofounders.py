@@ -1,7 +1,7 @@
 # layer: e2e
 # Podcasts V1.3 (staging 6 Dec): the Founders screen copied from the mockup. Now box and Backlog, drag between them
 # (mouse and press-and-hold touch), All with -> to Backlog, tap the picture to play, the bar, played stays in Now (1/3),
-# my 6 starred moved over, lists saved on Whatbox (faked here with the real merge). Live keeps the V1.2 sheet.
+# my 6 starred moved over, lists saved on Whatbox (faked here with the real merge). Live since 6 Dec (V1.3).
 import http.server, socketserver, threading, os, sys, time, json, struct
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -135,7 +135,7 @@ with sync_playwright() as p:
     rec("F20 ‹ closes Radio", pg.evaluate("document.getElementById('rdf').hidden"))
     pg.close()
     pg, errs = go("")
-    rec("F21 live: Radio still opens the V1.2 sheet, not the Founders screen", pg.evaluate("!!document.getElementById('rdtest') && !document.getElementById('rdf')"))
+    rec("F21 live (V1.3 live 6 Dec): Radio opens the Founders screen", pg.evaluate("!!document.getElementById('rdf') && !document.getElementById('rdf').hidden && !document.getElementById('rdtest')"))
     rec("F22 no page errors (live)", not errs, errs); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))
