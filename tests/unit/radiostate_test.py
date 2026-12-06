@@ -48,4 +48,18 @@ ok("S12 Chrissi's key sees none of my places", call("GET", "/state", "good-B")[1
 ok("S13 only FamiFlix's site may call it; PUT and the key header allowed", hd["Access-Control-Allow-Origin"] == "https://jrinconhanna.github.io" and "PUT" in hd["Access-Control-Allow-Methods"] and "X-Emby-Token" in hd["Access-Control-Allow-Headers"])
 ok("S14 places are never cached", hd["Cache-Control"] == "no-store")
 srv.shutdown()
+# the real key check, against a fake Jellyfin that only accepts the app's own MediaBrowser header (old X-Emby-Token off)
+import http.server
+class FJ(http.server.BaseHTTPRequestHandler):
+    def do_GET(s):
+        a = s.headers.get("Authorization") or ""
+        ok_ = s.path == "/Users/Me" and 'Token="real-key"' in a
+        b = json.dumps({"Id": "uid-javier"}).encode() if ok_ else b"{}"
+        s.send_response(200 if ok_ else 401); s.send_header("Content-Length", str(len(b))); s.end_headers(); s.wfile.write(b)
+    def log_message(s, *a): pass
+fj = server.ThreadingHTTPServer(("127.0.0.1", 0), FJ); threading.Thread(target=fj.serve_forever, daemon=True).start()
+server.JELLYFIN = "http://127.0.0.1:%d" % fj.server_address[1]; server._who.clear()
+ok("S15 a real key is recognised with the app's own header, and remembered (no crash)", server.who_is("real-key") == "uid-javier" and server.who_is("real-key") == "uid-javier")
+ok("S16 a wrong key is refused by Jellyfin", server.who_is("wrong") is None)
+fj.shutdown()
 print("%d of %d passed" % (sum(R), len(R))); sys.exit(0 if all(R) else 1)

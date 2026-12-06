@@ -31,13 +31,13 @@ def who_is(key):
         return hit[0]
     uid = None
     # the same header the app uses (newer Jellyfin turns the old X-Emby-Token header off), then the old one
-    for h in ({"Authorization": 'MediaBrowser Client="FamiFlix Radio", Device="Whatbox", DeviceId="radio", Version="1", Token="%s"' % key.replace('"', '')},
+    for hd in ({"Authorization": 'MediaBrowser Client="FamiFlix Radio", Device="Whatbox", DeviceId="radio", Version="1", Token="%s"' % key.replace('"', '')},
               {"X-Emby-Token": key}):
         try:
-            req = urllib.request.Request(JELLYFIN + "/Users/Me", headers=h)
+            req = urllib.request.Request(JELLYFIN + "/Users/Me", headers=hd)
             uid = json.loads(urllib.request.urlopen(req, timeout=10).read()).get("Id")
         except Exception as e:
-            print("jellyfin check:", list(h)[0], getattr(e, "code", e), flush=True)
+            print("jellyfin check:", list(hd)[0], getattr(e, "code", e), flush=True)
             uid = None
         if uid:
             break
