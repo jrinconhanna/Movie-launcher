@@ -1,0 +1,64 @@
+name: Whatbox radio · mark an episode not played
+
+# 6 Dec 2026, on Javier's ask ("mark the Jensen one as unplayed, do it yourself"): finds Founders episodes whose title
+# has the given words and, in each person's state file on Whatbox (~/radio/state/), marks them not played and puts the
+# place back to the start. Uses state.py's own save (merge: the newer mark wins), so phones pick it up on their next sync.
+# dry_run = yes only prints what it would change. Touches nothing else.
+
+on:
+  workflow_dispatch:
+    inputs:
+      words:
+        description: "words in the episode title (e.g. Jensen)"
+        required: true
+      dry_run:
+        description: "yes = only show what would change"
+        required: false
+        default: "yes"
+
+permissions:
+  contents: read
+
+jobs:
+  unplay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Set up the key
+        env:
+          KEY: ${{ secrets.WHATBOX_SSH_KEY }}
+        run: |
+          test -n "$KEY" || { echo "Secret WHATBOX_SSH_KEY is missing"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/whatbox && chmod 600 ~/.ssh/whatbox
+          ssh-keyscan -H kiwi.whatbox.ca >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Mark not played
+        env:
+          WORDS: ${{ github.event.inputs.words }}
+          DRY: ${{ github.event.inputs.dry_run }}
+        run: |
+          timeout 120 ssh -i $HOME/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 javierrincon@kiwi.whatbox.ca \
+            "cd ~/radio && WORDS=$(printf %q "$WORDS") DRY=$(printf %q "$DRY") python3 -" <<'PY'
+          import json, os, sys, time, glob
+          sys.path.insert(0, os.getcwd())
+          import state
+          words = [w.lower() for w in os.environ["WORDS"].split()]
+          dry = os.environ.get("DRY", "yes") != "no"
+          eps = json.load(open("founders.json"))
+          eps = eps.get("episodes", eps) if isinstance(eps, dict) else eps
+          hits = [e for e in eps if all(w in str(e.get("t", "")).lower() for w in words)]
+          for e in hits: print("episode:", e.get("id"), "|", e.get("t"))
+          if len(hits) != 1:
+              print("Need exactly 1 episode, found", len(hits), "- nothing changed"); sys.exit(1)
+          eid = hits[0]["id"]; now = int(time.time() * 1000)
+          for f in sorted(glob.glob("state/*.json")):
+              uid = os.path.basename(f)[:-5]; s = state.load("state", uid)
+              pl, p = s["played"].get(eid), s["p"].get(eid)
+              print(uid[:6] + "…", "now: played", pl, "| place", p)
+              if not pl and not p: continue
+              if dry: print("  would set: not played, place 0"); continue
+              m = state.save("state", uid, {"played": {eid: {"on": False, "at": now}}, "p": {eid: {"t": 0, "at": now}}, "lists": {"now": [], "back": [], "at": 0}})
+              print("  done: played", m["played"].get(eid), "| place", m["p"].get(eid))
+          print("dry run" if dry else "written")
+          PY
+          rm -f ~/.ssh/whatbox
