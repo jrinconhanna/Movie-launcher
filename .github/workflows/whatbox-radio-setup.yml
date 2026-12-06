@@ -1,0 +1,62 @@
+name: Whatbox radio setup (Podcasts V1.1)
+
+# 6 Dec 2026, Podcasts V1.1 spike, on Javier's go: puts the Founders list on Whatbox.
+# Writes only to ~/radio on Whatbox and adds 2 crontab lines (at reboot: start the server; every hour at :07:
+# refresh the Founders list, then make sure the server runs). Nothing else on Whatbox is touched; nothing is committed.
+# Then: Whatbox > Manage Links > custom app "radio" with the PORT printed below (done by hand, like Jellyfin).
+# Check only (no install): run with check_only = yes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: "yes = only check the list and the server, install nothing"
+        required: false
+        default: "no"
+
+permissions:
+  contents: read
+
+jobs:
+  radio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up the key
+        env:
+          KEY: ${{ secrets.WHATBOX_SSH_KEY }}
+        run: |
+          test -n "$KEY" || { echo "Secret WHATBOX_SSH_KEY is missing"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/whatbox && chmod 600 ~/.ssh/whatbox
+          ssh-keyscan -H kiwi.whatbox.ca >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Install (~/radio + 2 cron lines)
+        if: ${{ github.event.inputs.check_only != 'yes' }}
+        run: |
+          S="ssh -i $HOME/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 javierrincon@kiwi.whatbox.ca"
+          $S 'mkdir -p ~/radio'
+          for f in founders.py server.py start; do $S "cat > ~/radio/$f" < radio/$f; done
+          $S 'chmod +x ~/radio/start
+              ( crontab -l 2>/dev/null | grep -v "radio/start\|radio/founders.py"
+                echo "@reboot $HOME/radio/start"
+                echo "7 * * * * python3 $HOME/radio/founders.py >> $HOME/radio/fetch.log 2>&1; $HOME/radio/start"
+              ) | crontab -
+              echo "--- crontab (radio lines)"; crontab -l | grep radio
+              python3 --version
+              python3 ~/radio/founders.py
+              pkill -f "radio/server.py" 2>/dev/null; sleep 1; ~/radio/start; sleep 2'
+      - name: Check the list and the server
+        run: |
+          ssh -i ~/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 javierrincon@kiwi.whatbox.ca '
+            P=$(cat ~/radio/port 2>/dev/null); echo "PORT: $P"
+            echo "--- headers"; curl -s -D- -o /tmp/radio-check.json "http://127.0.0.1:$P/founders.json" | tr -d "\r" | grep -i "HTTP/\|access-control\|content-length"
+            python3 -c "
+          import json; d=json.load(open(\"/tmp/radio-check.json\")); e=d[\"episodes\"]
+          print(\"COUNT\", d[\"count\"], \"fetched\", d[\"fetched\"])
+          print(\"NEWEST\", e[0][\"d\"], e[0][\"t\"]); print(\"OLDEST\", e[-1][\"d\"], e[-1][\"t\"])
+          print(\"WITH LENGTH\", sum(1 for x in e if x[\"len\"]), \"WITH DATE\", sum(1 for x in e if x[\"d\"]), \"WITH MP3\", sum(1 for x in e if x[\"mp3\"]))
+          print(\"SAMPLE MP3\", e[0][\"mp3\"][:120])
+          "
+            rm -f /tmp/radio-check.json'
+          rm -f ~/.ssh/whatbox

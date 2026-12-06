@@ -1,0 +1,6 @@
+#!/bin/bash
+# Starts the radio server if it isn't running (cron runs this at reboot and every hour). Port kept in ~/radio/port.
+D="$HOME/radio"
+P=$(cat "$D/port" 2>/dev/null)
+[ -n "$P" ] || { P=$(shuf -i 10000-32767 -n 1); echo "$P" > "$D/port"; }
+pgrep -f "radio/server.py" >/dev/null || nohup python3 "$D/server.py" "$P" >> "$D/server.log" 2>&1 &
