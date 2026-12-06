@@ -1,12 +1,26 @@
 # Podcasts V1.2 (6 Dec): where each person stopped in each Founders episode, and which ones they played.
 # Kept on Whatbox, one file per Jellyfin user, so iPhone and Mac match and Chrissi's places stay apart from mine.
-# Shape: {"p": {episode id: {"t": seconds, "at": ms}}, "played": {episode id: {"on": true/false, "at": ms}}}
-# Two devices can save in any order: for each episode the newest save (largest "at") wins.
+# Shape: {"p": {episode id: {"t": seconds, "at": ms}}, "played": {episode id: {"on": true/false, "at": ms}},
+#         "lists": {"now": [episode ids], "back": [episode ids], "at": ms}}   (V1.3: Now box and Backlog)
+# Two devices can save in any order: for each episode the newest save (largest "at") wins; for the lists, the newest change wins.
 import json, os, re
 
 
 def empty():
-    return {"p": {}, "played": {}}
+    return {"p": {}, "played": {}, "lists": {"now": [], "back": [], "at": 0}}
+
+
+def clean_lists(l):
+    out = {"now": [], "back": [], "at": 0}
+    if not isinstance(l, dict) or not isinstance(l.get("at"), (int, float)):
+        return out
+    seen = set()
+    for k in ("now", "back"):
+        for x in l.get(k) or []:
+            if isinstance(x, str) and x not in seen and len(out[k]) < 500:
+                seen.add(x); out[k].append(x[:300])  # an episode sits in one list only
+    out["at"] = int(l["at"])
+    return out
 
 
 def clean(s):
@@ -20,6 +34,7 @@ def clean(s):
     for k, v in (s.get("played") or {}).items():
         if isinstance(v, dict) and isinstance(v.get("on"), bool) and isinstance(v.get("at"), (int, float)):
             out["played"][str(k)[:300]] = {"on": v["on"], "at": int(v["at"])}
+    out["lists"] = clean_lists(s.get("lists"))
     return out
 
 
@@ -31,6 +46,7 @@ def merge(a, b):
         for k in set(a[part]) | set(b[part]):
             x, y = a[part].get(k), b[part].get(k)
             out[part][k] = x if y is None or (x is not None and x["at"] >= y["at"]) else y
+    out["lists"] = a["lists"] if a["lists"]["at"] >= b["lists"]["at"] else b["lists"]
     return out
 
 

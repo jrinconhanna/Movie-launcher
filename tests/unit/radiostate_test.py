@@ -15,7 +15,7 @@ ok("S2 unplaying an episode later wins too", m["played"]["e3"]["on"] is False, m
 ok("S3 order doesn't matter (merge a,b == merge b,a)", state.merge(b, a) == m)
 junk = {"p": {"x": {"t": "lots", "at": 1}, "y": {"t": -5, "at": 1}, "z": {"t": 3, "at": 2, "evil": 1}}, "played": {"w": {"on": "yes", "at": 1}}, "other": 1}
 c = state.clean(junk)
-ok("S4 anything off-shape is dropped (bad numbers, extra fields)", c == {"p": {"z": {"t": 3.0, "at": 2}}, "played": {}}, c)
+ok("S4 anything off-shape is dropped (bad numbers, extra fields)", c == {"p": {"z": {"t": 3.0, "at": 2}}, "played": {}, "lists": {"now": [], "back": [], "at": 0}}, c)
 d = tempfile.mkdtemp()
 state.save(d, "user-A", a); state.save(d, "user-B", b)
 ok("S5 each person has their own file; mine isn't touched by hers", state.load(d, "user-A")["p"]["e1"]["t"] == 100 and state.load(d, "user-B")["p"]["e1"]["t"] == 200)
@@ -25,6 +25,12 @@ try:
 except ValueError:
     bad = True
 ok("S7 a strange user id can't reach outside the state folder", bad)
+
+# V1.3: Now box and Backlog
+L1 = {"lists": {"now": ["a", "b"], "back": ["c"], "at": 10}}; L2 = {"lists": {"now": ["c"], "back": ["a", "b"], "at": 20}}
+ok("S17 lists: the newest change wins, in either order", state.merge(L1, L2)["lists"]["now"] == ["c"] and state.merge(L2, L1)["lists"]["now"] == ["c"])
+ok("S18 lists: an episode sits in one list only; junk dropped", state.clean({"lists": {"now": ["a", "a", 5], "back": ["a", "d"], "at": 1}})["lists"] == {"now": ["a"], "back": ["d"], "at": 1})
+ok("S19 lists: merging places doesn't touch the lists", state.merge({"p": {"x": {"t": 1, "at": 99}}}, L1)["lists"]["now"] == ["a", "b"])
 
 # the server, with a fake Jellyfin: key "good-A" belongs to user-A
 server.H.check = staticmethod(lambda k: {"good-A": "user-A", "good-B": "user-B"}.get(k))
@@ -44,7 +50,7 @@ ok("S9 a key Jellyfin doesn't know: refused (401)", call("PUT", "/state", "bad",
 s, body, hd = call("PUT", "/state", "good-A", a)
 ok("S10 my key: saved, and the merged state comes back", s == 200 and body["p"]["e1"]["t"] == 100, (s, body))
 ok("S11 my key: reading gives my places", call("GET", "/state", "good-A")[1]["p"]["e2"]["t"] == 50)
-ok("S12 Chrissi's key sees none of my places", call("GET", "/state", "good-B")[1] == {"p": {}, "played": {}})
+ok("S12 Chrissi's key sees none of my places", call("GET", "/state", "good-B")[1] == state.empty())
 ok("S13 only FamiFlix's site may call it; PUT and the key header allowed", hd["Access-Control-Allow-Origin"] == "https://jrinconhanna.github.io" and "PUT" in hd["Access-Control-Allow-Methods"] and "X-Emby-Token" in hd["Access-Control-Allow-Headers"])
 ok("S14 places are never cached", hd["Cache-Control"] == "no-store")
 srv.shutdown()

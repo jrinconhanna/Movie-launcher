@@ -40,3 +40,20 @@ test('U8 the play bar picks the episode I was last in the middle of, never a pla
   assert.deepEqual(L.rdLast(s), { id: 'a', t: 300, at: 5 });
   assert.equal(L.rdLast(L.rdEmpty()), null);
 });
+// V1.3: Now box and Backlog
+test('U9 move between Now and Backlog; one list only; before another or at the end', () => {
+  let s = L.rdEmpty(); s = L.rdMove(s, 'a', 'now', null, 1); s = L.rdMove(s, 'b', 'now', null, 2); s = L.rdMove(s, 'c', 'now', 'a', 3);
+  assert.deepEqual(s.lists.now, ['c', 'a', 'b']);
+  s = L.rdMove(s, 'a', 'back', null, 4); assert.deepEqual(s.lists.now, ['c', 'b']); assert.deepEqual(s.lists.back, ['a']); assert.equal(s.lists.at, 4);
+  s = L.rdMove(s, 'a', 'feed', null, 5); assert.deepEqual(s.lists.back, []);
+});
+test('U10 the Now counter counts played ones in Now (0/3 -> 1/3)', () => {
+  let s = L.rdEmpty(); ['a', 'b', 'c'].forEach((x, i) => { s = L.rdMove(s, x, 'now', null, i); });
+  assert.equal(L.rdNowCount(s).text, '0/3'); s = L.rdSetPlayed(s, 'b', true, 9); assert.equal(L.rdNowCount(s).text, '1/3');
+  s = L.rdSetPlayed(s, 'z', true, 9); assert.equal(L.rdNowCount(s).text, '1/3');
+});
+test('U11 lists: the newest change wins when two devices merge', () => {
+  const a = { p: {}, played: {}, lists: { now: ['x'], back: [], at: 5 } }, b = { p: {}, played: {}, lists: { now: [], back: ['x'], at: 9 } };
+  assert.deepEqual(L.rdMerge(a, b).lists.back, ['x']); assert.deepEqual(L.rdMerge(b, a).lists.back, ['x']);
+  assert.equal(L.rdWhere(L.rdMerge(a, b), 'x'), 'back');
+});

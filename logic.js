@@ -38,8 +38,8 @@
   /* Radio (Podcasts V1.2, 6 Dec): where I stopped in each Founders episode and which ones I played.
      State shape (same as radio/state.py on Whatbox): { p: { id: { t: seconds, at: ms } }, played: { id: { on: bool, at: ms } } }; newest save per episode wins. */
   var RD_BACK = 2, RD_END = 3;
-  function rdEmpty() { return { p: {}, played: {} }; }
-  function rdMerge(a, b) { a = a || rdEmpty(); b = b || rdEmpty(); var o = rdEmpty(); ['p', 'played'].forEach(function (k) { var A = a[k] || {}, B = b[k] || {}; Object.keys(A).concat(Object.keys(B)).forEach(function (id) { var x = A[id], y = B[id]; o[k][id] = !y || (x && x.at >= y.at) ? x : y; }); }); return o; }
+  function rdEmpty() { return { p: {}, played: {}, lists: { now: [], back: [], at: 0 } }; }
+  function rdMerge(a, b) { a = a || rdEmpty(); b = b || rdEmpty(); var o = rdEmpty(); ['p', 'played'].forEach(function (k) { var A = a[k] || {}, B = b[k] || {}; Object.keys(A).concat(Object.keys(B)).forEach(function (id) { var x = A[id], y = B[id]; o[k][id] = !y || (x && x.at >= y.at) ? x : y; }); }); var la = (a.lists && a.lists.at) || 0, lb = (b.lists && b.lists.at) || 0; o.lists = la >= lb ? (a.lists || o.lists) : b.lists; return o; }
   /* played = reaching the last 3 s of the length the phone hears (Megaphone adds ads, so not the feed's length) */
   function rdAtEnd(t, dur) { return dur > 0 && isFinite(dur) && t >= dur - RD_END; }
   /* resume 2 s before where I stopped (like movies); played, or stopped in the last 3 s: start again from 0 */
@@ -50,6 +50,12 @@
   function rdLabel(st, id, mmss) { var pl = st && st.played && st.played[id], p = st && st.p && st.p[id]; if (pl && pl.on) return '✓ played'; if (p && p.t >= 5) return 'resume at ' + mmss(Math.max(0, p.t - RD_BACK)); return ''; }
   /* the episode I was last in the middle of (not played), for the play bar */
   function rdLast(st) { var best = null; Object.keys((st && st.p) || {}).forEach(function (id) { var p = st.p[id], pl = st.played && st.played[id]; if (p.t >= 5 && !(pl && pl.on) && (!best || p.at > best.at)) best = { id: id, t: p.t, at: p.at }; }); return best; }
-  var api = { rdEmpty: rdEmpty, rdMerge: rdMerge, rdAtEnd: rdAtEnd, rdResume: rdResume, rdSetPos: rdSetPos, rdSetPlayed: rdSetPlayed, rdLabel: rdLabel, rdLast: rdLast, seasonSize: seasonSize, seasonCount: seasonCount, PROFILES: PROFILES, DEVICE_KEYS: DEVICE_KEYS, profOk: profOk, profKey: profKey, profSees: profSees, PT0: PT0, PTG: PTG, ptGrp: ptGrp, ptRate: ptRate, ptDay: ptDay, ptFix: ptFix, ptSum: ptSum, ptBal: ptBal, ptWeekRange: ptWeekRange, ptWeek: ptWeek, ptAddTo: ptAddTo, ptMergeInto: ptMergeInto, ptCount: ptCount };
+  /* V1.3: Now box and Backlog. Move an episode into 'now', 'back' or out ('feed'), before another or at the end; an episode sits in one list only */
+  function rdMove(st, id, to, beforeId, now) { st = st || rdEmpty(); var L = st.lists || { now: [], back: [] }, n = { now: L.now.filter(function (x) { return x !== id; }), back: L.back.filter(function (x) { return x !== id; }), at: now };
+    if (to === 'now' || to === 'back') { var at = beforeId ? n[to].indexOf(beforeId) : -1; if (at >= 0) n[to].splice(at, 0, id); else n[to].push(id); } st.lists = n; return st; }
+  /* the Now counter: how many in Now I've played (0/3 -> 1/3) */
+  function rdNowCount(st) { var L = (st && st.lists && st.lists.now) || [], d = L.filter(function (id) { var p = st.played && st.played[id]; return p && p.on; }).length; return { done: d, n: L.length, text: d + '/' + L.length }; }
+  function rdWhere(st, id) { var L = (st && st.lists) || {}; return (L.now || []).indexOf(id) >= 0 ? 'now' : (L.back || []).indexOf(id) >= 0 ? 'back' : ''; }
+  var api = { rdMove: rdMove, rdNowCount: rdNowCount, rdWhere: rdWhere, rdEmpty: rdEmpty, rdMerge: rdMerge, rdAtEnd: rdAtEnd, rdResume: rdResume, rdSetPos: rdSetPos, rdSetPlayed: rdSetPlayed, rdLabel: rdLabel, rdLast: rdLast, seasonSize: seasonSize, seasonCount: seasonCount, PROFILES: PROFILES, DEVICE_KEYS: DEVICE_KEYS, profOk: profOk, profKey: profKey, profSees: profSees, PT0: PT0, PTG: PTG, ptGrp: ptGrp, ptRate: ptRate, ptDay: ptDay, ptFix: ptFix, ptSum: ptSum, ptBal: ptBal, ptWeekRange: ptWeekRange, ptWeek: ptWeek, ptAddTo: ptAddTo, ptMergeInto: ptMergeInto, ptCount: ptCount };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FFLogic = api;
 })(typeof window !== 'undefined' ? window : this);
