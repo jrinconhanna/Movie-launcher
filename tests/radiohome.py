@@ -64,7 +64,7 @@ with K.sync_playwright() as p:
       var o=document.getElementById('rdf');if(!o.hidden)return {lab:m(o.querySelector('header > div')),chip:m(o.querySelector('.rhfire')),tv:m(o.querySelector('.rhtv span')),card:m(o.querySelector('.rhhero'))};
       var l=document.querySelector('.nowlbl.nwtl');return {lab:m(l),chip:m(l,'::after'),tv:m(l.querySelector('.rdc')),card:m(document.querySelector('.nowc'))}})()"""
     r = pg.evaluate(M); pg.evaluate("document.querySelector('#rdf .rhtv').click()"); pg.wait_for_timeout(500)
-    pg.add_style_tag(content="#conn{display:none!important}"); pg.wait_for_timeout(200); w = pg.evaluate(M)
+    pg.add_style_tag(content=".conn{display:none!important}"); pg.wait_for_timeout(200); w = pg.evaluate(M)  # the Trakt line is hidden on my phone (connected)
     same = lambda a, b, ks: all(r[a][k] == w[b][k] for k in ks)
     ok = (same("lab", "lab", ["y", "x", "fs", "fw", "ls"]) and same("chip", "chip", ["fs", "fw", "lh", "pd", "col", "bd", "bg"])
           and same("tv", "tv", ["y", "r"]) and r["card"]["y"] == w["card"]["y"] and r["card"]["x"] == w["card"]["x"])
