@@ -57,3 +57,19 @@ test('U11 lists: the newest change wins when two devices merge', () => {
   assert.deepEqual(L.rdMerge(a, b).lists.back, ['x']); assert.deepEqual(L.rdMerge(b, a).lists.back, ['x']);
   assert.equal(L.rdWhere(L.rdMerge(a, b), 'x'), 'back');
 });
+// V1.4: fire balance for listening
+test('U12 fire: each minute of Tech earns 2, each minute of fun takes 1; can go below 0', () => {
+  let s = L.rdEmpty(); s = L.rdPtsAdd(s, 'iphone', '2026-12-07', 'g', 600); assert.equal(L.rdFire(s), 20);
+  s = L.rdPtsAdd(s, 'mac', '2026-12-07', 'f', 1800); assert.equal(L.rdFire(s), -10);
+});
+test('U13 fire: counts from 6 Dec; minutes before that earn nothing; part minutes round down', () => {
+  let s = L.rdEmpty(); s = L.rdPtsAdd(s, 'a', '2026-12-05', 'g', 6000); s = L.rdPtsAdd(s, 'a', '2026-12-06', 'g', 119); assert.equal(L.rdFire(s), 2);
+});
+test('U14 fire: this week (Mon–Sun) in minutes', () => {
+  let s = L.rdEmpty(); s = L.rdPtsAdd(s, 'a', '2026-12-07', 'g', 600); s = L.rdPtsAdd(s, 'a', '2026-12-13', 'f', 120); s = L.rdPtsAdd(s, 'a', '2026-12-14', 'g', 6000);
+  assert.deepEqual(L.rdFireWeek(s, '2026-12-10'), { g: 10, f: 2 });
+});
+test('U15 fire: merging two copies keeps the bigger count per device and day', () => {
+  const a = L.rdPtsAdd(L.rdEmpty(), 'a', '2026-12-07', 'g', 600), b = L.rdPtsAdd(L.rdPtsAdd(L.rdEmpty(), 'a', '2026-12-07', 'g', 300), 'b', '2026-12-07', 'g', 60);
+  assert.equal(L.rdFire(L.rdMerge(a, b)), 22);
+});

@@ -15,7 +15,7 @@ ok("S2 unplaying an episode later wins too", m["played"]["e3"]["on"] is False, m
 ok("S3 order doesn't matter (merge a,b == merge b,a)", state.merge(b, a) == m)
 junk = {"p": {"x": {"t": "lots", "at": 1}, "y": {"t": -5, "at": 1}, "z": {"t": 3, "at": 2, "evil": 1}}, "played": {"w": {"on": "yes", "at": 1}}, "other": 1}
 c = state.clean(junk)
-ok("S4 anything off-shape is dropped (bad numbers, extra fields)", c == {"p": {"z": {"t": 3.0, "at": 2}}, "played": {}, "lists": {"now": [], "back": [], "at": 0}}, c)
+ok("S4 anything off-shape is dropped (bad numbers, extra fields)", c == {"p": {"z": {"t": 3.0, "at": 2}}, "played": {}, "lists": {"now": [], "back": [], "at": 0}, "pts": {}}, c)
 d = tempfile.mkdtemp()
 state.save(d, "user-A", a); state.save(d, "user-B", b)
 ok("S5 each person has their own file; mine isn't touched by hers", state.load(d, "user-A")["p"]["e1"]["t"] == 100 and state.load(d, "user-B")["p"]["e1"]["t"] == 200)
@@ -31,6 +31,12 @@ L1 = {"lists": {"now": ["a", "b"], "back": ["c"], "at": 10}}; L2 = {"lists": {"n
 ok("S17 lists: the newest change wins, in either order", state.merge(L1, L2)["lists"]["now"] == ["c"] and state.merge(L2, L1)["lists"]["now"] == ["c"])
 ok("S18 lists: an episode sits in one list only; junk dropped", state.clean({"lists": {"now": ["a", "a", 5], "back": ["a", "d"], "at": 1}})["lists"] == {"now": ["a"], "back": ["d"], "at": 1})
 ok("S19 lists: merging places doesn't touch the lists", state.merge({"p": {"x": {"t": 1, "at": 99}}}, L1)["lists"]["now"] == ["a", "b"])
+
+# V1.4: listening minutes for the fire balance
+P1 = {"pts": {"iphone": {"2026-12-06": {"g": 600, "f": 0}}}}; P2 = {"pts": {"iphone": {"2026-12-06": {"g": 300, "f": 60}}, "mac": {"2026-12-06": {"g": 120, "f": 0}}}}
+m = state.merge(P1, P2)["pts"]
+ok("S20 fire minutes: the bigger count per device and day wins; devices add up", m["iphone"]["2026-12-06"] == {"g": 600, "f": 60} and m["mac"]["2026-12-06"]["g"] == 120, m)
+ok("S21 fire minutes: junk dropped (bad device name, bad date, impossible seconds)", state.clean({"pts": {"bad dev!": {"2026-12-06": {"g": 1}}, "ok": {"x": {"g": 1}, "2026-12-06": {"g": 999999}}}})["pts"] == {}, state.clean({"pts": {"bad dev!": {"2026-12-06": {"g": 1}}}}))
 
 # the server, with a fake Jellyfin: key "good-A" belongs to user-A
 server.H.check = staticmethod(lambda k: {"good-A": "user-A", "good-B": "user-B"}.get(k))
