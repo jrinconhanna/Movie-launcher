@@ -72,6 +72,15 @@ with sync_playwright() as p:
     pg.mouse.move(10, 10)
     rr = pg.locator("#rfnowbox .rfrow").first.bounding_box(); pg.mouse.move(rr["x"] + 200, rr["y"] + 20); pg.mouse.down(); pg.wait_for_timeout(400); pg.mouse.up(); pg.wait_for_timeout(300)
     rec("F10 hold and let go in place: nothing moves", pg.evaluate(NOWT) == n0, pg.evaluate(NOWT))
+    # 6 Dec (Javier): an amber line shows where it will land while dragging
+    a = pg.locator("#rfbacklist .rfrow").first.bounding_box(); t = pg.locator("#rfnowbox .rfrow").nth(1).bounding_box()
+    pg.mouse.move(a["x"] + 200, a["y"] + a["height"] / 2); pg.mouse.down(); pg.mouse.move(a["x"] + 200, a["y"] + 30, steps=4); pg.mouse.move(t["x"] + 200, t["y"] + t["height"] / 2, steps=8); pg.wait_for_timeout(150)
+    ln = pg.evaluate("(()=>{var l=document.getElementById('rfline');return {on:!l.hidden,top:l.getBoundingClientRect().top|0,c:getComputedStyle(l).backgroundColor}})()")
+    rec("F24 while dragging, an amber line shows where it will land (above the row it goes before)", ln["on"] and abs(ln["top"] - int(t["y"])) <= 4 and ln["c"] == "rgb(242, 178, 51)", [ln, t["y"]])
+    pg.mouse.move(5, 5, steps=4); pg.wait_for_timeout(100)
+    rec("F25 outside a list: no line", pg.evaluate("document.getElementById('rfline').hidden"))
+    pg.mouse.up(); pg.wait_for_timeout(300)
+    rec("F26 let go outside a list: nothing moved, the line is gone", pg.evaluate("document.getElementById('rfline').hidden") and pg.evaluate(NOWT)[:1] == ["497d58c6"])
     # title opens the description, doesn't play
     pg.wait_for_timeout(500); pg.locator("#rfnowbox .rfrow .rftt").first.click(); pg.wait_for_timeout(300)
     d = pg.evaluate("[document.querySelector('#rfnowbox .rfrow').textContent, !!document.getElementById('radioAudio') && !!document.getElementById('radioAudio').src]")
@@ -95,6 +104,12 @@ with sync_playwright() as p:
     pg.locator("#rffeed .rfrow").nth(10).locator(".rfq").click(); pg.wait_for_timeout(400)
     pg.locator("#rdf .rfnow").click(); pg.wait_for_timeout(300)
     rec("F17 → in All adds it to the end of Backlog", pg.evaluate(BACKT)[-1] == EPS[10]["id"][:8], pg.evaluate(BACKT))
+    # 6 Dec (Javier): opening a description keeps the row still (like Movies)
+    pg.locator("#rdf .rfall").click(); pg.wait_for_timeout(400)
+    POS = "(()=>{var r=document.querySelectorAll('#rffeed .rfrow')[5],t=r.getBoundingClientRect().top;return [(r.querySelector('.rfplay').getBoundingClientRect().top-t)|0,(r.querySelector('.rfq').getBoundingClientRect().top-t)|0,(r.querySelector('.rftt div').getBoundingClientRect().top-t)|0,r.querySelector('.rftt div').getBoundingClientRect().height|0]})()"
+    a0 = pg.evaluate(POS); pg.locator("#rffeed .rfrow").nth(5).locator(".rftt").click(); pg.wait_for_timeout(400); a1 = pg.evaluate(POS)
+    rec("F23 opening a description: picture, \u2192 and title stay where they were; the description opens below", a0 == a1 and "About" in pg.locator("#rffeed .rfrow").nth(5).inner_text(), [a0, a1])
+    pg.locator("#rdf .rfnow").click(); pg.wait_for_timeout(300)
     rec("F18 no page errors (staging)", not errs, errs)
     # another device changes the lists: shown when coming back
     ST["s"] = RS.merge(ST["s"], {"lists": {"now": [EPS[12]["id"]], "back": [], "at": int(time.time() * 1000) + 60000}})
