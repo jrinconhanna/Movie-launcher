@@ -26,7 +26,12 @@ with sync_playwright() as p:
     a = pg.evaluate(BAR)
     ok('T1 staging: the NOW WATCHING bar is pinned (sticky), 44px tall', a and a['pos'] == 'sticky' and a['h'] == 44, a)
     import radiofounders_kit as K
-    rp, re_ = K.go(b, "?staging", seed=K.SEED); rh = rp.evaluate(RH); rp.close()
+    rp, re_ = K.go(b, "?staging", seed=K.SEED); rh = rp.evaluate(RH)
+    H = "(()=>{var sc=document.querySelector('#rdf .rfscroll'),h=sc.querySelector('.rhhdr'),r=h.getBoundingClientRect(),t=h.querySelector('.rhtv span').getBoundingClientRect(),c=getComputedStyle(h);return {pos:c.position,top:Math.round(r.top),bot:Math.round(r.bottom),tvb:Math.round(t.bottom),sh:c.boxShadow,st:sc.scrollTop}})()"
+    rp.set_viewport_size({'width': 390, 'height': 420}); rp.wait_for_timeout(300); rp.evaluate("document.querySelector('#rdf .rfscroll').scrollTop=400"); rp.wait_for_timeout(400); hs = rp.evaluate(H)
+    ok('T10 Radio: after scrolling the NOW LISTENING header stays at the top, the round TV button whole inside it with room under it (not cut)', hs['pos'] == 'sticky' and hs['st'] > 100 and hs['tvb'] <= hs['bot'] - 8, hs)
+    ok('T11 Radio: a hairline under the header once scrolled, like Watching', '42, 42, 45' in hs['sh'], hs)
+    ok('T12 no page errors on Radio', not re_, re_); rp.close()
     ok('T2 lined up with the Radio header: same title size and spacing, same left edge, round button at the same right edge (height: see T9, the test page has an extra line above Watching that the phone hides)', rh and a['fs'] == rh['fs'] and a['ls'] == rh['ls'] and abs(a['tx'] - rh['tx']) <= 1 and abs(a['rr'] - rh['rr']) <= 1, [a, rh])
     pg.close(); pg, e = page(b, "?staging")
     pg.mouse.wheel(0, 900); pg.wait_for_timeout(500)
