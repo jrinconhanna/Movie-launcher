@@ -77,7 +77,7 @@ with sync_playwright() as p:
     rows = pg.evaluate("[...document.querySelectorAll('#ptpop .ptr')].map(r=>r.textContent)")
     wk = pg.evaluate("window.__pt.week()")
     rec("P18 tap the chip: 'This week' with Growth, Growth-fun and Fun in minutes", pg.locator("#ptpop b").inner_text() == "This week" and rows == ["Growth%d min" % wk["g"], "Growth-fun5 min", "Fun3 min"], [rows, wk])
-    pos = pg.evaluate("(()=>{var b=document.querySelector('#ptpop .ptp').getBoundingClientRect(),l=document.querySelector('.nowlbl.pt37').getBoundingClientRect();return [Math.round(b.left-window.__ptx),Math.round(b.top-l.bottom)]})()".replace('window.__ptx', str(box[0]-20)))
+    pos = pg.evaluate("(()=>{var b=document.querySelector('#ptpop .ptp').getBoundingClientRect(),le=document.querySelector('.nowlbl.pt37'),l=le.getBoundingClientRect();return [Math.round(b.left-window.__ptx),Math.round(b.top-l.bottom+parseFloat(getComputedStyle(le).paddingBottom))]})()".replace('window.__ptx', str(box[0]-20)))
     rec("P22 the popup opens right under the chip, from the chip's left edge or moved left to fit the screen (V-Fix1)", pos[0] <= 2 and 0 <= pos[1] <= 16, pos)
     fit = pg.evaluate("(()=>{var b=document.querySelector('#ptpop .ptp').getBoundingClientRect();return [Math.round(b.left),Math.round(b.right),window.innerWidth]})()")
     rec("P30 the popup stays fully on screen (fix 4 Dec: it ran off the right edge on the iPhone)", fit[0] >= 12 and fit[1] <= fit[2] - 12, fit)

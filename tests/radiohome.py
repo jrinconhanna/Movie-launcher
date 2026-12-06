@@ -59,10 +59,11 @@ with K.sync_playwright() as p:
     rec("H21 a new device: my lists on Whatbox stay; the starred are not moved over them", K.ST["s"]["lists"]["now"] == ["g5"] and K.ST["s"]["lists"]["back"] == ["g6"], K.ST["s"]["lists"])
     pg.close()
     # 6 Dec (Javier): the Radio header matches the Watching header: same type, chip, spacing, button place, gap to the card
+    # (6 Dec 23:3x: y is where the content starts, so the pinned Watching bar's own padding (V3-Fix2 item 5) doesn't count)
     pg, errs = K.go(b, "?staging", seed=K.SEED, fresh=True)
-    M = """(()=>{function m(e,ps){var r=e.getBoundingClientRect(),c=getComputedStyle(e,ps||null);return {x:Math.round(r.x),y:Math.round(r.y),r:Math.round(r.right),fs:c.fontSize,fw:c.fontWeight,ls:c.letterSpacing,lh:c.lineHeight,pd:c.padding,col:c.color,bd:c.borderTopColor,bg:c.backgroundColor}}
-      var o=document.getElementById('rdf');if(!o.hidden)return {lab:m(o.querySelector('header > div')),chip:m(o.querySelector('.rhfire')),tv:m(o.querySelector('.rhtv span')),card:m(o.querySelector('.rhhero'))};
-      var l=document.querySelector('.nowlbl.nwtl');return {lab:m(l),chip:m(l,'::after'),tv:m(l.querySelector('.rdc')),card:m(document.querySelector('.nowc'))}})()"""
+    M = """(()=>{function m(e,ps,pt){var r=e.getBoundingClientRect(),c=getComputedStyle(e,ps||null);return {x:Math.round(r.x),y:Math.round(r.y+(pt?parseFloat(c.paddingTop||0):0)),r:Math.round(r.right),fs:c.fontSize,fw:c.fontWeight,ls:c.letterSpacing,lh:c.lineHeight,pd:c.padding,col:c.color,bd:c.borderTopColor,bg:c.backgroundColor}}
+      var o=document.getElementById('rdf');if(!o.hidden)return {lab:m(o.querySelector('header > div'),null,1),chip:m(o.querySelector('.rhfire')),tv:m(o.querySelector('.rhtv span')),card:m(o.querySelector('.rhhero'))};
+      var l=document.querySelector('.nowlbl.nwtl');return {lab:m(l,null,1),chip:m(l,'::after'),tv:m(l.querySelector('.rdc')),card:m(document.querySelector('.nowc'))}})()"""
     r = pg.evaluate(M); pg.evaluate("document.querySelector('#rdf .rhtv').click()"); pg.wait_for_timeout(500)
     pg.add_style_tag(content=".conn{display:none!important}"); pg.wait_for_timeout(200); w = pg.evaluate(M)  # the Trakt line is hidden on my phone (connected)
     same = lambda a, b, ks: all(r[a][k] == w[b][k] for k in ks)
