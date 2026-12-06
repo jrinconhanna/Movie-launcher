@@ -1,0 +1,44 @@
+# Shared test kit for the Radio checks (V1.4): fake Whatbox (list, state with the real merge), fake audio with byte ranges.
+import http.server, socketserver, threading, os, sys, json, struct
+from playwright.sync_api import sync_playwright
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'radio')); import state as RS
+class Q(http.server.SimpleHTTPRequestHandler):
+    def __init__(s, *a, **k): super().__init__(*a, directory=ROOT, **k)
+    def log_message(s, *a): pass
+srv = socketserver.TCPServer(("127.0.0.1", 0), Q); P = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+STAR = [("497d58c6-ad43-11f0-864d-bff3f4ddb337", "#403 How Jensen Works", "2025-10-20", 3300), ("aef7de2c-81d5-11f0-8fa2-a3b724b9d80b", "#399 How Elon Works", "2025-08-25", 5580),
+        ("27066cd2-b92e-11f0-9dc5-9381e59b6094", "#404 How Larry Ellison Thinks", "2025-11-04", 3720), ("a190e8b0-70db-11f0-a7ce-4378a1959ae3", "#397 Jiro Ono", "2025-08-04", 2460),
+        ("529f4e80-f26e-11f0-8916-431f4182f962", "The Singular Life of Rick Rubin", "2026-01-16", 4800), ("cbf381ac-82bb-4a57-8ce7-89867034c49d", "#328 Tom Murphy", "2023-11-22", 2520)]
+EPS = [{"id": a, "t": t, "d": d, "len": l, "desc": "About " + t, "mp3": "https://audio.test/%s.mp3" % a[:8]} for a, t, d, l in STAR] + [{"id": "g%d" % i, "t": "#%d Episode %d" % (i, i), "d": "2024-%02d-01" % (1 + i % 12), "len": 1800, "desc": "x", "mp3": "https://audio.test/ep%d.mp3" % i} for i in range(20, 0, -1)]
+LIST = json.dumps({"show": "Founders", "cover": "https://img.test/founders.jpg", "fetched": "2026-12-06T20:00:00Z", "count": len(EPS), "episodes": EPS})
+SEED = None
+def wav(sec=60, rate=8000):
+    n = sec * rate; return b"RIFF" + struct.pack("<I", 36 + n) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate, 1, 8) + b"data" + struct.pack("<I", n) + b"\x80" * n
+WAV = wav()
+PNG = bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082")
+def audio_route(r):
+    rg = r.request.headers.get("range")
+    if not rg: return r.fulfill(status=200, content_type="audio/wav", body=WAV, headers={"Accept-Ranges": "bytes"})
+    a, _, z = rg.replace("bytes=", "").partition("-"); a = int(a or 0); z = int(z) if z else len(WAV) - 1
+    r.fulfill(status=206, content_type="audio/wav", body=WAV[a:z + 1], headers={"Accept-Ranges": "bytes", "Content-Range": "bytes %d-%d/%d" % (a, z, len(WAV))})
+ST = {"s": RS.empty(), "puts": []}
+def state_route(r):
+    q = r.request
+    if q.method == "OPTIONS": return r.fulfill(status=204, body="")
+    if q.headers.get("x-emby-token") != "tok-J": return r.fulfill(status=401, body="{}")
+    if q.method == "PUT": ST["puts"].append(json.loads(q.post_data)); ST["s"] = RS.merge(ST["s"], json.loads(q.post_data))
+    r.fulfill(status=200, content_type="application/json", body=json.dumps(ST["s"]))
+def go(b, q="?staging", seed=None, fresh=False):
+    if seed is not None: ST["s"] = RS.merge(RS.empty(), seed)
+    else: ST["s"] = RS.empty()
+    pg = b.new_page(viewport={"width": 390, "height": 844}, has_touch=True); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("**/jellyfin.test/**", lambda r: r.abort())
+    pg.route("**/radio.comfypigeon.box.ca/state", state_route)
+    pg.route("**/radio.comfypigeon.box.ca/founders.json", lambda r: r.fulfill(status=200, content_type="application/json", body=LIST))
+    pg.route("**/audio.test/**", audio_route); pg.route("**/img.test/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
+    if fresh: pg.add_init_script("if(!sessionStorage.getItem('fr')){localStorage.removeItem('radiost');localStorage.removeItem('radiodirty');sessionStorage.setItem('fr','1')}")
+    pg.add_init_script("localStorage.setItem('ff-profile','javier');localStorage.setItem('jf_s', JSON.stringify({srv:'https://jellyfin.test',token:'tok-J',name:'javier'}));")
+    pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(2500)
+    pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1800); return pg, errs

@@ -46,7 +46,9 @@ with sync_playwright() as p:
         pg.route("**/audio.test/**", audio_route)
         pg.add_init_script("localStorage.setItem('ff-profile','javier');localStorage.setItem('jf_s', JSON.stringify({srv:'https://jellyfin.test',token:'tok-J',name:'javier'}));")
         pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(2500)
-        pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1800); return pg, errs
+        pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1800)
+        if q == "?staging": pg.evaluate("document.querySelector('#rdf .rhcover').click()"); pg.wait_for_timeout(400)  # V1.4: Radio home first; its cover opens Founders
+        return pg, errs
     pg, errs = go()
     rec("F1 staging: Radio opens the Founders screen (not the test sheet)", pg.evaluate("!!document.getElementById('rdf') && !document.getElementById('rdf').hidden && !document.getElementById('rdtest') && document.querySelector('#rdf h1').textContent==='Founders'"))
     rec("F2 my 6 starred moved over: Now = Jensen, Elon, Ellison; Backlog = Jiro, Rubin, Murphy", pg.evaluate(NOWT) == ["497d58c6", "aef7de2c", "27066cd2"] and pg.evaluate(BACKT) == ["a190e8b0", "529f4e80", "cbf381ac"], [pg.evaluate(NOWT), pg.evaluate(BACKT)])
@@ -121,8 +123,8 @@ with sync_playwright() as p:
     rec("F28 scrolled down in All: the chips stay pinned under the one-line bar, on the page background", abs(ch[0] - ch[1] - 50) <= 1 and ch[2] == "rgb(10, 10, 10)", ch)
     rec("F29 once the Founders card scrolls away, a one-line bar shows \u2039 Founders \u00b7 Tech at the top (mockup B)", hb["show"] and hb["top"] == 0 and hb["h"] == 50 and hb["t"] == "FoundersTech", hb)
     pg.evaluate("document.querySelector('#rfbar1 .rfback').click()"); pg.wait_for_timeout(200)
-    rec("F30 its \u2039 closes Radio", pg.evaluate("document.getElementById('rdf').hidden"))
-    pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(600)
+    rec("F30 its \u2039 goes back to Radio home (V1.4 staging)", pg.evaluate("!!document.querySelector('#rdf .rhcover') && !document.getElementById('rfbar1').classList.contains('show')"))
+    pg.evaluate("document.querySelector('#rdf .rhcover').click()"); pg.wait_for_timeout(500)
     pg.evaluate("document.querySelector('#rdf .rfscroll').scrollTop=0"); pg.wait_for_timeout(300)
     rec("F31 back at the top: the one-line bar hides again", not pg.evaluate("document.getElementById('rfbar1').classList.contains('show')"))
     pg.locator("#rdf .rfnow").click(); pg.wait_for_timeout(300)
@@ -132,7 +134,7 @@ with sync_playwright() as p:
     pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(1500)
     rec("F19 lists changed on the Mac: coming back shows them", pg.evaluate(NOWT) == [EPS[12]["id"][:8]] and pg.evaluate(BACKT) == [], [pg.evaluate(NOWT), pg.evaluate(BACKT)])
     pg.locator("#rdf .rfscroll .rfback").click(); pg.wait_for_timeout(300)
-    rec("F20 ‹ closes Radio", pg.evaluate("document.getElementById('rdf').hidden"))
+    rec("F20 ‹ goes back to Radio home (V1.4 staging)", pg.evaluate("!document.getElementById('rdf').hidden && !!document.querySelector('#rdf .rhcover')"))
     pg.close()
     pg, errs = go("")
     rec("F21 live (V1.3 live 6 Dec): Radio opens the Founders screen", pg.evaluate("!!document.getElementById('rdf') && !document.getElementById('rdf').hidden && !document.getElementById('rdtest')"))
