@@ -3,4 +3,7 @@
 D="$HOME/radio"
 P=$(cat "$D/port" 2>/dev/null)
 [ -n "$P" ] || { P=$(shuf -i 10000-32767 -n 1); echo "$P" > "$D/port"; }
-pgrep -f "[r]adio/server.py" >/dev/null || setsid nohup python3 "$D/server.py" "$P" >> "$D/server.log" 2>&1 < /dev/null &
+if ! pgrep -f "[r]adio/server.py" >/dev/null; then
+  nohup setsid python3 "$D/server.py" "$P" >> "$D/server.log" 2>&1 < /dev/null &
+fi
+exit 0
