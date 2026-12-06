@@ -111,6 +111,12 @@ with sync_playwright() as p:
     rec("F23 opening a description: picture, \u2192 and title stay where they were; the description opens below", a0 == a1 and "About" in pg.locator("#rffeed .rfrow").nth(5).inner_text(), [a0, a1])
     rec("F27 a long title shows in full on up to 3 lines, the same open or closed", a0[3] > 30 and a0[3] < 56 and a1[3] == a0[3], [a0[3], a1[3]])
     pg.locator("#rdf .rfnow").click(); pg.wait_for_timeout(300)
+    # 6 Dec (Javier): the chips stay at the top when scrolling
+    pg.locator("#rdf .rfall").click(); pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('#rdf .rfscroll').scrollTop=1500"); pg.wait_for_timeout(200)
+    ch = pg.evaluate("(()=>{var n=document.querySelector('#rdf .rfchips').getBoundingClientRect(),s=document.querySelector('#rdf .rfscroll').getBoundingClientRect();return [n.top|0,s.top|0,getComputedStyle(document.querySelector('#rdf .rfchips')).backgroundColor]})()")
+    rec("F28 scrolled down in All: the Now / All chips stay pinned at the top, on the page background", abs(ch[0] - ch[1]) <= 1 and ch[2] == "rgb(10, 10, 10)", ch)
+    pg.evaluate("document.querySelector('#rdf .rfscroll').scrollTop=0"); pg.locator("#rdf .rfnow").click(); pg.wait_for_timeout(300)
     rec("F18 no page errors (staging)", not errs, errs)
     # another device changes the lists: shown when coming back
     ST["s"] = RS.merge(ST["s"], {"lists": {"now": [EPS[12]["id"]], "back": [], "at": int(time.time() * 1000) + 60000}})
