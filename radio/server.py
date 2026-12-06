@@ -29,11 +29,18 @@ def who_is(key):
     hit = _who.get(h)
     if hit and time.time() - hit[1] < 600:
         return hit[0]
-    try:
-        req = urllib.request.Request(JELLYFIN + "/Users/Me", headers={"X-Emby-Token": key})
-        uid = json.loads(urllib.request.urlopen(req, timeout=10).read()).get("Id")
-    except Exception:
-        uid = None
+    uid = None
+    # the same header the app uses (newer Jellyfin turns the old X-Emby-Token header off), then the old one
+    for h in ({"Authorization": 'MediaBrowser Client="FamiFlix Radio", Device="Whatbox", DeviceId="radio", Version="1", Token="%s"' % key.replace('"', '')},
+              {"X-Emby-Token": key}):
+        try:
+            req = urllib.request.Request(JELLYFIN + "/Users/Me", headers=h)
+            uid = json.loads(urllib.request.urlopen(req, timeout=10).read()).get("Id")
+        except Exception as e:
+            print("jellyfin check:", list(h)[0], getattr(e, "code", e), flush=True)
+            uid = None
+        if uid:
+            break
     if uid:
         _who[h] = (uid, time.time())
     return uid
