@@ -62,5 +62,7 @@ jobs:
             echo "--- /state without a key (should be 401): $(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$P/state")"
             echo "--- /state with a wrong key, checked with Jellyfin (should be 401): $(curl -s -o /dev/null -w "%{http_code}" -H "X-Emby-Token: not-a-real-key" "http://127.0.0.1:$P/state")"
             echo "--- can Whatbox reach Jellyfin: $(curl -s -o /dev/null -w "%{http_code}" https://jellyfin.comfypigeon.box.ca/System/Info/Public)"
+            echo "--- preflight from FamiFlix (should be 204 + allow headers):"; curl -s -o /dev/null -D- -X OPTIONS -H "Origin: https://jrinconhanna.github.io" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: x-emby-token" "https://radio.comfypigeon.box.ca/state" | tr -d "\r" | grep -i "HTTP/\|access-control"
+            echo "--- server log (last 25 lines):"; tail -25 ~/radio/server.log 2>/dev/null
             rm -f /tmp/radio-check.json'
           rm -f ~/.ssh/whatbox
