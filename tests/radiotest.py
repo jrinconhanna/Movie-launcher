@@ -1,10 +1,12 @@
 # layer: e2e
 # Podcasts V1.1 spike (staging 6 Dec): the 📻 Radio button on ?staging opens a bare Radio test. The Founders list comes
 # from Whatbox (faked here), a tap plays one episode in its own audio element with lock-screen info; live still says
-# "coming soon"; Chrissi has no Radio button. The real checks (locked iPhone, mobile data) are Javier's, by hand.
-import http.server, socketserver, threading, os, time, json, struct
+# "coming soon"; Chrissi has no Radio button.
+# V1.2 (6 Dec): places and played marks saved to Whatbox (faked here with the real merge) with my Jellyfin key; resume 2 s before; played at the end. The real checks (locked iPhone, mobile data) are Javier's, by hand.
+import http.server, socketserver, threading, os, sys, time, json, struct
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'radio')); import state as RS  # the real merge Whatbox uses
 class Q(http.server.SimpleHTTPRequestHandler):
     def __init__(s, *a, **k): super().__init__(*a, directory=ROOT, **k)
     def log_message(s, *a): pass
@@ -17,13 +19,18 @@ LIST = json.dumps({"show": "Founders", "cover": None, "fetched": "2026-12-06T11:
 def wav(sec=20, rate=8000):
     n = sec * rate; return b"RIFF" + struct.pack("<I", 36 + n) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate, 1, 8) + b"data" + struct.pack("<I", n) + b"\x80" * n
 WAV = wav()
+def audio_route(r):  # serves the test audio with byte ranges, like a real podcast host, so it can seek
+    rg = r.request.headers.get("range")
+    if not rg: return r.fulfill(status=200, content_type="audio/wav", body=WAV, headers={"Accept-Ranges": "bytes"})
+    a, _, z = rg.replace("bytes=", "").partition("-"); a = int(a or 0); z = int(z) if z else len(WAV) - 1
+    r.fulfill(status=206, content_type="audio/wav", body=WAV[a:z + 1], headers={"Accept-Ranges": "bytes", "Content-Range": "bytes %d-%d/%d" % (a, z, len(WAV))})
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
     def go(q="?staging", who="javier", down=False):
         pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.route("**/api.trakt.tv/**", lambda r: r.abort())
         pg.route("**/radio.comfypigeon.box.ca/**", (lambda r: r.fulfill(status=503, body="no")) if down else (lambda r: r.fulfill(status=200, content_type="application/json", body=LIST)))
-        pg.route("**/audio.test/**", lambda r: r.fulfill(status=200, content_type="audio/wav", body=WAV))
+        pg.route("**/audio.test/**", audio_route)
         pg.add_init_script("localStorage.setItem('ff-profile','%s');localStorage.removeItem('radiolog');" % who)
         pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3000); return pg, errs
     pg, errs = go()
@@ -60,5 +67,50 @@ with sync_playwright() as p:
     pg, errs = go(who="chrissi")
     rec("R16 Chrissi (staging): no Radio button", not pg.evaluate("!!document.querySelector('.nowlbl .rdc')"))
     rec("R17 no page errors (Chrissi)", not errs, errs); pg.close()
+    # V1.2: saving, resume, played at the end (fake Whatbox /state using the real merge)
+    ST = {"s": RS.empty(), "puts": [], "refuse": False}
+    def state_route(r):
+        q = r.request
+        if q.method == "OPTIONS": return r.fulfill(status=204, body="")
+        if q.headers.get("x-emby-token") != "tok-J" or ST["refuse"]: return r.fulfill(status=401, content_type="application/json", body='{"error":"not signed in"}')
+        if q.method == "PUT": ST["puts"].append(json.loads(q.post_data)); ST["s"] = RS.merge(ST["s"], json.loads(q.post_data))
+        r.fulfill(status=200, content_type="application/json", body=json.dumps(ST["s"]))
+    def go2(key=True):
+        pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("**/jellyfin.test/**", lambda r: r.abort())
+        pg.route("**/radio.comfypigeon.box.ca/state", state_route)
+        pg.route("**/radio.comfypigeon.box.ca/founders.json", lambda r: r.fulfill(status=200, content_type="application/json", body=LIST))
+        pg.route("**/audio.test/**", audio_route)
+        pg.add_init_script("localStorage.setItem('ff-profile','javier');" + ("localStorage.setItem('jf_s', JSON.stringify({srv:'https://jellyfin.test',token:'tok-J',name:'javier'}));" if key else "localStorage.removeItem('jf_s');"))
+        pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_timeout(2500)
+        pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1500); return pg, errs
+    TAP = "i=>document.querySelectorAll('#rdtest .rde')[i].click()"
+    pg, errs = go2()
+    pg.evaluate(TAP, 1); pg.wait_for_timeout(2500); pg.evaluate("document.getElementById('rdpp').click()"); pg.wait_for_timeout(800)
+    last = ST["puts"][-1] if ST["puts"] else {}
+    rec("R18 pausing saves my place to Whatbox with my Jellyfin key", bool(ST["puts"]) and "g464" in last.get("p", {}) and last["p"]["g464"]["t"] > 0.5, last)
+    pg.close()
+    ST["s"] = RS.merge(ST["s"], {"p": {"g463": {"t": 12.0, "at": int(time.time() * 1000)}}, "played": {}})
+    pg, errs = go2()
+    pg.evaluate(TAP, 2); pg.wait_for_timeout(2500)
+    t = pg.evaluate("document.getElementById('radioAudio').currentTime")
+    rec("R19 reopened on another device: it resumes 2 s before where I stopped (12 s -> 10 s)", 9.9 <= t <= 12.6, t)
+    pg.evaluate("(()=>{var a=document.getElementById('radioAudio');a.currentTime=a.duration-2})()"); pg.wait_for_timeout(3500)
+    e = pg.evaluate("({paused:document.getElementById('radioAudio').paused,src:document.getElementById('radioAudio').src,log:document.getElementById('rdlog').textContent})")
+    rec("R20 played to the very end: marked played on Whatbox", ST["s"]["played"].get("g463", {}).get("on") is True, ST["s"]["played"])
+    rec("R21 it stops at the end; nothing else plays", e["paused"] and e["src"].endswith("ep463.mp3") and "stopped at the end" in e["log"], e)
+    rec("R22 no page errors (saving)", not errs, errs); pg.close()
+    ST["refuse"] = True
+    pg, errs = go2()
+    pg.evaluate(TAP, 3); pg.wait_for_timeout(2500); pg.evaluate("document.getElementById('rdpp').click()"); pg.wait_for_timeout(800)
+    k = pg.evaluate("[JSON.parse(localStorage.getItem('radiodirty')), JSON.parse(localStorage.getItem('radiost')).p.g462]")
+    rec("R23 Whatbox refuses: the place is kept on this phone, marked to send", k[0] is True and bool(k[1]) and k[1]["t"] > 0.5, k)
+    ST["refuse"] = False; pg.reload(); pg.wait_for_timeout(2500); pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(2000)
+    rec("R24 next time Whatbox answers, the kept place is sent", "g462" in ST["s"]["p"] and pg.evaluate("JSON.parse(localStorage.getItem('radiodirty'))") is False, list(ST["s"]["p"].keys()))
+    pg.close()
+    pg, errs2 = go2(key=False); n1 = len(ST["puts"])
+    pg.evaluate(TAP, 4); pg.wait_for_timeout(2500); pg.evaluate("document.getElementById('rdpp').click()"); pg.wait_for_timeout(800)
+    rec("R25 not signed in to Jellyfin: nothing is sent, the place stays on this phone", len(ST["puts"]) == n1 and pg.evaluate("!!JSON.parse(localStorage.getItem('radiost')).p.g461"))
+    rec("R26 no page errors (refused, not signed in)", not errs and not errs2, errs + errs2); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))

@@ -35,6 +35,21 @@
      ne = next episode {s, e, sn (season size, 0 if unknown), sw (watched in that season)}; seasons = the show's episode list by season (eps/<tmdb>.json); lw = watched in that season from the live Trakt list. */
   function seasonSize(ne, seasons) { if (!ne) return 0; if (ne.sn) return ne.sn; var L = seasons && seasons[ne.s]; return L && L.length ? L.length : 0; }
   function seasonCount(ne, seasons, lw) { var of = seasonSize(ne, seasons); if (!of) return null; return { n: Math.min(Math.max(ne.sw || 0, lw || 0), of), of: of }; }
-  var api = { seasonSize: seasonSize, seasonCount: seasonCount, PROFILES: PROFILES, DEVICE_KEYS: DEVICE_KEYS, profOk: profOk, profKey: profKey, profSees: profSees, PT0: PT0, PTG: PTG, ptGrp: ptGrp, ptRate: ptRate, ptDay: ptDay, ptFix: ptFix, ptSum: ptSum, ptBal: ptBal, ptWeekRange: ptWeekRange, ptWeek: ptWeek, ptAddTo: ptAddTo, ptMergeInto: ptMergeInto, ptCount: ptCount };
+  /* Radio (Podcasts V1.2, 6 Dec): where I stopped in each Founders episode and which ones I played.
+     State shape (same as radio/state.py on Whatbox): { p: { id: { t: seconds, at: ms } }, played: { id: { on: bool, at: ms } } }; newest save per episode wins. */
+  var RD_BACK = 2, RD_END = 3;
+  function rdEmpty() { return { p: {}, played: {} }; }
+  function rdMerge(a, b) { a = a || rdEmpty(); b = b || rdEmpty(); var o = rdEmpty(); ['p', 'played'].forEach(function (k) { var A = a[k] || {}, B = b[k] || {}; Object.keys(A).concat(Object.keys(B)).forEach(function (id) { var x = A[id], y = B[id]; o[k][id] = !y || (x && x.at >= y.at) ? x : y; }); }); return o; }
+  /* played = reaching the last 3 s of the length the phone hears (Megaphone adds ads, so not the feed's length) */
+  function rdAtEnd(t, dur) { return dur > 0 && isFinite(dur) && t >= dur - RD_END; }
+  /* resume 2 s before where I stopped (like movies); played, or stopped in the last 3 s: start again from 0 */
+  function rdResume(st, id, dur) { var pl = st && st.played && st.played[id], p = st && st.p && st.p[id]; if (pl && pl.on) return 0; if (!p || !(p.t > 0)) return 0; if (dur && rdAtEnd(p.t, dur)) return 0; return Math.max(0, p.t - RD_BACK); }
+  function rdSetPos(st, id, t, now) { st = st || rdEmpty(); st.p[id] = { t: Math.round(t * 10) / 10, at: now }; return st; }
+  function rdSetPlayed(st, id, on, now) { st = st || rdEmpty(); st.played[id] = { on: !!on, at: now }; if (on) st.p[id] = { t: 0, at: now }; return st; }
+  /* what a row says: played, or where I'd resume (from 5 s in), or nothing */
+  function rdLabel(st, id, mmss) { var pl = st && st.played && st.played[id], p = st && st.p && st.p[id]; if (pl && pl.on) return '✓ played'; if (p && p.t >= 5) return 'resume at ' + mmss(Math.max(0, p.t - RD_BACK)); return ''; }
+  /* the episode I was last in the middle of (not played), for the play bar */
+  function rdLast(st) { var best = null; Object.keys((st && st.p) || {}).forEach(function (id) { var p = st.p[id], pl = st.played && st.played[id]; if (p.t >= 5 && !(pl && pl.on) && (!best || p.at > best.at)) best = { id: id, t: p.t, at: p.at }; }); return best; }
+  var api = { rdEmpty: rdEmpty, rdMerge: rdMerge, rdAtEnd: rdAtEnd, rdResume: rdResume, rdSetPos: rdSetPos, rdSetPlayed: rdSetPlayed, rdLabel: rdLabel, rdLast: rdLast, seasonSize: seasonSize, seasonCount: seasonCount, PROFILES: PROFILES, DEVICE_KEYS: DEVICE_KEYS, profOk: profOk, profKey: profKey, profSees: profSees, PT0: PT0, PTG: PTG, ptGrp: ptGrp, ptRate: ptRate, ptDay: ptDay, ptFix: ptFix, ptSum: ptSum, ptBal: ptBal, ptWeekRange: ptWeekRange, ptWeek: ptWeek, ptAddTo: ptAddTo, ptMergeInto: ptMergeInto, ptCount: ptCount };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FFLogic = api;
 })(typeof window !== 'undefined' ? window : this);

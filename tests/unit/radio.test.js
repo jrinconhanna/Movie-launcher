@@ -1,0 +1,42 @@
+// layer: unit
+// Podcasts V1.2 (6 Dec): resume, played at the very end, newest save wins, what a row says.
+const test = require('node:test'), assert = require('node:assert/strict'), L = require('../../logic.js');
+const mm = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+test('U1 resumes 2 s before where I stopped (like movies)', () => {
+  assert.equal(L.rdResume({ p: { e: { t: 372, at: 1 } }, played: {} }, 'e', 3600), 370);
+});
+test('U2 never before 0; never started: from 0', () => {
+  assert.equal(L.rdResume({ p: { e: { t: 1, at: 1 } }, played: {} }, 'e', 3600), 0);
+  assert.equal(L.rdResume(L.rdEmpty(), 'x', 3600), 0);
+});
+test('U3 played, or stopped in the last 3 s: starts again from 0', () => {
+  assert.equal(L.rdResume({ p: { e: { t: 900, at: 1 } }, played: { e: { on: true, at: 2 } } }, 'e', 3600), 0);
+  assert.equal(L.rdResume({ p: { e: { t: 3598, at: 1 } }, played: {} }, 'e', 3600), 0);
+});
+test('U4 played = the last 3 s of the length the phone hears (ads included), not before', () => {
+  assert.equal(L.rdAtEnd(3597, 3600), true);
+  assert.equal(L.rdAtEnd(3596, 3600), false);
+  assert.equal(L.rdAtEnd(100, NaN), false);
+  assert.equal(L.rdAtEnd(100, 0), false);
+});
+test('U5 newest save wins per episode, in either order', () => {
+  const a = { p: { e1: { t: 10, at: 1 }, e2: { t: 50, at: 9 } }, played: {} }, b = { p: { e1: { t: 99, at: 5 }, e2: { t: 70, at: 3 } }, played: { e3: { on: true, at: 4 } } };
+  const m = L.rdMerge(a, b);
+  assert.equal(m.p.e1.t, 99); assert.equal(m.p.e2.t, 50); assert.equal(m.played.e3.on, true);
+  assert.deepEqual(L.rdMerge(b, a), m);
+});
+test('U6 marking played puts the place back to 0', () => {
+  const s = L.rdSetPlayed(L.rdSetPos(L.rdEmpty(), 'e', 1200, 1), 'e', true, 2);
+  assert.deepEqual(s.p.e, { t: 0, at: 2 }); assert.equal(s.played.e.on, true);
+});
+test('U7 a row says played, or where it resumes (from 5 s in), or nothing', () => {
+  const s = { p: { a: { t: 752, at: 1 }, b: { t: 3, at: 1 } }, played: { c: { on: true, at: 1 } } };
+  assert.equal(L.rdLabel(s, 'a', mm), 'resume at 12:30');
+  assert.equal(L.rdLabel(s, 'b', mm), '');
+  assert.equal(L.rdLabel(s, 'c', mm), '✓ played');
+});
+test('U8 the play bar picks the episode I was last in the middle of, never a played one', () => {
+  const s = { p: { a: { t: 300, at: 5 }, b: { t: 900, at: 9 }, c: { t: 2, at: 20 } }, played: { b: { on: true, at: 9 } } };
+  assert.deepEqual(L.rdLast(s), { id: 'a', t: 300, at: 5 });
+  assert.equal(L.rdLast(L.rdEmpty()), null);
+});
