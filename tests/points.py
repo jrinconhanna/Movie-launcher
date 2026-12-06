@@ -88,7 +88,7 @@ with sync_playwright() as p:
     rd = pg.evaluate("(()=>{var x=document.querySelector('.nowlbl.nwtl .rdc'),c=document.querySelector('.nowc');if(!x)return null;var r=x.getBoundingClientRect(),cr=c.getBoundingClientRect(),g=getComputedStyle(x);return [x.textContent,Math.round(r.right-cr.right),g.color,g.backgroundColor,!!x.querySelector('svg'),Math.round(r.width),Math.round(r.height),x.getAttribute('aria-label')]})()")
     rec("P28 Radio button at the right end of the Now watching line, level with the card: round line icon 36 x 26 on staging (mockup v1.54)", rd and rd[4] and rd[5] == 36 and rd[6] == 26 and rd[7] == "Radio" and abs(rd[1]) <= 1 and rd[3] == "rgb(28, 28, 30)", rd)
     pg.locator(".nowlbl.nwtl .rdc").click(); pg.wait_for_timeout(300)
-    rec("P29 staging: tapping Radio opens the Radio test (Podcasts V1.1, 6 Dec), not the week", pg.evaluate("(()=>{var o=document.getElementById('rdtest');return !!o&&!o.hidden})()") and pg.locator("#ptpop").count() == 0) # live still says coming soon: radiotest.py R14
+    rec("P29 staging: tapping Radio opens Radio (the Founders screen since V1.3), not the week", pg.evaluate("(()=>{var o=document.getElementById('rdf')||document.getElementById('rdtest');return !!o&&!o.hidden})()") and pg.locator("#ptpop").count() == 0) # live still says coming soon: radiotest.py R14
     rec("P9 no page errors", not errs, errs); pg.close()
     pg, errs = page(b, q="?play", extra="localStorage.setItem('ptlog', JSON.stringify({dX:{'2026-12-03':{g:300}}}));")
     rec("P24 live: the page loads logic.js too", pg.evaluate("!!(window.FFLogic&&FFLogic.ptBal)"))

@@ -26,7 +26,7 @@ def audio_route(r):  # serves the test audio with byte ranges, like a real podca
     r.fulfill(status=206, content_type="audio/wav", body=WAV[a:z + 1], headers={"Accept-Ranges": "bytes", "Content-Range": "bytes %d-%d/%d" % (a, z, len(WAV))})
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
-    def go(q="?staging", who="javier", down=False):
+    def go(q="", who="javier", down=False):  # V1.3 (6 Dec): the sheet is what live opens; staging opens the Founders screen (radiofounders.py)
         pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.route("**/api.trakt.tv/**", lambda r: r.abort())
         pg.route("**/radio.comfypigeon.box.ca/**", (lambda r: r.fulfill(status=503, body="no")) if down else (lambda r: r.fulfill(status=200, content_type="application/json", body=LIST)))
@@ -66,7 +66,7 @@ with sync_playwright() as p:
     rec("R14 live (V1.2 live 6 Dec): the Radio button opens Radio with the Founders list", lv["sheet"] and lv["st"].startswith("465 episodes"), lv)
     rec("R15 no page errors (live)", not errs, errs); pg.close()
     pg, errs = go(who="chrissi")
-    rec("R16 Chrissi (staging): no Radio button", not pg.evaluate("!!document.querySelector('.nowlbl .rdc')"))
+    rec("R16 Chrissi: no Radio button", not pg.evaluate("!!document.querySelector('.nowlbl .rdc')"))
     rec("R17 no page errors (Chrissi)", not errs, errs); pg.close()
     # V1.2: saving, resume, played at the end (fake Whatbox /state using the real merge)
     ST = {"s": RS.empty(), "puts": [], "refuse": False}
@@ -83,7 +83,7 @@ with sync_playwright() as p:
         pg.route("**/radio.comfypigeon.box.ca/founders.json", lambda r: r.fulfill(status=200, content_type="application/json", body=LIST))
         pg.route("**/audio.test/**", audio_route)
         pg.add_init_script("localStorage.setItem('ff-profile','javier');" + ("localStorage.setItem('jf_s', JSON.stringify({srv:'https://jellyfin.test',token:'tok-J',name:'javier'}));" if key else "localStorage.removeItem('jf_s');"))
-        pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_timeout(2500)
+        pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_timeout(2500)
         pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1500); return pg, errs
     TAP = "i=>document.querySelectorAll('#rdtest .rde')[i].click()"
     pg, errs = go2()
