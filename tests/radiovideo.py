@@ -9,7 +9,7 @@ import radiofounders_kit as K
 R = []; T0 = time.time()
 def rec(n, ok, d=""): ok = bool(ok); R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
 VB = "(()=>{var b=document.querySelector('#rfbar .rfvid');return !!b && !b.hidden && !document.getElementById('rfbar').hidden})()"
-SHOWN = "(()=>{var o=document.getElementById('rdvid');return !!o && o.className!=='off'})()"
+SHOWN = "(()=>{var o=document.getElementById('rdvid');return !!o && !o.classList.contains('off')})()"
 def play(pg, show, i):
     pg.evaluate("document.querySelector('#rdf .rhslot[data-show=%s] .rhslt').click()" % show); pg.wait_for_timeout(400)
     pg.evaluate("document.querySelector('#rdf .rfall').click()"); pg.wait_for_timeout(300)
@@ -26,6 +26,13 @@ with K.sync_playwright() as p:
     sk = [x for x in c if x.startswith("seekTo:")]
     rec("M3 [staging] the tap jumps to 1 s before the audio and presses play in the same moment (no waiting)", sk and abs(float(sk[0][7:]) - (t0 - 1)) < 1.2 and "playVideo" in c, [c, t0])
     rec("M4 [staging] the video shows over Radio, audio paused, no second button", pg.evaluate(SHOWN) and pg.evaluate("document.getElementById('radioAudio').paused") and pg.evaluate("document.querySelectorAll('#rdvid button').length") == 1)
+    FS = "(()=>{var o=document.getElementById('rdvid'),p=o.querySelector('.rdvp > div').getBoundingClientRect(),b=o.querySelector('.rdvb'),br=b.getBoundingClientRect();return {fs:o.classList.contains('fs'),w:Math.round(p.width),h:Math.round(p.height),top:Math.round(p.top),left:Math.round(p.left),vw:innerWidth,vh:innerHeight,btn:b.textContent,lab:b.getAttribute('aria-label'),bw:Math.round(br.width),title:getComputedStyle(o.querySelector('.rdvt')).display}})()"
+    f1 = pg.evaluate(FS)
+    rec("F1 [staging] upright: full screen, video as wide as the phone in the middle, no top bar; a small ‹ in the corner", f1["fs"] and f1["w"] == f1["vw"] and abs(f1["top"] - (f1["vh"] - f1["h"]) / 2) <= 2 and f1["btn"] == "\u2039" and f1["lab"] == "Back to audio" and f1["bw"] == 44 and f1["title"] == "none", f1)
+    pg.set_viewport_size({"width": 844, "height": 390}); pg.wait_for_timeout(300)
+    f2 = pg.evaluate(FS)
+    rec("F2 [staging] sideways: the video fills the screen height, centred, no cropping", f2["h"] == 390 and abs(f2["w"] - 693) <= 2 and abs(f2["left"] - (844 - f2["w"]) / 2) <= 2, f2)
+    pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(300)
     pg.evaluate("document.querySelector('#rdvid .rdvb').click()"); pg.wait_for_timeout(250)
     a = pg.evaluate("[document.getElementById('radioAudio').currentTime, document.getElementById('radioAudio').paused, " + SHOWN + ", window.__ytCalls.indexOf('pauseVideo')>=0, !!window.__ytGone]")
     rec("M5 [staging] Back to audio: audio carries on 1 s before where the video stopped (29.5 s); video paused and hidden, kept", abs(a[0] - 29.5) < 1.2 and not a[1] and not a[2] and a[3] and not a[4], a)
@@ -41,6 +48,9 @@ with K.sync_playwright() as p:
     pg, errs = K.go(b, "", seed=K.SEED); pg.wait_for_timeout(1000)
     play(pg, "lenny", 0)
     rec("M9 [live] live has the video button too (V3.1 live 8 Dec 00:0x), player ready before the tap", pg.evaluate(VB) and pg.evaluate("window.__ytMade||0") == 1)
+    pg.evaluate("document.querySelector('#rfbar .rfvid').click()"); pg.wait_for_timeout(400)
+    rec("F3 [live] video screen unchanged until the go (top bar, not full screen)", not pg.evaluate("document.getElementById('rdvid').classList.contains('fs')") and pg.evaluate("document.querySelector('#rdvid .rdvb').textContent").endswith("Back to audio"))
+    pg.evaluate("document.querySelector('#rdvid .rdvb').click()"); pg.wait_for_timeout(300)
     pg.evaluate("document.getElementById('radioAudio').pause()")
     rec("M10 [live] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)
