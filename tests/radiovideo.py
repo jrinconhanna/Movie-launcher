@@ -40,7 +40,7 @@ with K.sync_playwright() as p:
     rec("M8 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=K.SEED); pg.wait_for_timeout(1000)
     play(pg, "lenny", 0)
-    rec("M9 [live] no video button and no player made until the go", not pg.evaluate(VB) and not pg.evaluate("window.__ytMade||0"))
+    rec("M9 [live] live has the video button too (V3.1 live 8 Dec 00:0x), player ready before the tap", pg.evaluate(VB) and pg.evaluate("window.__ytMade||0") == 1)
     pg.evaluate("document.getElementById('radioAudio').pause()")
     rec("M10 [live] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)

@@ -39,6 +39,6 @@ with K.sync_playwright() as p:
     pg.evaluate("document.getElementById('radioAudio').pause()")
     rec("T11 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=K.SEED); pg.wait_for_timeout(1000)
-    rec("T12 [live] no ▶ on the cards, Founders on top, until the go", pg.evaluate("document.querySelectorAll('#rdf .rhsp').length") == 0 and (pg.evaluate(TOP) or {}).get("cover") == "founders")
+    rec("T12 [live] live has the faint ▶ on every card too (V1-Better live 8 Dec 00:0x), Founders on top to start", pg.evaluate("document.querySelectorAll('#rdf .rhsp').length") == 3 and (pg.evaluate(TOP) or {}).get("cover") == "founders")
     rec("T13 [live] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)
