@@ -2,14 +2,15 @@
 # Kept on Whatbox, one file per Jellyfin user, so iPhone and Mac match and Chrissi's places stay apart from mine.
 # Shape: {"p": {episode id: {"t": seconds, "at": ms}}, "played": {episode id: {"on": true/false, "at": ms}},
 #         "lists": {"now": [episode ids], "back": [episode ids], "at": ms},   (V1.3: Now box and Backlog)
-#         "pts": {device: {"YYYY-MM-DD": {"g": seconds, "f": seconds}}}}   (V1.4: listening minutes for the fire balance)
+#         "pts": {device: {"YYYY-MM-DD": {"g": seconds, "f": seconds}}},   (V1.4: listening minutes for the fire balance)
+#         "sl": {show id: {"now": [...], "back": [...], "at": ms}}}   (V2.3: each other show's Now box and Backlog; newest change per show wins)
 # pts: each device only ever adds to its own counts, so merging takes the bigger number per device and day.
 # Two devices can save in any order: for each episode the newest save (largest "at") wins; for the lists, the newest change wins.
 import threading, json, os, re
 
 
 def empty():
-    return {"p": {}, "played": {}, "lists": {"now": [], "back": [], "at": 0}, "pts": {}}
+    return {"p": {}, "played": {}, "lists": {"now": [], "back": [], "at": 0}, "pts": {}, "sl": {}}
 
 
 def clean_lists(l):
@@ -37,6 +38,11 @@ def clean(s):
         if isinstance(v, dict) and isinstance(v.get("on"), bool) and isinstance(v.get("at"), (int, float)):
             out["played"][str(k)[:300]] = {"on": v["on"], "at": int(v["at"])}
     out["lists"] = clean_lists(s.get("lists"))
+    sl = s.get("sl")
+    if isinstance(sl, dict):
+        for sid, l in list(sl.items())[:30]:
+            if re.match(r"^[a-z0-9]{1,20}$", str(sid)):
+                out["sl"][str(sid)] = clean_lists(l)
     for dev, days in list((s.get("pts") or {}).items())[:20]:
         if not isinstance(days, dict) or not re.match(r"^[A-Za-z0-9_-]{1,40}$", str(dev)):
             continue
@@ -57,6 +63,9 @@ def merge(a, b):
             x, y = a[part].get(k), b[part].get(k)
             out[part][k] = x if y is None or (x is not None and x["at"] >= y["at"]) else y
     out["lists"] = a["lists"] if a["lists"]["at"] >= b["lists"]["at"] else b["lists"]
+    for sid in set(a["sl"]) | set(b["sl"]):
+        x, y = a["sl"].get(sid), b["sl"].get(sid)
+        out["sl"][sid] = x if y is None or (x is not None and x["at"] >= y["at"]) else y
     for dev in set(a["pts"]) | set(b["pts"]):
         A, B = a["pts"].get(dev, {}), b["pts"].get(dev, {})
         out["pts"][dev] = {d: {"g": max(A.get(d, {}).get("g", 0), B.get(d, {}).get("g", 0)), "f": max(A.get(d, {}).get("f", 0), B.get(d, {}).get("f", 0))} for d in set(A) | set(B)}

@@ -15,7 +15,7 @@ ok("S2 unplaying an episode later wins too", m["played"]["e3"]["on"] is False, m
 ok("S3 order doesn't matter (merge a,b == merge b,a)", state.merge(b, a) == m)
 junk = {"p": {"x": {"t": "lots", "at": 1}, "y": {"t": -5, "at": 1}, "z": {"t": 3, "at": 2, "evil": 1}}, "played": {"w": {"on": "yes", "at": 1}}, "other": 1}
 c = state.clean(junk)
-ok("S4 anything off-shape is dropped (bad numbers, extra fields)", c == {"p": {"z": {"t": 3.0, "at": 2}}, "played": {}, "lists": {"now": [], "back": [], "at": 0}, "pts": {}}, c)
+ok("S4 anything off-shape is dropped (bad numbers, extra fields)", c == {"p": {"z": {"t": 3.0, "at": 2}}, "played": {}, "lists": {"now": [], "back": [], "at": 0}, "pts": {}, "sl": {}}, c)
 d = tempfile.mkdtemp()
 state.save(d, "user-A", a); state.save(d, "user-B", b)
 ok("S5 each person has their own file; mine isn't touched by hers", state.load(d, "user-A")["p"]["e1"]["t"] == 100 and state.load(d, "user-B")["p"]["e1"]["t"] == 200)
@@ -85,4 +85,10 @@ def _one(i):
 _ts = [_th.Thread(target=_one, args=(i,)) for i in range(40)]; [x.start() for x in _ts]; [x.join() for x in _ts]
 _got = state.load(_d, "uid-race")
 ok("S22 40 saves at the same moment: none fails, every place is kept, no temp files left", not _err and len(_got["p"]) == 40 and not [f for f in os.listdir(_d) if f.endswith(".tmp")], [_err[:2], len(_got["p"])])
+# V2.3 (7 Dec): each other show keeps its own Now and Backlog; newest change per show wins; Founders' lists untouched
+_a = {"lists": {"now": ["f1"], "back": [], "at": 5}, "sl": {"lenny": {"now": ["l1", "l2"], "back": [], "at": 10}, "rogan": {"now": ["r1"], "back": [], "at": 30}}}
+_b = {"lists": {"now": ["f2"], "back": [], "at": 1}, "sl": {"lenny": {"now": ["l3"], "back": ["l1"], "at": 20}, "killtony": {"now": [], "back": ["k1"], "at": 4}}}
+_m = state.merge(_a, _b)
+ok("S23 per-show lists merge on their own: Lenny newest (b), Rogan only in a, Kill Tony only in b; Founders' own lists apart", _m["sl"]["lenny"]["now"] == ["l3"] and _m["sl"]["rogan"]["now"] == ["r1"] and _m["sl"]["killtony"]["back"] == ["k1"] and _m["lists"]["now"] == ["f1"], _m["sl"])
+ok("S24 odd show names are dropped", state.clean({"sl": {"../x": {"now": ["a"], "back": [], "at": 1}, "Lenny": {"now": [], "back": [], "at": 1}}})["sl"] == {})
 print("%d of %d passed" % (sum(R), len(R))); sys.exit(0 if all(R) else 1)

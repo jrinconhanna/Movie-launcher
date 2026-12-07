@@ -73,3 +73,11 @@ test('U15 fire: merging two copies keeps the bigger count per device and day', (
   const a = L.rdPtsAdd(L.rdEmpty(), 'a', '2026-12-07', 'g', 600), b = L.rdPtsAdd(L.rdPtsAdd(L.rdEmpty(), 'a', '2026-12-07', 'g', 300), 'b', '2026-12-07', 'g', 60);
   assert.equal(L.rdFire(L.rdMerge(a, b)), 22);
 });
+
+test('V2.3 per-show lists merge on their own (newest per show); Founders lists apart', () => {
+  const a = { p: {}, played: {}, lists: { now: ['f1'], back: [], at: 5 }, sl: { lenny: { now: ['l1'], back: [], at: 10 }, rogan: { now: ['r1'], back: [], at: 3 } } };
+  const b = { p: {}, played: {}, lists: { now: ['f2'], back: [], at: 1 }, sl: { lenny: { now: ['l2'], back: [], at: 20 } } };
+  const m = L.rdMerge(a, b);
+  assert.deepEqual([m.sl.lenny.now, m.sl.rogan.now, m.lists.now], [['l2'], ['r1'], ['f1']]);
+  assert.deepEqual(L.rdMerge(b, a), m);
+});
