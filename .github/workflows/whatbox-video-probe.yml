@@ -1,0 +1,32 @@
+name: Whatbox video probe (Podcasts V3.1 spike)
+
+# 7 Dec 2026, Podcasts V3.1 spike on Javier's go: read-only. Copies radio/vprobe.py to ~/radio and runs it:
+# which tools are there (yt-dlp, ffmpeg, numpy), free disk, and whether Lenny's latest YouTube videos match his audio
+# episodes by title. Downloads nothing, installs nothing.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up the key
+        env:
+          KEY: ${{ secrets.WHATBOX_SSH_KEY }}
+        run: |
+          test -n "$KEY" || { echo "Secret WHATBOX_SSH_KEY is missing"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/whatbox && chmod 600 ~/.ssh/whatbox
+          ssh-keyscan -H kiwi.whatbox.ca >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Probe
+        run: |
+          S="timeout 300 ssh -i $HOME/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 javierrincon@kiwi.whatbox.ca"
+          $S "cat > ~/radio/vprobe.py" < radio/vprobe.py
+          $S 'python3 ~/radio/vprobe.py' < /dev/null
+          rm -f ~/.ssh/whatbox
