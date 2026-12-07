@@ -19,7 +19,7 @@ SHOWS = {sid: {"id": sid, "show": nm, "slot": sl, "cover": "https://img.test/%s.
     {"id": "%s-%d" % (sid, i), "t": "%s episode %d" % (nm, 3 - i), "d": "2026-12-0%d" % (6 - i), "len": 3600 + 600 * i, "desc": "", "mp3": "https://audio.test/%s%d.mp3" % (sid, i)} for i in range(3)]}
     for sid, nm, sl in (("lenny", "Lenny's Podcast", "Tech"), ("rogan", "The Joe Rogan Experience", "Chill"), ("killtony", "Kill Tony", "Sleep"))}
 YT = {"lennyyt": {"show": "lenny", "videos": {"lenny-0": {"v": "vidL0", "d": 3600}, "lenny-1": {"v": "vidL1", "d": 4200}}}}  # V3.1: Lenny's videos (Rogan has none)
-YTAPI = "window.YT={Player:function(id,o){window.__yt=o;this.getCurrentTime=function(){return 30.5};this.destroy=function(){window.__ytGone=1};var el=document.getElementById(id);if(el)el.textContent='player '+o.videoId}};if(window.onYouTubeIframeAPIReady)window.onYouTubeIframeAPIReady();"
+YTAPI = "window.YT={Player:function(id,o){var me=this;window.__yt=o;window.__ytCalls=[];this.getCurrentTime=function(){return 30.5};this.getPlayerState=function(){return window.__ytState===undefined?1:window.__ytState};['playVideo','mute','unMute'].forEach(function(k){me[k]=function(){window.__ytCalls.push(k)}});this.destroy=function(){window.__ytGone=1};var el=document.getElementById(id);if(el)el.textContent='player '+o.videoId;setTimeout(function(){o.events&&o.events.onReady&&o.events.onReady({target:me})},50)}};if(window.onYouTubeIframeAPIReady)window.onYouTubeIframeAPIReady();"
 def shows_route(r):
     sid = r.request.url.rsplit("/", 1)[-1].replace(".json", "")
     if sid in YT: return r.fulfill(status=200, content_type="application/json", body=json.dumps(YT[sid]))
