@@ -24,6 +24,6 @@ with K.sync_playwright() as p:
             pg.evaluate("document.querySelector('#rdf .rfscroll').scrollTop=400"); pg.wait_for_timeout(200)
             rec("L3 [staging] Founders still scrolls inside Radio", pg.evaluate("document.querySelector('#rdf .rfscroll').scrollTop") > 100)
         else:
-            rec("L4 [live] unchanged until the go (page behind not frozen)", st["fixed"] != "fixed", st)
+            rec("L4 [live] live freezes the page behind too (RL16 live 7 Dec 12:3x)", st["fixed"] == "fixed" and not st["can"], st)
         rec(f"L5 [{lab}] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)

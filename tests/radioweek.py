@@ -27,7 +27,7 @@ with K.sync_playwright() as p:
             pg.mouse.click(5, pg.viewport_size["height"] - 5); pg.wait_for_timeout(200)
             rec("W5 [staging] tapping outside closes it", not pg.evaluate("!!document.getElementById('rhweek')"))
         else:
-            t = pg.evaluate("(document.getElementById('rhweek')||{}).innerText||''")
-            rec("W6 [live] the old popup stays until the go", "earns" in t, t)
+            t = pg.evaluate("(document.querySelector('#rhweek .ptp')||{}).innerText||''")
+            rec("W6 [live] live has the new popup too (RW15 live 7 Dec 12:3x): Watching's box, no sentence", "This week" in t and "earns" not in t, t)
         rec(f"W7 [{lab}] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)
