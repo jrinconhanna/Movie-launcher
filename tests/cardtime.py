@@ -29,7 +29,7 @@ with sync_playwright() as p:
             if lab == "staging":
                 rec(f"T1 [{lab}] {who}: the picture shows minutes left next to the episode", has_t and has_e and re.fullmatch(r"\d+m|\d+h( \d+m)?", pic[0] or "") is not None, c)
             else:
-                rec(f"T2 [{lab}] {who}: live unchanged until the go (episode only on the picture)", has_e and not has_t, c)
+                rec(f"T2 [{lab}] {who}: live (7 Dec, on Javier's go): minutes left next to the episode, like staging", has_t and has_e, c)
             rec(f"T3 [{lab}] {who}: the Play button keeps its time", c and re.search(r"Play\s*·\s*\d", c["play"]) is not None, c)
             rec(f"T4 [{lab}] {who}: no page errors", not errs, errs); pg.close()
     b.close()

@@ -47,7 +47,7 @@ with sync_playwright() as p:
     ok('T13 Chrissi (staging): her bar is pinned too and the same 44px as mine', c and c['pos'] == 'sticky' and c['h'] == 44 and (cy < 100 or c['top'] == 0), [c, cy])
     pg, e = page(b, "")
     l = pg.evaluate(BAR)
-    ok('T7 live unchanged: the line is not pinned', l and l['pos'] != 'sticky', l)
+    ok('T7 live (7 Dec, on Javier\'s go): the line is pinned like staging', l and l['pos'] == 'sticky' and l['h'] == 44, l)
     ok('T9 staging keeps live\'s place and size for the line (title, ⚡, round button)', l and all(abs(a[k] - l[k]) <= 1 for k in ('tx', 'ty', 'rr', 'ry')) and a['fs'] == l['fs'], [a, l])
     ok('T8 no page errors on live', not e, e); pg.close()
     b.close()

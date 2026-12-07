@@ -71,7 +71,7 @@ with K.sync_playwright() as p:
           and same("tv", "tv", ["y", "r"]) and r["card"]["y"] == w["card"]["y"] and r["card"]["x"] == w["card"]["x"])
     rec("H22 the Radio header matches Watching: label, chip, TV button place, gap to the card", ok, [r, w]); pg.close()
     pg, errs = K.go(b, "", seed=K.SEED)
-    rec("H19 live (V1.3): Radio still opens the Founders screen", pg.evaluate("!!document.querySelector('#rdf h1') && document.querySelector('#rdf h1').textContent==='Founders' && !document.querySelector('#rdf .rhhero')"))
+    rec("H19 live (V1.4 live 7 Dec): Radio opens Radio home (NOW LISTENING, the Founders hero)", pg.evaluate("!!document.querySelector('#rdf .rhhero') && !!document.querySelector('#rdf .rhhdr')"))
     rec("H20 no page errors (live)", not errs, errs); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))
