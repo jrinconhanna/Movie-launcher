@@ -1,0 +1,43 @@
+# layer: e2e
+# 7 Dec (Javier, Radio menu broken in the Home Screen app): on the iPhone Home Screen app the top safe area (status bar,
+# ~47px) is real; in Chrome it is 0. This check serves the page with that safe area set to 47px and checks both pinned bars:
+# Radio's header sits at the very top covering the status bar area, its title below it, at rest and scrolled (it used to
+# count the safe area twice and stick lower, with the card showing above it); Watching's bar sticks right under the status bar.
+import http.server, socketserver, threading, os, json, time, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import radiofounders_kit as K
+from playwright.sync_api import sync_playwright
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SAT = 47
+PAGE = open(ROOT + "/index.html", encoding="utf-8").read().replace("env(safe-area-inset-top)", f"{SAT}px")
+R = []; T0 = time.time()
+def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
+def sim(pg): pg.route("**/index.html*", lambda r: r.fulfill(status=200, content_type="text/html", body=PAGE))
+H = "(()=>{var sc=document.querySelector('#rdf .rfscroll'),h=sc.querySelector('.rhhdr'),r=h.getBoundingClientRect(),t=h.querySelector('div').getBoundingClientRect();return {st:sc.scrollTop,top:Math.round(r.top),text:Math.round(t.top)}})()"
+W = "(()=>{var l=document.querySelector('.nowlbl.nwtl'),g=document.createRange();g.selectNodeContents(l.firstChild);return {y:scrollY,top:Math.round(l.getBoundingClientRect().top),text:Math.round(g.getBoundingClientRect().top)}})()"
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    for q, lab in (("?staging", "staging"), ("", "live")):
+        pg, errs = K.go(b, q, seed=K.SEED, before=sim) if "before" in K.go.__code__.co_varnames else (None, None)
+        if pg is None:
+            pg = b.new_page(viewport={"width": 390, "height": 500}, has_touch=True); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("**/jellyfin.test/**", lambda r: r.abort())
+            pg.route("**/radio.comfypigeon.box.ca/state", K.state_route); pg.route("**/radio.comfypigeon.box.ca/founders.json", lambda r: r.fulfill(status=200, content_type="application/json", body=K.LIST))
+            pg.route("**/audio.test/**", K.audio_route); pg.route("**/img.test/**", lambda r: r.fulfill(status=200, content_type="image/png", body=K.PNG)); sim(pg)
+            K.ST["s"] = K.RS.merge(K.RS.empty(), K.SEED)
+            pg.add_init_script("localStorage.setItem('ff-profile','javier');localStorage.setItem('jf_s', JSON.stringify({srv:'https://jellyfin.test',token:'tok-J',name:'javier'}));")
+            pg.goto(f"http://127.0.0.1:{K.P}/index.html{q}"); pg.wait_for_timeout(2500)
+            pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1800)
+        a = pg.evaluate(H); pg.evaluate("document.querySelector('#rdf .rfscroll').scrollTop=300"); pg.wait_for_timeout(400); s = pg.evaluate(H)
+        rec(f"S1 [{lab}] Radio: the header starts at the very top (covers the status bar), at rest and scrolled", a["top"] == 0 and s["top"] == 0 and s["st"] > 100, [a, s])
+        rec(f"S2 [{lab}] Radio: NOW LISTENING sits below the status bar ({SAT}+10px), the same at rest and scrolled", a["text"] == SAT + 10 and s["text"] == SAT + 10, [a, s])
+        rec(f"S3 [{lab}] no page errors (Radio)", not errs, errs); pg.close()
+        pg = b.new_page(viewport={"width": 390, "height": 600}, has_touch=True); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort()); sim(pg)
+        L = {"lists": {"Tech": ["f:TOC/GSP Series"], "Playlists": [], "Docu-series": ["i:doc|1- Business/Company Man"], "Series": ["i:tv|Rick and Morty"], "Movies": [], "Other": []}}
+        pg.add_init_script("localStorage.setItem('ff-profile','javier');localStorage.setItem('proto2', %s);" % json.dumps(json.dumps(L)))
+        pg.goto(f"http://127.0.0.1:{K.P}/index.html{q}"); pg.wait_for_timeout(2500); pg.mouse.wheel(0, 900); pg.wait_for_timeout(500); w = pg.evaluate(W)
+        rec(f"S4 [{lab}] Watching: scrolled, the bar sticks right under the status bar ({SAT}px), never under it", w["y"] > 300 and w["top"] == SAT and w["text"] > SAT, w)
+        rec(f"S5 [{lab}] no page errors (Watching)", not errs, errs); pg.close()
+    b.close()
+print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))
