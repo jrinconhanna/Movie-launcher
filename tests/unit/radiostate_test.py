@@ -74,4 +74,15 @@ server.JELLYFIN = "http://127.0.0.1:%d" % fj.server_address[1]; server._who.clea
 ok("S15 a real key is recognised with the app's own header, and remembered (no crash)", server.who_is("real-key") == "uid-javier" and server.who_is("real-key") == "uid-javier")
 ok("S16 a wrong key is refused by Jellyfin", server.who_is("wrong") is None)
 fj.shutdown()
+# 7 Dec (found in the V2.1 spike): 40 saves at the same moment, from 40 devices, each with its own episode
+import threading as _th, tempfile as _tf
+_d = _tf.mkdtemp(); _err = []
+def _one(i):
+    try:
+        state.save(_d, "uid-race", {"p": {"ep%d" % i: {"t": i, "at": 1000 + i}}})
+    except Exception as e:
+        _err.append(repr(e))
+_ts = [_th.Thread(target=_one, args=(i,)) for i in range(40)]; [x.start() for x in _ts]; [x.join() for x in _ts]
+_got = state.load(_d, "uid-race")
+ok("S22 40 saves at the same moment: none fails, every place is kept, no temp files left", not _err and len(_got["p"]) == 40 and not [f for f in os.listdir(_d) if f.endswith(".tmp")], [_err[:2], len(_got["p"])])
 print("%d of %d passed" % (sum(R), len(R))); sys.exit(0 if all(R) else 1)

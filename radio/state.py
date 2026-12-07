@@ -5,7 +5,7 @@
 #         "pts": {device: {"YYYY-MM-DD": {"g": seconds, "f": seconds}}}}   (V1.4: listening minutes for the fire balance)
 # pts: each device only ever adds to its own counts, so merging takes the bigger number per device and day.
 # Two devices can save in any order: for each episode the newest save (largest "at") wins; for the lists, the newest change wins.
-import json, os, re
+import threading, json, os, re
 
 
 def empty():
@@ -78,12 +78,17 @@ def load(root, user_id):
         return empty()
 
 
+_LOCK = threading.Lock()  # 7 Dec: two saves at once used to share one temp file (one failed) and could merge over each other
+
+
 def save(root, user_id, incoming):
-    """Merge what a device sends into what's stored, write it, return the merged state."""
+    """Merge what a device sends into what's stored, write it, return the merged state. One save at a time."""
     os.makedirs(root, exist_ok=True)
-    m = merge(load(root, user_id), incoming)
-    p = path_for(root, user_id)
-    with open(p + ".tmp", "w") as f:
-        json.dump(m, f, separators=(",", ":"))
-    os.replace(p + ".tmp", p)
+    with _LOCK:
+        m = merge(load(root, user_id), incoming)
+        p = path_for(root, user_id)
+        tmp = "%s.%d.%d.tmp" % (p, os.getpid(), threading.get_ident())
+        with open(tmp, "w") as f:
+            json.dump(m, f, separators=(",", ":"))
+        os.replace(tmp, p)
     return m
