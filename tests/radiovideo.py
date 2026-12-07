@@ -1,15 +1,17 @@
 # layer: e2e
-# Radio V3.1 spike (staging 7 Dec): while a Lenny episode plays, the play bar has a video button; it opens the episode's
-# YouTube video (YouTube's player, faked here) at the same second and pauses the audio; Back to audio carries on where the
-# video stopped. Shows without matched videos (Rogan) have no button. Live: no button until the go.
+# Radio V3.1 (staging 7 Dec): while a Lenny episode plays, the play bar has a video button. His YouTube video's player is made
+# ready, hidden, while the episode plays (Javier 23:40: the iPhone only counts a tap for a moment); the tap shows it, jumps to
+# 1 s before where the audio was and presses play right away. Back to audio: audio carries on 1 s before where the video
+# stopped; the player is paused and kept for the next switch. No second button. Rogan: no button. Live: none until the go.
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import radiofounders_kit as K
 R = []; T0 = time.time()
 def rec(n, ok, d=""): ok = bool(ok); R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
 VB = "(()=>{var b=document.querySelector('#rfbar .rfvid');return !!b && !b.hidden && !document.getElementById('rfbar').hidden})()"
+SHOWN = "(()=>{var o=document.getElementById('rdvid');return !!o && o.className!=='off'})()"
 def play(pg, show, i):
-    pg.evaluate("document.querySelector('#rdf .rhslot[data-show=%s]').click()" % show); pg.wait_for_timeout(400)
+    pg.evaluate("document.querySelector('#rdf .rhslot[data-show=%s] .rhslt').click()" % show); pg.wait_for_timeout(400)
     pg.evaluate("document.querySelector('#rdf .rfall').click()"); pg.wait_for_timeout(300)
     pg.evaluate("document.querySelector('#rffeed .rfrow[data-id=\"%s-%d\"] .rfplay').click()" % (show, i)); pg.wait_for_timeout(3500)
 with K.sync_playwright() as p:
@@ -17,30 +19,28 @@ with K.sync_playwright() as p:
     pg, errs = K.go(b, "?staging", seed=K.SEED); pg.wait_for_timeout(1000)
     play(pg, "lenny", 0)
     rec("M1 [staging] a Lenny episode playing: the bar shows the video button", pg.evaluate(VB))
+    pre = pg.evaluate("[window.__ytMade, (window.__yt||{}).videoId, (window.__yt||{playerVars:{}}).playerVars.autoplay, !!document.getElementById('rdvid'), " + SHOWN + "]")
+    rec("M2 [staging] his video’s player is ready before the tap, hidden, not playing", pre == [1, "vidL0", 0, True, False], pre)
     t0 = pg.evaluate("document.getElementById('radioAudio').currentTime")
-    pg.evaluate("document.querySelector('#rfbar .rfvid').click()"); pg.wait_for_timeout(800)
-    y = pg.evaluate("({o:window.__yt||null,txt:(document.querySelector('#rdvid')||{}).innerText||'',paused:document.getElementById('radioAudio').paused})")
-    rec("M2 [staging] tap it: his YouTube video opens 1 s before where the audio was (inside FamiFlix), audio paused", y["o"] and y["o"]["videoId"] == "vidL0" and abs(y["o"]["playerVars"]["start"] - int(t0 - 1)) <= 1 and y["o"]["playerVars"]["playsinline"] == 1 and y["paused"] and "Back to audio" in y["txt"], [y, t0])
-    pg.wait_for_timeout(1800)
-    c1 = pg.evaluate("[window.__ytCalls, document.querySelector('#rdvid .rdvs').hidden]")
-    rec("M8 [staging] the player starts by itself right away; when it plays, no Tap for sound", "playVideo" in c1[0] and "mute" not in c1[0] and c1[1], c1)
+    c = pg.evaluate("(()=>{window.__ytCalls=[];document.querySelector('#rfbar .rfvid').click();return window.__ytCalls.slice()})()")
+    sk = [x for x in c if x.startswith("seekTo:")]
+    rec("M3 [staging] the tap jumps to 1 s before the audio and presses play in the same moment (no waiting)", sk and abs(float(sk[0][7:]) - (t0 - 1)) < 1.2 and "playVideo" in c, [c, t0])
+    rec("M4 [staging] the video shows over Radio, audio paused, no second button", pg.evaluate(SHOWN) and pg.evaluate("document.getElementById('radioAudio').paused") and pg.evaluate("document.querySelectorAll('#rdvid button').length") == 1)
     pg.evaluate("document.querySelector('#rdvid .rdvb').click()"); pg.wait_for_timeout(250)
-    a = pg.evaluate("[document.getElementById('radioAudio').currentTime, document.getElementById('radioAudio').paused, !!document.getElementById('rdvid'), !!window.__ytGone]")
-    rec("M3 [staging] Back to audio: audio carries on 1 s before where the video stopped (29.5 s), video closed", abs(a[0] - 29.5) < 1.2 and not a[1] and not a[2] and a[3], a)
-    pg.evaluate("document.getElementById('radioAudio').pause()"); pg.evaluate("document.querySelector('#rdf .rfback').click()"); pg.wait_for_timeout(400)
+    a = pg.evaluate("[document.getElementById('radioAudio').currentTime, document.getElementById('radioAudio').paused, " + SHOWN + ", window.__ytCalls.indexOf('pauseVideo')>=0, !!window.__ytGone]")
+    rec("M5 [staging] Back to audio: audio carries on 1 s before where the video stopped (29.5 s); video paused and hidden, kept", abs(a[0] - 29.5) < 1.2 and not a[1] and not a[2] and a[3] and not a[4], a)
+    pg.wait_for_timeout(1500)
+    c2 = pg.evaluate("(()=>{window.__ytCalls=[];document.querySelector('#rfbar .rfvid').click();return [window.__ytCalls.slice(), window.__ytMade]})()")
+    rec("M6 [staging] second switch: same player again, straight to play (one player made in total)", "playVideo" in c2[0] and c2[1] == 1, c2)
+    pg.evaluate("document.querySelector('#rdvid .rdvb').click()"); pg.wait_for_timeout(300); pg.evaluate("document.getElementById('radioAudio').pause()")
+    pg.evaluate("document.querySelector('#rdf .rfscroll .rfback').click()"); pg.wait_for_timeout(300)
     play(pg, "rogan", 0)
-    rec("M4 [staging] Rogan (no matched videos): no video button", not pg.evaluate(VB))
-    pg.evaluate("document.querySelector('#rdf .rfback').click()"); pg.wait_for_timeout(300)
-    play(pg, "lenny", 1); pg.evaluate("window.__ytState=-1"); pg.evaluate("document.querySelector('#rfbar .rfvid').click()"); pg.wait_for_timeout(2200)
-    c2 = pg.evaluate("[window.__ytCalls, document.querySelector('#rdvid .rdvs').hidden]")
-    rec("M9 [staging] iPhone holds it at YouTube's screen: it plays muted at the right second with Tap for sound", "mute" in c2[0] and c2[0].count("playVideo") >= 2 and not c2[1], c2)
-    pg.evaluate("document.querySelector('#rdvid .rdvs').click()"); pg.wait_for_timeout(200)
-    c3 = pg.evaluate("[window.__ytCalls, document.querySelector('#rdvid .rdvs').hidden]")
-    rec("M10 [staging] Tap for sound: sound on, button gone", "unMute" in c3[0] and c3[1], c3)
-    pg.evaluate("window.__ytState=1; document.querySelector('#rdvid .rdvb').click()"); pg.wait_for_timeout(500); pg.evaluate("document.getElementById('radioAudio').pause()")
-    rec("M5 [staging] no page errors", not errs, errs); pg.close()
+    rec("M7 [staging] Rogan (no matched videos): no video button", not pg.evaluate(VB))
+    pg.evaluate("document.getElementById('radioAudio').pause()")
+    rec("M8 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=K.SEED); pg.wait_for_timeout(1000)
     play(pg, "lenny", 0)
-    rec("M6 [live] no video button until the go", not pg.evaluate(VB))
-    rec("M7 [live] no page errors", not errs, errs); pg.close()
+    rec("M9 [live] no video button and no player made until the go", not pg.evaluate(VB) and not pg.evaluate("window.__ytMade||0"))
+    pg.evaluate("document.getElementById('radioAudio').pause()")
+    rec("M10 [live] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)
