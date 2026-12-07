@@ -2,7 +2,8 @@ name: Whatbox video probe (Podcasts V3.1 spike)
 
 # 7 Dec 2026, Podcasts V3.1 spike on Javier's go: read-only. Copies radio/vprobe.py to ~/radio and runs it:
 # which tools are there (yt-dlp, ffmpeg, numpy), free disk, and whether Lenny's latest YouTube videos match his audio
-# episodes by title. Downloads nothing, installs nothing.
+# episodes by title. Downloads no video. 7 Dec 14:48 on Javier's go (risks listed first): if yt-dlp is missing it is
+# installed once into ~/.local/bin (the official single-file release from GitHub), nothing else.
 
 on:
   workflow_dispatch: {}
@@ -28,5 +29,6 @@ jobs:
         run: |
           S="timeout 300 ssh -i $HOME/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 javierrincon@kiwi.whatbox.ca"
           $S "cat > ~/radio/vprobe.py" < radio/vprobe.py
+          $S 'mkdir -p ~/.local/bin; if [ ! -x ~/.local/bin/yt-dlp ]; then curl -sSL -o ~/.local/bin/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp && chmod +x ~/.local/bin/yt-dlp && echo "installed yt-dlp"; fi; ~/.local/bin/yt-dlp --version' < /dev/null
           $S 'python3 ~/radio/vprobe.py' < /dev/null
           rm -f ~/.ssh/whatbox
