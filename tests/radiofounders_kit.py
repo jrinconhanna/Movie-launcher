@@ -18,8 +18,11 @@ SEED = None
 SHOWS = {sid: {"id": sid, "show": nm, "slot": sl, "cover": "https://img.test/%s.jpg" % sid, "count": 3, "episodes": [
     {"id": "%s-%d" % (sid, i), "t": "%s episode %d" % (nm, 3 - i), "d": "2026-12-0%d" % (6 - i), "len": 3600 + 600 * i, "desc": "", "mp3": "https://audio.test/%s%d.mp3" % (sid, i)} for i in range(3)]}
     for sid, nm, sl in (("lenny", "Lenny's Podcast", "Tech"), ("rogan", "The Joe Rogan Experience", "Chill"), ("killtony", "Kill Tony", "Sleep"))}
+YT = {"lennyyt": {"show": "lenny", "videos": {"lenny-0": {"v": "vidL0", "d": 3600}, "lenny-1": {"v": "vidL1", "d": 4200}}}}  # V3.1: Lenny's videos (Rogan has none)
+YTAPI = "window.YT={Player:function(id,o){window.__yt=o;this.getCurrentTime=function(){return 30.5};this.destroy=function(){window.__ytGone=1};var el=document.getElementById(id);if(el)el.textContent='player '+o.videoId}};if(window.onYouTubeIframeAPIReady)window.onYouTubeIframeAPIReady();"
 def shows_route(r):
     sid = r.request.url.rsplit("/", 1)[-1].replace(".json", "")
+    if sid in YT: return r.fulfill(status=200, content_type="application/json", body=json.dumps(YT[sid]))
     if sid in SHOWS: return r.fulfill(status=200, content_type="application/json", body=json.dumps(SHOWS[sid]))
     r.fulfill(status=404, body="{}")
 def wav(sec=60, rate=8000):
@@ -46,6 +49,7 @@ def go(b, q="?staging", seed=None, fresh=False):
     pg.route("**/radio.comfypigeon.box.ca/state", state_route)
     pg.route("**/radio.comfypigeon.box.ca/founders.json", lambda r: r.fulfill(status=200, content_type="application/json", body=LIST))
     pg.route("**/radio.comfypigeon.box.ca/shows/*", shows_route)
+    pg.route("**/www.youtube.com/iframe_api*", lambda r: r.fulfill(status=200, content_type="text/javascript", body=YTAPI))
     pg.route("**/audio.test/**", audio_route); pg.route("**/img.test/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
     if fresh: pg.add_init_script("if(!sessionStorage.getItem('fr')){localStorage.removeItem('radiost');localStorage.removeItem('radiodirty');sessionStorage.setItem('fr','1')}")
     pg.add_init_script("localStorage.setItem('ff-profile','javier');localStorage.setItem('jf_s', JSON.stringify({srv:'https://jellyfin.test',token:'tok-J',name:'javier'}));")
