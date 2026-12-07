@@ -11,6 +11,14 @@ on:
         description: "show id (lenny, rogan)"
         required: false
         default: "lenny"
+      live:
+        description: "yes = write the live list (yt.json); otherwise the staging list (ytnext.json)"
+        required: false
+        default: "no"
+      remove_live:
+        description: "yes = delete this show's live list first (takes its video button off live)"
+        required: false
+        default: "no"
 
 permissions:
   contents: read
@@ -32,9 +40,13 @@ jobs:
       - name: Match
         env:
           SHOW: ${{ github.event.inputs.show }}
+          LIVE: ${{ github.event.inputs.live }}
+          RMLIVE: ${{ github.event.inputs.remove_live }}
         run: |
           case "$SHOW" in lenny|rogan) ;; *) echo "unknown show"; exit 1;; esac
           S="timeout 700 ssh -i $HOME/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 javierrincon@kiwi.whatbox.ca"
           $S "cat > ~/radio/ytmatch.py" < radio/ytmatch.py
-          $S "python3 ~/radio/ytmatch.py $SHOW; P=\$(cat ~/radio/port); echo \"--- /shows/${SHOW}yt.json: \$(curl -s -o /dev/null -w '%{http_code} %{size_download}B' http://127.0.0.1:\$P/shows/${SHOW}yt.json)\"" < /dev/null
+          if [ "$RMLIVE" = "yes" ]; then $S "rm -v ~/radio/shows/${SHOW}yt.json || true" < /dev/null; fi
+          F=ytnext; A=""; if [ "$LIVE" = "yes" ]; then F=yt; A="--live"; fi
+          $S "python3 ~/radio/ytmatch.py $SHOW $A; P=\$(cat ~/radio/port); for f in ${SHOW}yt ${SHOW}ytnext; do echo \"--- /shows/\$f.json: \$(curl -s -o /dev/null -w '%{http_code} %{size_download}B' http://127.0.0.1:\$P/shows/\$f.json)\"; done" < /dev/null
           rm -f ~/.ssh/whatbox
