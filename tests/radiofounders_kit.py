@@ -14,6 +14,14 @@ STAR = [("497d58c6-ad43-11f0-864d-bff3f4ddb337", "#403 How Jensen Works", "2025-
 EPS = [{"id": a, "t": t, "d": d, "len": l, "desc": "About " + t, "mp3": "https://audio.test/%s.mp3" % a[:8]} for a, t, d, l in STAR] + [{"id": "g%d" % i, "t": "#%d Episode %d" % (i, i), "d": "2024-%02d-01" % (1 + i % 12), "len": 1800, "desc": "x", "mp3": "https://audio.test/ep%d.mp3" % i} for i in range(20, 0, -1)]
 LIST = json.dumps({"show": "Founders", "cover": "https://img.test/founders.jpg", "fetched": "2026-12-06T20:00:00Z", "count": len(EPS), "episodes": EPS})
 SEED = None
+# V2.2: one fake list per show (Lenny, Rogan, Kill Tony), newest first
+SHOWS = {sid: {"id": sid, "show": nm, "slot": sl, "cover": "https://img.test/%s.jpg" % sid, "count": 3, "episodes": [
+    {"id": "%s-%d" % (sid, i), "t": "%s episode %d" % (nm, 3 - i), "d": "2026-12-0%d" % (6 - i), "len": 3600 + 600 * i, "desc": "", "mp3": "https://audio.test/%s%d.mp3" % (sid, i)} for i in range(3)]}
+    for sid, nm, sl in (("lenny", "Lenny's Podcast", "Tech"), ("rogan", "The Joe Rogan Experience", "Chill"), ("killtony", "Kill Tony", "Sleep"))}
+def shows_route(r):
+    sid = r.request.url.rsplit("/", 1)[-1].replace(".json", "")
+    if sid in SHOWS: return r.fulfill(status=200, content_type="application/json", body=json.dumps(SHOWS[sid]))
+    r.fulfill(status=404, body="{}")
 def wav(sec=60, rate=8000):
     n = sec * rate; return b"RIFF" + struct.pack("<I", 36 + n) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate, 1, 8) + b"data" + struct.pack("<I", n) + b"\x80" * n
 WAV = wav()
@@ -37,6 +45,7 @@ def go(b, q="?staging", seed=None, fresh=False):
     pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("**/jellyfin.test/**", lambda r: r.abort())
     pg.route("**/radio.comfypigeon.box.ca/state", state_route)
     pg.route("**/radio.comfypigeon.box.ca/founders.json", lambda r: r.fulfill(status=200, content_type="application/json", body=LIST))
+    pg.route("**/radio.comfypigeon.box.ca/shows/*", shows_route)
     pg.route("**/audio.test/**", audio_route); pg.route("**/img.test/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
     if fresh: pg.add_init_script("if(!sessionStorage.getItem('fr')){localStorage.removeItem('radiost');localStorage.removeItem('radiodirty');sessionStorage.setItem('fr','1')}")
     pg.add_init_script("localStorage.setItem('ff-profile','javier');localStorage.setItem('jf_s', JSON.stringify({srv:'https://jellyfin.test',token:'tok-J',name:'javier'}));")

@@ -17,7 +17,7 @@ with K.sync_playwright() as p:
     rec("H1 staging: Radio opens Radio home: NOW LISTENING, a fire chip, the TV button", h["lab"] == "NOW LISTENING" and h["fire"].startswith("\U0001F525") and h["tv"], h)
     rec("H2 Founders is the hero: real cover, date, title, Tech · Founders (copied from the mockup: #3a3a3e, light border, 22px)", h["img"] == "https://img.test/founders.jpg" and h["date"] == "20 OCT 2025" and h["title"] == "#403 How Jensen Works" and h["sub"] == "Tech · Founders" and h["bg"] == "rgb(58, 58, 62)" and h["bd"] == "rgb(207, 207, 207)" and h["rad"] == "22px", h)
     rec("H3 the hero counts Now (0/3) and offers Play · 55m and the video button", h["cnt"] == "0/3" and h["play"] == "Play · 55m" and h["video"], h)
-    rec("H4 the 4 dashed slots in my order: Work · Playlist, Work · Tech, Chill, Sleep", h["slots"] == ["WORK · PLAYLIST", "WORK · TECH", "CHILL", "SLEEP"], h["slots"])
+    rec("H4 staging (V2.2, 7 Dec): the dashed slots give way to 3 show slots (details in radioshows.py)", h["slots"] == [] and pg.evaluate("document.querySelectorAll('#rdf .rhslot').length") == 3, h["slots"])
     rec("H5 no Founders bar and no play bar on Radio home", not h["bar1"] and h["bar"], h)
     pg.evaluate("document.querySelector('#rdf .rhvideo').click()"); pg.wait_for_timeout(300)
     rec("H6 the video button says Video is coming soon", "Video is coming soon" in (pg.evaluate("(document.getElementById('toast')||{}).textContent") or ""))
