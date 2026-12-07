@@ -1,0 +1,32 @@
+name: Whatbox YouTube match (Podcasts V3.1 spike)
+
+# 7 Dec 2026, Podcasts V3.1 spike on Javier's go: copies radio/ytmatch.py to ~/radio and pairs Lenny's audio episodes
+# with his YouTube videos by length (lists the channel only, no download). Writes ~/radio/shows/lennyyt.json,
+# served as /shows/lennyyt.json by the radio server (no server change).
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up the key
+        env:
+          KEY: ${{ secrets.WHATBOX_SSH_KEY }}
+        run: |
+          test -n "$KEY" || { echo "Secret WHATBOX_SSH_KEY is missing"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/whatbox && chmod 600 ~/.ssh/whatbox
+          ssh-keyscan -H kiwi.whatbox.ca >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Match
+        run: |
+          S="timeout 700 ssh -i $HOME/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 javierrincon@kiwi.whatbox.ca"
+          $S "cat > ~/radio/ytmatch.py" < radio/ytmatch.py
+          $S 'python3 ~/radio/ytmatch.py lenny; P=$(cat ~/radio/port); echo "--- /shows/lennyyt.json: $(curl -s -o /dev/null -w "%{http_code} %{size_download}B" http://127.0.0.1:$P/shows/lennyyt.json)"' < /dev/null
+          rm -f ~/.ssh/whatbox
