@@ -1,6 +1,7 @@
 name: Whatbox radio setup (Podcasts V1.1)
 
 # 6 Dec 2026, Podcasts V1.1 spike, on Javier's go: puts the Founders list on Whatbox. V1.2: adds state.py (places and played marks per Jellyfin user, in ~/radio/state/).
+# 7 Dec, V2.1 spike on Javier's go: adds shows.py (Lenny, Rogan, Kill Tony; one list per show in ~/radio/shows/) and a 3rd cron line (every hour at :17).
 # Writes only to ~/radio on Whatbox and adds 2 crontab lines (at reboot: start the server; every hour at :07:
 # refresh the Founders list, then make sure the server runs). Nothing else on Whatbox is touched; nothing is committed.
 # Then: Whatbox > Manage Links > custom app "radio" with the PORT printed below (done by hand, like Jellyfin).
@@ -40,15 +41,17 @@ jobs:
         run: |
           S="timeout 120 ssh -i $HOME/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 javierrincon@kiwi.whatbox.ca"
           $S 'mkdir -p ~/radio'
-          for f in founders.py server.py state.py start; do $S "cat > ~/radio/$f" < radio/$f; done
+          for f in founders.py shows.py server.py state.py start; do $S "cat > ~/radio/$f" < radio/$f; done
           $S 'chmod +x ~/radio/start
-              ( crontab -l 2>/dev/null | grep -v "radio/start\|radio/founders.py"
+              ( crontab -l 2>/dev/null | grep -v "radio/start\|radio/founders.py\|radio/shows.py"
                 echo "@reboot $HOME/radio/start"
                 echo "7 * * * * python3 $HOME/radio/founders.py >> $HOME/radio/fetch.log 2>&1; $HOME/radio/start"
+                echo "17 * * * * python3 $HOME/radio/shows.py >> $HOME/radio/shows.log 2>&1"
               ) | crontab -
               echo "--- crontab (radio lines)"; crontab -l | grep radio
               python3 --version
               python3 ~/radio/founders.py
+              python3 ~/radio/shows.py; echo "shows rc=$?"
               pkill -f "[r]adio/server.py" 2>/dev/null; sleep 1
               ~/radio/start > /dev/null 2>&1 < /dev/null; sleep 2; echo "server started"' < /dev/null
       - name: Check the list and the server
@@ -70,6 +73,11 @@ jobs:
               hits=[x for x in e if w.lower() in x[\"t\"].lower()]
               print(\"FIND\", w, len(hits)); [print(\"   \", x[\"d\"], x[\"t\"], \"|\", x[\"id\"]) for x in hits[:6]]
           "
+            for sh in lenny rogan killtony; do echo "--- /shows/$sh.json: $(curl -s -o /tmp/sh.json -w "%{http_code} %{size_download}B" "http://127.0.0.1:$P/shows/$sh.json")"; python3 -c "
+          import json; d=json.load(open('/tmp/sh.json')); e=d['episodes']
+          print('   ', d['show'], '·', d['slot'], '· COUNT', d['count'], '· cover', bool(d['cover']), '· with length', sum(1 for x in e if x['len']), '· with mp3', sum(1 for x in e if x['mp3']))
+          print('    NEWEST', e[0]['d'], e[0]['t'][:80]); print('    OLDEST', e[-1]['d'], e[-1]['t'][:80]); print('    MP3', e[0]['mp3'][:110])
+          " 2>&1 | head -5; done; rm -f /tmp/sh.json
             echo "--- /state without a key (should be 401): $(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$P/state")"
             echo "--- /state with a wrong key, checked with Jellyfin (should be 401): $(curl -s -o /dev/null -w "%{http_code}" -H "X-Emby-Token: not-a-real-key" "http://127.0.0.1:$P/state")"
             echo "--- can Whatbox reach Jellyfin: $(curl -s -o /dev/null -w "%{http_code}" https://jellyfin.comfypigeon.box.ca/System/Info/Public)"

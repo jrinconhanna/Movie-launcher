@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # Podcasts (6 Dec): a tiny server on Whatbox for FamiFlix's Radio, behind Whatbox's HTTPS proxy (custom app "radio").
 #   GET /founders.json   the Founders episode list (public data, no sign-in)            V1.1
+#   GET /shows/<id>.json one list per show (Lenny, Rogan, Kill Tony; public, no sign-in)  V2.1
 #   GET /state           where I stopped and what I played (my Jellyfin key needed)     V1.2
 #   PUT /state           save places and played marks; newest save per episode wins    V1.2
 #   GET /health          "ok"
 # Sign-in: the app sends the person's own Jellyfin key (X-Emby-Token); this server asks Jellyfin who it belongs to,
 # so there is no new password and each person's places are kept apart. Only FamiFlix's site may call it (CORS).
 # Run: python3 server.py PORT
-import gzip, hashlib, json, os, sys, time, urllib.request
+import re, gzip, hashlib, json, os, sys, time, urllib.request
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -86,6 +87,16 @@ class H(BaseHTTPRequestHandler):
                 b = open(os.path.join(HERE, "founders.json"), "rb").read()
             except OSError:
                 return self._send(503, {"error": "no list yet"})
+            gz = "gzip" in (self.headers.get("Accept-Encoding") or "")
+            if gz:
+                b = gzip.compress(b)
+            self._head(200, "application/json", len(b), gz); self.wfile.write(b); return
+        m = re.fullmatch(r"/shows/([a-z0-9]{1,20})\.json", p)  # V2.1: one list per show (public data, no sign-in)
+        if m:
+            try:
+                b = open(os.path.join(HERE, "shows", m.group(1) + ".json"), "rb").read()
+            except OSError:
+                return self._send(404, {"error": "no such show yet"})
             gz = "gzip" in (self.headers.get("Accept-Encoding") or "")
             if gz:
                 b = gzip.compress(b)
