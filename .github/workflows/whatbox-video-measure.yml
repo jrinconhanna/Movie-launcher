@@ -1,0 +1,41 @@
+name: Whatbox video measure (Podcasts V3.1 spike)
+
+# 7 Dec 2026, Podcasts V3.1 spike on Javier's go: fetches one Lenny video (720p) to ~/radio/video/lenny/ and measures
+# the audio/video gap at start, middle and end. The podcast MP3 is downloaded to a temp folder and deleted after.
+
+on:
+  workflow_dispatch:
+    inputs:
+      audio_id:
+        description: "Lenny audio episode id (from shows/lenny.json)"
+        required: true
+      video_id:
+        description: "YouTube video id"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up the key
+        env:
+          KEY: ${{ secrets.WHATBOX_SSH_KEY }}
+        run: |
+          test -n "$KEY" || { echo "Secret WHATBOX_SSH_KEY is missing"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/whatbox && chmod 600 ~/.ssh/whatbox
+          ssh-keyscan -H kiwi.whatbox.ca >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Measure
+        env:
+          AID: ${{ github.event.inputs.audio_id }}
+          VID: ${{ github.event.inputs.video_id }}
+        run: |
+          S="timeout 2100 ssh -i $HOME/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 javierrincon@kiwi.whatbox.ca"
+          $S "cat > ~/radio/vmeasure.py" < radio/vmeasure.py
+          $S "python3 ~/radio/vmeasure.py $(printf %q "$AID") $(printf %q "$VID")" < /dev/null
+          rm -f ~/.ssh/whatbox
