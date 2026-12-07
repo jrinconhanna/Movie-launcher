@@ -5,7 +5,12 @@ name: Whatbox YouTube match (Podcasts V3.1 spike)
 # served as /shows/lennyyt.json by the radio server (no server change).
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      show:
+        description: "show id (lenny, rogan)"
+        required: false
+        default: "lenny"
 
 permissions:
   contents: read
@@ -25,8 +30,11 @@ jobs:
           printf '%s\n' "$KEY" > ~/.ssh/whatbox && chmod 600 ~/.ssh/whatbox
           ssh-keyscan -H kiwi.whatbox.ca >> ~/.ssh/known_hosts 2>/dev/null
       - name: Match
+        env:
+          SHOW: ${{ github.event.inputs.show }}
         run: |
+          case "$SHOW" in lenny|rogan) ;; *) echo "unknown show"; exit 1;; esac
           S="timeout 700 ssh -i $HOME/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 javierrincon@kiwi.whatbox.ca"
           $S "cat > ~/radio/ytmatch.py" < radio/ytmatch.py
-          $S 'python3 ~/radio/ytmatch.py lenny; P=$(cat ~/radio/port); echo "--- /shows/lennyyt.json: $(curl -s -o /dev/null -w "%{http_code} %{size_download}B" http://127.0.0.1:$P/shows/lennyyt.json)"' < /dev/null
+          $S "python3 ~/radio/ytmatch.py $SHOW; P=\$(cat ~/radio/port); echo \"--- /shows/${SHOW}yt.json: \$(curl -s -o /dev/null -w '%{http_code} %{size_download}B' http://127.0.0.1:\$P/shows/${SHOW}yt.json)\"" < /dev/null
           rm -f ~/.ssh/whatbox

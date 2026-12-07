@@ -6,7 +6,7 @@
 # Run: python3 ytmatch.py [show]
 import json, os, re, subprocess, sys, time, unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__)); YDL = os.path.expanduser("~/.local/bin/yt-dlp")
-CHANNELS = {"lenny": "https://www.youtube.com/@lennyspodcast/videos"}
+CHANNELS = {"lenny": "https://www.youtube.com/@lennyspodcast/videos", "rogan": "https://www.youtube.com/@joerogan/videos"}  # rogan: 8 Dec 00:37 (Javier)
 TOL = 2
 
 
