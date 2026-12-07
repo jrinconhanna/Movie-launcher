@@ -58,6 +58,6 @@ with K.sync_playwright() as p:
     rec("V14 [staging] Rogan plays inside, and his minutes count as fun (f), not Tech (g)", src.endswith("rogan0.mp3") and pts[1] >= 2 and pts[0] == 0, [src, pts])
     rec("V15 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=K.SEED); pg.wait_for_timeout(500)
-    rec("V16 [live] unchanged until the go: the 4 dashed placeholders, no show slots", pg.evaluate("document.querySelectorAll('#rdf .rhslot').length") == 0 and "Mulally" in pg.evaluate("document.querySelector('#rdf .rfscroll').innerText"))
+    rec("V16 [live] live has the 3 show slots too (V2.2 + V2.3 live 7 Dec 14:2x), no placeholders; tap opens the show", pg.evaluate("document.querySelectorAll('#rdf .rhslot').length") == 3 and "Mulally" not in pg.evaluate("document.querySelector('#rdf .rfscroll').innerText") and (pg.evaluate("document.querySelector('#rdf .rhslot[data-show=killtony]').click()") or True) and (pg.wait_for_timeout(400) or True) and pg.evaluate("document.querySelector('#rdf h1').textContent") == "Kill Tony")
     rec("V17 [live] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)
