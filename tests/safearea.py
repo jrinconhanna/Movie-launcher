@@ -49,7 +49,10 @@ with sync_playwright() as p:
         pg.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort()); sim(pg)
         L = {"lists": {"Tech": ["f:TOC/GSP Series"], "Playlists": [], "Docu-series": ["i:doc|1- Business/Company Man"], "Series": ["i:tv|Rick and Morty"], "Movies": [], "Other": []}}
         pg.add_init_script("localStorage.setItem('ff-profile','javier');localStorage.setItem('proto2', %s);" % json.dumps(json.dumps(L)))
-        pg.goto(f"http://127.0.0.1:{K.P}/index.html{q}"); pg.wait_for_timeout(2500); pg.mouse.wheel(0, 900); pg.wait_for_timeout(500); w = pg.evaluate(W)
+        pg.goto(f"http://127.0.0.1:{K.P}/index.html{q}"); pg.wait_for_timeout(2500)
+        cn = pg.evaluate("(()=>{var c=document.querySelector('.conn');if(!c||getComputedStyle(c).display==='none')return null;var b=c.querySelector('button').getBoundingClientRect(),l=document.querySelector('.nowlbl.nwtl').getBoundingClientRect(),e=document.elementFromPoint(b.left+3,b.top+b.height/2);return {cb:Math.round(c.getBoundingClientRect().bottom),lt:Math.round(l.top),onTop:!!(e&&e.closest('.conn'))}})()")
+        pg.mouse.wheel(0, 900); pg.wait_for_timeout(500); w = pg.evaluate(W)
+        rec(f"S10 [{lab}] signed out of Trakt, at the top: the Trakt line shows in full, not under the pinned bar (Javier 12:41)", cn is None or cn == "scrolled" or (cn["cb"] <= cn["lt"] and cn["onTop"]), cn)
         rec(f"S4 [{lab}] Watching: scrolled, the bar sticks right under the status bar ({SAT}px), never under it", w["y"] > 300 and w["top"] == SAT and w["text"] > SAT, w)
         rec(f"S5 [{lab}] no page errors (Watching)", not errs, errs); pg.close()
     b.close()
