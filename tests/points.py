@@ -91,7 +91,7 @@ with sync_playwright() as p:
     pg.locator(".nowlbl.nwtl .rdc").click(); pg.wait_for_timeout(300)
     rec("P29 staging: tapping Radio opens Radio (the Founders screen since V1.3), not the week", pg.evaluate("(()=>{var o=document.getElementById('rdf')||document.getElementById('rdtest');return !!o&&!o.hidden})()") and pg.locator("#ptpop").count() == 0) # live still says coming soon: radiotest.py R14
     rec("P9 no page errors", not errs, errs); pg.close()
-    pg, errs = page(b, q="?play", extra="localStorage.setItem('ptlog', JSON.stringify({dX:{'2026-12-03':{g:300}}}));")
+    pg, errs = page(b, q="?play", extra="localStorage.setItem('ptlog', JSON.stringify({dX:{'%s':{g:300}}}));" % TODAY)  # live weekly since 8 Dec 23:48: seed inside this week
     rec("P24 live: the page loads logic.js too", pg.evaluate("!!(window.FFLogic&&FFLogic.ptBal)"))
     rec("P10 live (V3.7 live 3 Dec): points go into the snapshot", bool(pg.evaluate("window.__snapshot().PT")))
     rec("P15 live: the points chip shows (\u26a1 10)", pg.evaluate("(document.querySelector('.nowlbl.pt37')||{getAttribute:()=>null}).getAttribute('data-pt')") == "\u26a1 10")
