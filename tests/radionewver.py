@@ -24,6 +24,6 @@ with K.sync_playwright() as p:
     rec("N4 [staging] after going back to the launcher, a refresh stays on the launcher", pg.evaluate("(()=>{var o=document.getElementById('rdf');return !o||o.hidden})()"))
     rec("N5 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=K.SEED); pg.reload(); pg.wait_for_timeout(3500)
-    rec("N6 [live] unchanged until the go: a refresh opens the launcher", pg.evaluate("(()=>{var o=document.getElementById('rdf');return !o||o.hidden})()"))
+    rec("N6 [live] live since 8 Dec 21:55 (Javier’s go): a refresh on Radio stays on Radio", pg.evaluate("(()=>{var o=document.getElementById('rdf');return !!o&&!o.hidden})()"))
     rec("N7 [live] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)

@@ -57,6 +57,6 @@ with K.sync_playwright() as p:
     rec("E1 [staging] no page errors", not errs and not errs2, errs + errs2); pg.close()
     pg, errs = K.go(b, "", seed=None); pg.wait_for_timeout(800)
     openshow(pg, "rogan"); tap(pg, "rogan-0"); pg.wait_for_timeout(2500)
-    rec("L1 [live] no line in the bar until the go", pg.evaluate("document.querySelector('#rfbar .rfseek').hidden"))
+    rec("L1 [live] live since 8 Dec 21:55 (Javier’s go): the line to drag is in the bar", pg.evaluate("!document.querySelector('#rfbar .rfseek').hidden"))
     pg.evaluate(A + ".pause()"); rec("E2 [live] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)

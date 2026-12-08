@@ -22,6 +22,6 @@ with K.sync_playwright() as p:
             rec("K1 [staging] Kill Tony at 02:00: no fun seconds counted", f1 == f0 == 0, [f0, f1])
             rec("K2 [staging] Kill Tony at 14:00: counts as fun, as before", f2 - f1 >= 3, [f1, f2])
         else:
-            rec("K3 [live] unchanged until the go: Kill Tony at 02:00 still counts as fun", f1 - f0 >= 3 or f0 >= 3, [f0, f1])
+            rec("K3 [live] live since 8 Dec 21:55 (Javier’s go): Kill Tony at 02:00 counts as sleep, no fun seconds", f1 == f0 == 0, [f0, f1])
         rec(f"K4 [{lab}] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)
