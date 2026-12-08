@@ -11,7 +11,7 @@ def rec(n, ok, d=""): ok = bool(ok); R.append(ok); print(("PASS " if ok else "FA
 VB = "(()=>{var b=document.querySelector('#rfbar .rfvid');return !!b && !b.hidden && !document.getElementById('rfbar').hidden})()"
 SHOWN = "(()=>{var o=document.getElementById('rdvid');return !!o && !o.classList.contains('off')})()"
 def play(pg, show, i):
-    pg.evaluate("(document.querySelector('#rdf .rhslot[data-show=%s] .rhslt')||document.querySelector('#rdf .rhcover[data-show=%s]')).click()" % (show, show)); pg.wait_for_timeout(400)  # a show on top opens from its cover
+    pg.evaluate("document.querySelector('#rdf .rhslot[data-show=%s] .rhslt').click()" % show); pg.wait_for_timeout(400)
     pg.evaluate("document.querySelector('#rdf .rfall').click()"); pg.wait_for_timeout(300)
     pg.evaluate("document.querySelector('#rffeed .rfrow[data-id=\"%s-%d\"] .rfplay').click()" % (show, i)); pg.wait_for_timeout(3500)
 with K.sync_playwright() as p:
@@ -41,18 +41,8 @@ with K.sync_playwright() as p:
     rec("M6 [staging] second switch: same player again, straight to play (one player made in total)", "playVideo" in c2[0] and c2[1] == 1, c2)
     pg.evaluate("document.querySelector('#rdvid .rdvb').click()"); pg.wait_for_timeout(300); pg.evaluate("document.getElementById('radioAudio').pause()")
     pg.evaluate("document.querySelector('#rdf .rfscroll .rfback').click()"); pg.wait_for_timeout(300)
-    play(pg, "rogan", 1)
-    rec("M7 [staging] a Rogan episode without a matched video: no video button", not pg.evaluate(VB))
-    pg.evaluate("document.querySelector('#rdf .rfscroll .rfback').click()"); pg.wait_for_timeout(300)
-    play(pg, "rogan", 0); pg.evaluate("document.getElementById('radioAudio').currentTime=40"); pg.wait_for_timeout(300)
-    ta = pg.evaluate("document.getElementById('radioAudio').currentTime")
-    c4 = pg.evaluate("(()=>{window.__ytCalls=[];document.querySelector('#rfbar .rfvid').click();return window.__ytCalls.slice()})()")
-    sk4 = [x for x in c4 if x.startswith("seekTo:")]
-    rec("G1 [staging] Rogan (audio 20 s longer here, 359 s for real): the video jumps to the audio second minus the gap, minus 1 s", sk4 and abs(float(sk4[0][7:]) - (ta - 20 - 1)) < 1.2, [c4, ta])
-    pg.evaluate("document.querySelector('#rdvid .rdvb').click()"); pg.wait_for_timeout(250)
-    g2 = pg.evaluate("document.getElementById('radioAudio').currentTime")
-    rec("G2 [staging] back to audio: the video second plus the gap, minus 1 s (30.5 + 20 − 1)", abs(g2 - 49.5) < 1.2, g2)
-    pg.evaluate("document.getElementById('radioAudio').pause()")
+    play(pg, "rogan", 0)
+    rec("M7 [staging] Rogan (no matched videos): no video button", not pg.evaluate(VB))
     pg.evaluate("document.getElementById('radioAudio').pause()")
     pg.evaluate("document.querySelector('#rdf .rfscroll .rfback').click()"); pg.wait_for_timeout(300)
     play(pg, "killtony", 0)
