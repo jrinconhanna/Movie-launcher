@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       show:
-        description: "show id (lenny, rogan)"
+        description: "show id (lenny, rogan, founders)"
         required: false
         default: "lenny"
       live:
@@ -43,7 +43,7 @@ jobs:
           LIVE: ${{ github.event.inputs.live }}
           RMLIVE: ${{ github.event.inputs.remove_live }}
         run: |
-          case "$SHOW" in lenny|rogan) ;; *) echo "unknown show"; exit 1;; esac
+          case "$SHOW" in lenny|rogan|founders) ;; *) echo "unknown show"; exit 1;; esac
           S="timeout 700 ssh -i $HOME/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 javierrincon@kiwi.whatbox.ca"
           $S "cat > ~/radio/ytmatch.py" < radio/ytmatch.py
           if [ "$RMLIVE" = "yes" ]; then $S "rm -v ~/radio/shows/${SHOW}yt.json || true" < /dev/null; fi

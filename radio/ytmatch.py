@@ -6,7 +6,7 @@
 # Run: python3 ytmatch.py [show]
 import json, os, re, subprocess, sys, time, unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__)); YDL = os.path.expanduser("~/.local/bin/yt-dlp")
-CHANNELS = {"lenny": "https://www.youtube.com/@lennyspodcast/videos", "rogan": "https://www.youtube.com/@joerogan/videos"}  # rogan: 8 Dec 00:37 (Javier)
+CHANNELS = {"lenny": "https://www.youtube.com/@lennyspodcast/videos", "rogan": "https://www.youtube.com/@joerogan/videos", "founders": "https://www.youtube.com/@founderspodcast1/videos"}  # rogan: 8 Dec 00:37; founders: 8 Dec 01:25 (Javier)
 TOL = 2
 
 
@@ -54,7 +54,7 @@ def main(sid, live=False):
         print(sid, ": listing failed:", r.stderr[-300:]); return 1
     d = json.loads(r.stdout)
     vids = [(x.get("id"), x.get("title") or "", int(x["duration"]) if x.get("duration") else None) for x in d.get("entries", [])]
-    eps = json.load(open(os.path.join(HERE, "shows", sid + ".json")))["episodes"]
+    eps = json.load(open(os.path.join(HERE, "founders.json") if sid == "founders" else os.path.join(HERE, "shows", sid + ".json")))["episodes"]  # Founders keeps its own list (V1)
     m = match(eps, vids)
     out = {"show": sid, "videos": m, "matched": len(m), "of": len(eps), "listed": len(vids), "fetched": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     p = os.path.join(HERE, "shows", sid + ("yt.json" if live else "ytnext.json"))  # 8 Dec: a show's list goes to staging (ytnext) first; live (yt) only with --live
