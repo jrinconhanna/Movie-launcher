@@ -87,3 +87,9 @@ test('8 Dec: the fire chip is this week (Mon–Sun), fresh from 8 Dec; Monday st
   assert.equal(L.rdFireWk(s, '2026-12-08'), 20); assert.equal(L.rdFireWk(s, '2026-12-13'), 20); assert.equal(L.rdFireWk(s, '2026-12-14'), 2);
   assert.deepEqual(L.rdWeekSpan('2026-12-08'), ['2026-12-08', '2026-12-13']); assert.deepEqual(L.rdWeekSpan('2026-12-16'), ['2026-12-14', '2026-12-20']);
 });
+
+test('8 Dec 13:30: 0 from now: seconds already counted that day are the starting line; later minutes count', () => {
+  let s = L.rdEmpty(); s = L.rdPtsAdd(s, 'a', '2026-12-08', 'f', 3000); const z = L.rdDaySecs(s, '2026-12-08');
+  assert.equal(L.rdFireWk(s, '2026-12-08', z), 0); s = L.rdPtsAdd(s, 'a', '2026-12-08', 'g', 300); s = L.rdPtsAdd(s, 'a', '2026-12-08', 'f', 120);
+  assert.equal(L.rdFireWk(s, '2026-12-08', z), 8); s = L.rdPtsAdd(s, 'a', '2026-12-15', 'g', 60); assert.equal(L.rdFireWk(s, '2026-12-15', z), 2);
+});
