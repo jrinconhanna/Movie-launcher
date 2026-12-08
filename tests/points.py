@@ -3,7 +3,8 @@
 # V3.7 piece 1 (staging 3 Dec): learning earns points. The player counts seconds actually played:
 # Tech and Playlists x2, Business docs x1, nothing else; skips and pauses don't count; saved on pause, close and every 30 s;
 # kept per device and per day in ptlog, synced in the Trakt snapshot (field PT), devices merged by taking the bigger number.
-import http.server, socketserver, threading, json, os, time
+import http.server, socketserver, threading, json, os, time, datetime
+TODAY = datetime.date.today().isoformat()  # 8 Dec 22:24: staging points are weekly now, so staging seeds use today (inside this week)
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -59,7 +60,7 @@ with sync_playwright() as p:
     rec("P4 skipping 5 minutes ahead earns nothing; the 1 s after it does; close saves it (~+1)", 0.7 <= w2 - w <= 1.3, w2 - w)
     rec("P5 the points go into the Trakt snapshot (field PT)", bool(pg.evaluate("(()=>{var s=window.__snapshot();return s.PT&&Object.keys(s.PT).length})()")))
     dv = pg.evaluate("JSON.parse(localStorage.getItem('ptdev'))")
-    pg.evaluate("window.__pt.merge({other:{'2026-12-03':{g:300}}, %s:{'2026-12-03':{g:0.5}}})" % json.dumps(dv))
+    pg.evaluate("window.__pt.merge({other:{'%s':{g:300}}, %s:{'%s':{g:0.5}}})" % (TODAY, json.dumps(dv), TODAY))
     pg.reload(); pg.wait_for_timeout(3000)
     rec("P8 still there after a reload", pg.evaluate("window.__pt.bal()") == 10)
     CHIP = "(()=>{var l=document.querySelector('.nowlbl.nwtl'),c=document.querySelector('.nowc');if(!l||!c)return null;var a=getComputedStyle(l,'::after'),lr=l.getBoundingClientRect(),cr=c.getBoundingClientRect();return [l.getAttribute('data-pt'),a.content,Math.round(lr.right-cr.right),l.firstChild.textContent,a.position]})()"
@@ -96,7 +97,7 @@ with sync_playwright() as p:
     rec("P15 live: the points chip shows (\u26a1 10)", pg.evaluate("(document.querySelector('.nowlbl.pt37')||{getAttribute:()=>null}).getAttribute('data-pt')") == "\u26a1 10")
     rec("P11 no page errors (live)", not errs, errs); pg.close()
     # V3.7.3 (staging 4 Dec): the chip = points left to spend: Fun minutes are taken off and it can go below 0; live keeps the old chip until the go
-    SP = "localStorage.setItem('ptlog', JSON.stringify({dX:{'2026-12-03':{g:300,f:900}}}));"
+    SP = "localStorage.setItem('ptlog', JSON.stringify({dX:{'%s':{g:300,f:900}}}));" % TODAY
     CHIPV = "(document.querySelector('.nowlbl.pt37')||{getAttribute:()=>null}).getAttribute('data-pt')"
     pg, errs = page(b, extra=SP); pg.wait_for_timeout(300)
     rec("P25 staging: 5 Growth min (10 points) - 15 Fun min = \u26a1 -5 on the chip", pg.evaluate(CHIPV) == "\u26a1 -5", pg.evaluate(CHIPV))

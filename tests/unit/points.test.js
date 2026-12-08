@@ -84,3 +84,12 @@ test('U14 only real watching counts: normal play yes; skips, rewinds, pauses and
 test('U15 day keys are local dates (YYYY-MM-DD)', () => {
   assert.equal(L.ptDay(day(2026, 1, 5)), '2026-01-05');
 });
+
+// 8 Dec 22:24 Javier: movie points weekly, Monday to Sunday, from 0 each Monday
+test('ptBalWk: only this week counts, fun costs 1 a minute', () => {
+  const L2 = { a: { '2026-12-06': { f: 540 }, '2026-12-07': { f: 540 }, '2026-12-08': { g: 0 } } };
+  assert.equal(L.ptBalWk(L2, true, new Date('2026-12-08T22:00:00')), -9);
+  assert.equal(L.ptBal(L2, true), -18);
+  assert.equal(L.ptBalWk({ a: { '2026-12-14': { g: 60, gf: 60 } } }, true, new Date('2026-12-14T09:00:00')), 3);
+  assert.equal(L.ptBalWk({ a: { '2026-12-08': { g: 600 } } }, true, new Date('2026-12-14T09:00:00')), 0);
+});
