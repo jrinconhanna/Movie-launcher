@@ -10,6 +10,11 @@ R = []; T0 = time.time()
 def rec(n, ok, d=""): ok = bool(ok); R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
 VB = "(()=>{var b=document.querySelector('#rfbar .rfvid');return !!b && !b.hidden && !document.getElementById('rfbar').hidden})()"
 SHOWN = "(()=>{var o=document.getElementById('rdvid');return !!o && !o.classList.contains('off')})()"
+def playf(pg, eid):  # V3.3: Founders from its Radio home card
+    pg.evaluate("(document.querySelector('#rdf .rhslot[data-show=founders] .rhslt')||document.querySelector('#rdf .rhcover[data-show=founders]')).click()"); pg.wait_for_timeout(400)
+    pg.evaluate("document.querySelector('#rdf .rfall').click()"); pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('#rffeed .rfrow[data-id=\"%s\"] .rfplay').click()" % eid); pg.wait_for_timeout(3500)
+FID = K.STAR[0][0]
 def play(pg, show, i):
     pg.evaluate("(document.querySelector('#rdf .rhslot[data-show=%s] .rhslt')||document.querySelector('#rdf .rhcover[data-show=%s]')).click()" % (show, show)); pg.wait_for_timeout(400)  # a show on top opens from its cover
     pg.evaluate("document.querySelector('#rdf .rfall').click()"); pg.wait_for_timeout(300)
@@ -58,6 +63,15 @@ with K.sync_playwright() as p:
     play(pg, "killtony", 0)
     rec("M11 [staging] a show whose list is only on staging (ytnext): video button on staging", pg.evaluate(VB))
     pg.evaluate("document.getElementById('radioAudio').pause()")
+    pg.evaluate("document.querySelector('#rdf .rfscroll .rfback').click()"); pg.wait_for_timeout(300)
+    playf(pg, FID); pg.evaluate("document.getElementById('radioAudio').currentTime=20"); pg.wait_for_timeout(200)
+    rec("V1 [staging] a matched Founders episode (#403): the bar shows the video button (V3.3)", pg.evaluate(VB))
+    tf = pg.evaluate("document.getElementById('radioAudio').currentTime")
+    c5 = pg.evaluate("(()=>{window.__ytCalls=[];document.querySelector('#rfbar .rfvid').click();return window.__ytCalls.slice()})()")
+    sk5 = [x for x in c5 if x.startswith("seekTo:")]
+    rec("V2 [staging] same length as the audio (no ads): video at the same second, minus 1 s, like Lenny", sk5 and abs(float(sk5[0][7:]) - (tf - 1)) < 1.2 and "playVideo" in c5 and (pg.evaluate("(window.__yt||{}).videoId") == "vidF0" or "vidF0" in pg.evaluate("document.getElementById('rdvid').textContent")), [c5, tf])
+    pg.evaluate("document.querySelector('#rdvid .rdvb').click()"); pg.wait_for_timeout(250)
+    pg.evaluate("document.getElementById('radioAudio').pause()")
     rec("M8 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=K.SEED); pg.wait_for_timeout(1000)
     play(pg, "lenny", 0)
@@ -69,6 +83,10 @@ with K.sync_playwright() as p:
     pg.evaluate("document.querySelector('#rdf .rfscroll .rfback').click()"); pg.wait_for_timeout(300)
     play(pg, "killtony", 0)
     rec("M12 [live] that staging-only list never reaches live: no button", not pg.evaluate(VB))
+    pg.evaluate("document.getElementById('radioAudio').pause()")
+    pg.evaluate("document.querySelector('#rdf .rfscroll .rfback').click()"); pg.wait_for_timeout(300)
+    playf(pg, FID)
+    rec("V3 [live] Founders: no video button until the go", not pg.evaluate(VB))
     pg.evaluate("document.getElementById('radioAudio').pause()")
     rec("M10 [live] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)

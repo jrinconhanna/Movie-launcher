@@ -20,7 +20,8 @@ SHOWS = {sid: {"id": sid, "show": nm, "slot": sl, "cover": "https://img.test/%s.
     for sid, nm, sl in (("lenny", "Lenny's Podcast", "Tech"), ("rogan", "The Joe Rogan Experience", "Chill"), ("killtony", "Kill Tony", "Sleep"))}
 YT = {"lennyyt": {"show": "lenny", "videos": {"lenny-0": {"v": "vidL0", "d": 3600}, "lenny-1": {"v": "vidL1", "d": 4200}}},  # V3.1: Lenny's videos
       "killtonyytnext": {"show": "killtony", "videos": {"killtony-0": {"v": "vidK0", "d": 3600}}},  # 8 Dec: a list on staging only (ytnext)
-      "roganytnext": {"show": "rogan", "videos": {"rogan-0": {"v": "vidR0", "d": 40}}}}  # 8 Dec: Rogan's video 40 s vs the 60 s fake audio (ads in the audio)
+      "roganytnext": {"show": "rogan", "videos": {"rogan-0": {"v": "vidR0", "d": 40}}},
+      "foundersytnext": {"show": "founders", "videos": {"497d58c6-ad43-11f0-864d-bff3f4ddb337": {"v": "vidF0", "d": 60}}}}  # 8 Dec V3.3: Founders on staging only, same length as the audio (no ads)  # 8 Dec: Rogan's video 40 s vs the 60 s fake audio (ads in the audio)
 YTAPI = "window.__ytMade=0;window.__ytCalls=[];window.YT={Player:function(id,o){var me=this;window.__ytMade++;window.__yt=o;this.getCurrentTime=function(){return 30.5};this.getPlayerState=function(){return window.__ytState===undefined?1:window.__ytState};['playVideo','pauseVideo','mute','unMute'].forEach(function(k){me[k]=function(){window.__ytCalls.push(k)}});this.seekTo=function(x){window.__ytCalls.push('seekTo:'+x)};this.destroy=function(){window.__ytGone=1};var el=document.getElementById(id);if(el)el.textContent='player '+o.videoId;setTimeout(function(){o.events&&o.events.onReady&&o.events.onReady({target:me})},50)}};if(window.onYouTubeIframeAPIReady)window.onYouTubeIframeAPIReady();"
 def shows_route(r):
     sid = r.request.url.rsplit("/", 1)[-1].replace(".json", "")
