@@ -81,3 +81,9 @@ test('V2.3 per-show lists merge on their own (newest per show); Founders lists a
   assert.deepEqual([m.sl.lenny.now, m.sl.rogan.now, m.lists.now], [['l2'], ['r1'], ['f1']]);
   assert.deepEqual(L.rdMerge(b, a), m);
 });
+
+test('8 Dec: the fire chip is this week (Mon–Sun), fresh from 8 Dec; Monday starts at 0 again', () => {
+  let s = L.rdEmpty(); s = L.rdPtsAdd(s, 'a', '2026-12-07', 'f', 3800); s = L.rdPtsAdd(s, 'a', '2026-12-08', 'g', 600); s = L.rdPtsAdd(s, 'a', '2026-12-14', 'g', 60);
+  assert.equal(L.rdFireWk(s, '2026-12-08'), 20); assert.equal(L.rdFireWk(s, '2026-12-13'), 20); assert.equal(L.rdFireWk(s, '2026-12-14'), 2);
+  assert.deepEqual(L.rdWeekSpan('2026-12-08'), ['2026-12-08', '2026-12-13']); assert.deepEqual(L.rdWeekSpan('2026-12-16'), ['2026-12-14', '2026-12-20']);
+});

@@ -32,7 +32,7 @@ with K.sync_playwright() as p:
     pg.evaluate("document.querySelector('#rdf .rhplay').click()"); pg.wait_for_timeout(600)
     secs2 = pg.evaluate(G)
     rec("H9 skipping 20 s ahead earns nothing (only the time actually heard counts)", secs2 - secs <= 4, [secs, secs2])
-    K.ST["s"] = K.RS.merge(K.ST["s"], {"pts": {"other": {"2026-12-07": {"g": 600, "f": 120}}}})  # another device: 10 min Tech, 2 min fun
+    K.ST["s"] = K.RS.merge(K.ST["s"], {"pts": {"other": {__import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Europe/Madrid")).strftime("%Y-%m-%d"): {"g": 600, "f": 120}}}})  # another device today (Madrid; 8 Dec the chip is this week): 10 min Tech, 2 min fun
     base = pg.evaluate("Math.floor(" + G + "/60)*2")
     pg.reload(); pg.wait_for_timeout(2500); pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1800)
     fire = pg.evaluate("document.querySelector('#rdf .rhfire').textContent")
