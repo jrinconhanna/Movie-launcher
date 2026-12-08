@@ -19,6 +19,10 @@ on:
         description: "yes = delete this show's live list first (takes its video button off live)"
         required: false
         default: "no"
+      remove_next_only:
+        description: "yes = only delete this show's staging list (ytnext.json) and stop; no matching (8 Dec: Founders' length pairs were wrong)"
+        required: false
+        default: "no"
 
 permissions:
   contents: read
@@ -42,10 +46,12 @@ jobs:
           SHOW: ${{ github.event.inputs.show }}
           LIVE: ${{ github.event.inputs.live }}
           RMLIVE: ${{ github.event.inputs.remove_live }}
+          RMNEXT: ${{ github.event.inputs.remove_next_only }}
         run: |
           case "$SHOW" in lenny|rogan|founders) ;; *) echo "unknown show"; exit 1;; esac
           S="timeout 700 ssh -i $HOME/.ssh/whatbox -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 javierrincon@kiwi.whatbox.ca"
           $S "cat > ~/radio/ytmatch.py" < radio/ytmatch.py
+          if [ "$RMNEXT" = "yes" ]; then $S "rm -v ~/radio/shows/${SHOW}ytnext.json || true; P=\$(cat ~/radio/port); echo \"--- /shows/${SHOW}ytnext.json: \$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:\$P/shows/${SHOW}ytnext.json)\"" < /dev/null; rm -f ~/.ssh/whatbox; exit 0; fi
           if [ "$RMLIVE" = "yes" ]; then $S "rm -v ~/radio/shows/${SHOW}yt.json || true" < /dev/null; fi
           F=ytnext; A=""; if [ "$LIVE" = "yes" ]; then F=yt; A="--live"; fi
           $S "python3 ~/radio/ytmatch.py $SHOW $A; P=\$(cat ~/radio/port); for f in ${SHOW}yt ${SHOW}ytnext; do echo \"--- /shows/\$f.json: \$(curl -s -o /dev/null -w '%{http_code} %{size_download}B' http://127.0.0.1:\$P/shows/\$f.json)\"; done" < /dev/null
