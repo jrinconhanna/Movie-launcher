@@ -6,6 +6,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = []; T0 = time.time()
 def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
 src = open(os.path.join(ROOT, "index.html")).read()
+rec("R0 the podcast page NOW LISTENING title takes 13px / 2.4px on staging (RNLF/RNLS), 11.5px / 1.4px live", "font-size:' + RNLF + ';font-weight:800;letter-spacing:' + RNLS + ';color:#f2b233\">NOW LISTENING" in src and "RNLF = (STAGE || RNL) ? '13px' : '11.5px'" in src)
 rec("R1 the three Radio small-caps lines (queue label, hero date, empty slot label) take their spacing from RSLS", src.count("letter-spacing:' + RSLS + ';") == 3)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import radiofounders_kit as K
