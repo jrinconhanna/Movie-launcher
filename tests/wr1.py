@@ -27,7 +27,7 @@ with sync_playwright() as p:
             pg.add_init_script(init(who)); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3500)
             rows = pg.evaluate(ROWS)
             if lab == "staging":
-                rec(f"W1 [{lab}] {who}: every row is a 104px box with 18px corners", len(rows) > 0 and all(r["h"] == 104 and r["rad"] == "18px" for r in rows), rows)
+                rec(f"W1 [{lab}] {who}: every row is a 122px box with 18px corners (104px + the date line since piece 4)", len(rows) > 0 and all(r["h"] == 122 and r["rad"] == "18px" for r in rows), rows)
                 rec(f"W2 [{lab}] {who}: pictures reach the box's edge (left edge = border) and fill its height", all(r["edge"] is None or r["edge"] <= 2 for r in rows) and all(r["vh"] is None or r["vh"] >= 100 for r in rows), rows)
                 rec(f"W3 [{lab}] {who}: plain rows dark #141416 like Radio", all(r["bg"] == "rgb(20, 20, 22)" for r in rows if "top" not in r["cls"]), rows)
             else:
