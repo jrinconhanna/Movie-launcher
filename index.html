@@ -2023,7 +2023,7 @@ html.wv36.slots .nwcar .nowc.off{box-shadow:none}.nowc .im .p2dots{left:10px;top
     window.addEventListener('pointermove', function (e) { if (!d) return; d.ghost.style.top = (e.clientY - d.dy) + 'px'; d.t = target(e.clientX, e.clientY); show(d.t); });
     document.addEventListener('touchmove', function (e) { if (d) e.preventDefault(); }, { passive: false });
     window.addEventListener('pointerup', function () { if (!d) return; var t = d.t, id = d.id, k = d.k; stop(); if (!t || t.id === id) return; var L = p2.lists[k], fi = L.indexOf(id), ti = L.indexOf(t.id); if (fi < 0 || ti < 0) return;
-      var to = ti + (t.after ? 1 : 0); if (to > fi) to--; p2Move(k, id, to); render(); });
+      var to = ti + (t.after ? 1 : 0); if (to > fi) to--; var sy = window.scrollY; p2Move(k, id, to); render(); window.scrollTo(0, sy); requestAnimationFrame(function () { window.scrollTo(0, sy); }); }); /* 12:2x fix (Javier): stay where I was scrolled after a drop */
     window.addEventListener('pointercancel', stop);
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.p2list .p2n .gr')) { e.preventDefault(); e.stopPropagation(); } }, true); })();
 
