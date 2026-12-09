@@ -324,11 +324,6 @@ html.wr4 .nowc .wrd{font-size:13px;line-height:1.35;color:#a1a1a6;margin:3px 0 0
 html.wr4 .nowc .bd>b{line-height:1.15!important}
 html.wr4 .nowc .pgr{margin-top:8px!important}
 html.wr1.wr4 .p2list>.p2r,html.wr1.wr4 .p2list>.p2slot{height:122px!important}
-/* staging 9 Dec, ?staging&qb (Javier): Watching rows: smaller pictures / boxes like Radio's rows (Radio: 1.5px #2f2f33, 18px, #141416, 10px 8px) */
-html.qb1 .p2list .p2r{grid-template-columns:38% 1fr!important}
-html.qb2 .p2list>.p2r:not(.top),html.qb2 .p2list>.p2slot{border:1.5px solid #2f2f33!important;border-radius:18px;background:#141416;margin:8px 0 0!important;padding:10px 8px!important;box-sizing:border-box}
-html.qb2 .p2list>.p2slot .p2r{border:0!important;padding:0!important}
-html.qb2 .p2list>.p2r.top{border-bottom:0!important;margin-top:8px!important}
 /* staging 2 Dec, ?staging&gap: space between the Now watching card and the first channel */
 html.slots.gp1 .nowc+.nowlbl,html.gp1 .nowlbl:not(.nwtl){margin:16px 0 10px!important}
 html.slots.gp2 .nowc+.nowlbl,html.gp2 .nowlbl:not(.nwtl){margin:30px 0 24px!important}
@@ -2109,12 +2104,6 @@ html.wv36.slots .nwcar .nowc.off{box-shadow:none}.nowc .im .p2dots{left:10px;top
       var d = wrDate(p2Res(el.dataset.id)), x = el.querySelector('.wrd'); if (!d) { if (x) x.remove(); return; }
       if (!x) { x = document.createElement('div'); x.className = 'wrd'; t.parentNode.insertBefore(x, t.nextSibling); } x.textContent = d; }); }
   if (STAGE || WR4) { var _rW4 = render; render = function () { _rW4(); wrDates(); }; }
-  /* staging 9 Dec, ?staging&qb (Javier): try Watching rows: smaller pictures, boxes like Radio, both; keys 0 1 2 A or ← / → */
-  if (STAGE && /[?&]qb\b/.test(location.search)) { (function () { var V = ['Now', '1 Smaller', '2 Boxes', 'A Both'], cur = 0; try { var v0 = sessionStorage.getItem('qbsw'); if (v0 !== null) cur = Math.max(0, Math.min(3, +v0)); } catch (e) {}
-    var box = document.createElement('div'); box.id = 'nwsw'; box.className = 'gapsw'; V.forEach(function (n, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = function () { set(i); }; box.appendChild(b); });
-    function set(i) { cur = (i + 4) % 4; var h = document.documentElement.classList; h.toggle('qb1', cur === 1 || cur === 3); h.toggle('qb2', cur === 2 || cur === 3); [].forEach.call(box.children, function (b, j) { b.classList.toggle('on', j === cur); }); try { sessionStorage.setItem('qbsw', cur); } catch (e) {} }
-    function add() { document.body.appendChild(box); set(cur); } if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
-    document.addEventListener('keydown', function (e) { var k = e.key.toLowerCase(); if (k === 'arrowright') set(cur + 1); else if (k === 'arrowleft') set(cur - 1); else if (k === '0') set(0); else if (k === '1') set(1); else if (k === '2') set(2); else if (k === 'a') set(3); }); })(); }
   /* staging 2 Dec, ?staging&gap: try the space between the Now watching card and the first channel */
   if (STAGE && /[?&]gap\b/.test(location.search)) { (function () { var V = ['Now (line, wide)', 'Line, tight', 'Line, centred', 'No line, small gap', 'Dark band'], cur = 0; try { var v0 = sessionStorage.getItem('gapsw'); if (v0 !== null) cur = Math.max(0, Math.min(4, +v0)); } catch (e) {}
     var box = document.createElement('div'); box.id = 'nwsw'; box.className = 'gapsw'; V.forEach(function (n, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = function () { set(i); }; box.appendChild(b); });
