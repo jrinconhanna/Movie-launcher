@@ -1,6 +1,6 @@
 # layer: e2e
 # V3-Fix2 item 11 piece 2 (staging 9 Dec, Javier): one backlog on Next: no Icebox, every waiting row shows, BACKLOG counts them all;
-# adding stays capped at 10 waiting per kind. Live keeps the Icebox until the go.
+# adding stays capped at 10 waiting per kind. Live since 9 Dec 13:1x.
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nxkit as K
@@ -12,7 +12,7 @@ with K.sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     for q, lab in (("?staging", "staging"), ("", "live")):
         pg, errs = K.open_next(b, q); c = pg.evaluate(CHK)
-        if lab == "staging":
+        if True:  # live since 9 Dec 13:1x (Javier's go): staging and live run the same checks
             rec("I1 [staging] no Icebox; all waiting rows show", not c["ice"] and c["shown"] == c["waiting"] and c["waiting"] > 5, c)
             rec("I2 [staging] BACKLOG counts every waiting row", c["n"] == c["waiting"], c)
         else:

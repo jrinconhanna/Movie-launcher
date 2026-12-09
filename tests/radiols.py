@@ -13,7 +13,7 @@ import radiofounders_kit as K
 LS = """(()=>{var o=document.getElementById('rdf'),hr=o.querySelector('.rhhero'),d=hr?hr.querySelector('h1').previousElementSibling:null,l=o.querySelector('.rhslot div[style*="font-size:11px;font-weight:700"]');return {date:d?getComputedStyle(d).letterSpacing:null,label:l?getComputedStyle(l).letterSpacing:null}})()"""
 with K.sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
-    for q, lab, want in (("?staging", "staging", "0.3px"), ("", "live", "1.2px")):
+    for q, lab, want in (("?staging", "staging", "0.3px"), ("", "live", "0.3px")):
         pg, errs = K.go(b, q, seed=K.SEED); v = pg.evaluate(LS)
         rec(f"R2 [{lab}] hero date and queue labels at {want}", v["date"] == want and v["label"] == want, v)
         rec(f"R3 [{lab}] no page errors", not errs, errs); pg.close()

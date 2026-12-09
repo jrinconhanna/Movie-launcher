@@ -1,6 +1,6 @@
 # layer: e2e
 # V3-Fix2 item 11 piece 1 (staging 9 Dec, Javier, Next mockup v1.2): Next titles NOW WATCHING and BACKLOG in Radio's BACKLOG size
-# (13px, 800, 2.4px), the backlog count on the right, a border on the NOW WATCHING box; 9 Dec 11:5x: the box spacing copied from Radio's Now box. Live unchanged until the go.
+# (13px, 800, 2.4px), the backlog count on the right, a border on the NOW WATCHING box; 9 Dec 11:5x: the box spacing copied from Radio's Now box. Live since 9 Dec 13:1x.
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nxkit as K
@@ -14,7 +14,7 @@ with K.sync_playwright() as p:
     for q, lab in (("?staging", "staging"), ("", "live")):
         for who in ("javier", "chrissi"):
             pg, errs = K.open_next(b, q, who); c = pg.evaluate(CHK)
-            if lab == "staging":
+            if True:  # live since 9 Dec 13:1x (Javier's go): staging and live run the same checks
                 sp = pg.evaluate("""(()=>{var t=document.querySelector('.p2list .p2sep.nwtl'),r=document.querySelector('.p2list .p2n.live'),th=r.querySelector('.th'),T=t.getBoundingClientRect(),R=r.getBoundingClientRect(),H=th.getBoundingClientRect(),rr=document.createRange();rr.selectNodeContents(t);var tx=rr.getBoundingClientRect();
                   return {side:Math.round(T.left),textL:Math.round(tx.left-T.left),top:Math.round(tx.top-T.top),gap:Math.round(H.top-tx.bottom),picL:Math.round(H.left-T.left),bottom:Math.round(R.bottom-H.bottom),rad:getComputedStyle(t).borderTopLeftRadius}})()""")
                 rec(f"N7 [{lab}] {who}: box spacing copied from Radio's Now box (6 / 13 / 12 / 16 / 15, 18px corners)", sp == {"side": 6, "textL": 13, "top": 12, "gap": 16, "picL": 13, "bottom": 15, "rad": "18px"}, sp)

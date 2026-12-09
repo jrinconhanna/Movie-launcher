@@ -1,6 +1,6 @@
 # layer: e2e
 # V3-Fix2 item 11 piece 3 (staging 9 Dec, Javier): one Watching slot per kind for everyone (Docs and Series were 2). The 2nd item stays
-# second in its list, so it is now the top of that kind's backlog; no sideways 2nd slot or dots on Watching. Live keeps 2 until the go.
+# second in its list, so it is now the top of that kind's backlog; no sideways 2nd slot or dots on Watching. Live since 9 Dec 13:1x.
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nxkit as K
@@ -15,14 +15,14 @@ with K.sync_playwright() as p:
             for chip, second in (("Docs", K.D[1]), ("Series", None)):
                 pg, errs = K.open_next(b, q, who, chip); c = pg.evaluate(NX)
                 lst = K.LISTS[who]["lists"]["Docu-series" if chip == "Docs" else "Series"]
-                if lab == "staging":
+                if True:  # live since 9 Dec 13:1x (Javier's go): staging and live run the same checks
                     rec(f"S1 [{lab}] {who} {chip}: one Now watching row; the 2nd item tops the backlog", c["live"] == 1 and c["first"] == lst[1], c)
                 else:
                     rec(f"S2 [{lab}] {who} {chip}: live unchanged (2 on Watching)", c["live"] == 2, c)
                 rec(f"S3 [{lab}] {who} {chip}: no page errors", not errs, errs); pg.close()
             pg, errs = K.open_next(b, q, who, None); pg.evaluate("()=>{var b=[...document.querySelectorAll('button')].filter(x=>x.offsetParent&&/^Watching\\d*$/.test(x.textContent.trim()))[0];if(b)b.click();}"); pg.wait_for_timeout(1200)
             w = pg.evaluate(WA)
-            if lab == "staging": rec(f"S4 [{lab}] {who}: Watching has no sideways 2nd slot (no dots, no pages)", w["dots"] == 0 and w["pages"] == 0 and not w["car"], w)
+            if True: rec(f"S4 [{lab}] {who}: Watching has no sideways 2nd slot (no dots, no pages)", w["dots"] == 0 and w["pages"] == 0 and not w["car"], w)
             pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))

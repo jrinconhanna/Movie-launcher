@@ -373,7 +373,7 @@ with sync_playwright() as p:
         pg.evaluate("[...document.querySelectorAll('#grid .ccard')].find(c=>c.querySelector('.t').textContent==='GSP Series').querySelector('.opts button[aria-label^=\\'Add to bottom of Next\\']').click()"); pg.wait_for_timeout(300)
         tab(pg, "Watching")
         ks = pg.evaluate("[...document.querySelectorAll('.p2r')].map(r=>r.querySelector('.k').textContent)")
-        rec(f"X2 [{size}] a folder added to Next (≡＋) shows on Watching: TOC in the Now watching card (V2.4.2 live)", pg.evaluate("(()=>{const n=document.querySelector('.nowc');return !!n&&n.classList.contains('istoc')&&n.innerText.includes('GSP Series')})()"), ks)
+        rec(f"X2 [{size}] a folder added to Next (≡＋) shows on Watching: TOC in the Now watching card (V2.4.2 live)", pg.evaluate("(()=>{const n=document.querySelector('.nowc');return !!n&&n.classList.contains('istoc')&&n.innerText.toLowerCase().includes('gsp series')})()"), ks)
         cnt = {k: ks.count(k) for k in set(ks)}
         rec(f"X3 [{size}] places per kind are respected (Docs ≤2, Series ≤2, others ≤1)", all(v <= (2 if k in ("Docs", "Series") else 1) for k, v in cnt.items()), cnt)
         tab(pg, "Next")

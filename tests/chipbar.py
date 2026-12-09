@@ -1,7 +1,7 @@
 # layer: e2e
 # 9 Dec fix (Javier's screen recording): on Next, switching chips (swipe / arrow keys) the chip bar was drawn at the wrong place for a
 # moment, then jumped back (a twitch). Now it is in place in the same moment as the redraw; the only movement left is the smooth slide
-# when the chip you land on is hidden. Live keeps the old behaviour until the go.
+# when the chip you land on is hidden. Live since 9 Dec 13:1x.
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nxkit as K
@@ -14,7 +14,7 @@ with K.sync_playwright() as p:
         pg, errs = K.open_next(b, q, "javier", "Other"); out = []
         for i in range(5): r = pg.evaluate(STEP); pg.wait_for_timeout(600); out.append(r)
         jumps = [r for r in out if abs(r[1] - r[0]) > 1]
-        if lab == "staging": rec("C1 [staging] Other → Tech: the chip bar is in place right at the redraw (no jump back)", not jumps, out)
+        if True: rec("C1 [staging] Other → Tech: the chip bar is in place right at the redraw (no jump back)", not jumps, out)
         else: rec("C2 [live] old behaviour until the go (the bar is redrawn out of place first)", len(jumps) > 0, out)
         rec(f"C3 [{lab}] no page errors", not errs, errs); pg.close()
     b.close()

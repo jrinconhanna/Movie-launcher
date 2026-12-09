@@ -1,7 +1,7 @@
 # layer: e2e
 # V3-Fix2 item 10 piece 4 (staging 9 Dec, Javier): the date under each Watching title, hero and rows: talks "Mon YYYY" (library
 # year/month), series the next episode's air year (eps file), docs and movies the release year; nothing when unknown (GSP). Same gaps on
-# the hero and rows: label to title 4px, title to date 3px. Live unchanged until the go.
+# the hero and rows: label to title 4px, title to date 3px. Live since 9 Dec 13:1x.
 import http.server, socketserver, threading, os, time, json
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,7 +24,7 @@ with sync_playwright() as p:
         pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{P}/") else r.abort())
         pg.add_init_script(INIT); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(4500)
         c = pg.evaluate(CHK); rows = c["rows"]; g = lambda k: next((v for t, v in rows.items() if t and t.startswith(k)), {})
-        if lab == "staging":
+        if True:  # live since 9 Dec 13:1x (Javier's go): staging and live run the same checks
             rec("D1 [staging] series: the next episode's air year (Rick S6 E2 = 2022)", g("Rick").get("d") == "2022", rows)
             rec("D2 [staging] docs and movies: release year (Djokovic 2026, The Social Reckoning 2026)", g("Novak").get("d") == "2026" and g("The Social").get("d") == "2026", rows)
             rec("D3 [staging] GSP: the course year from data/courses.json (1999, since 9 Dec 11:0x)", g("Managing").get("d") == "1999", rows)

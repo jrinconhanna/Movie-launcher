@@ -42,7 +42,7 @@ with K.sync_playwright() as p:
     rec("D7 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.open_next(b, ""); rows = pg.evaluate("[...document.querySelectorAll('.p2list .p2n:not(.live)')].map(x=>{var g=x.querySelector('.gr').getBoundingClientRect(),r=x.getBoundingClientRect();return [g.left+g.width/2,g.top+g.height/2,r.top]})")
     pg.mouse.move(rows[2][0], rows[2][1]); pg.mouse.down(); pg.mouse.move(rows[2][0], rows[0][2] + 6, steps=6)
-    rec("D8 [live] unchanged: no white drop line", pg.evaluate("!document.getElementById('ndline')")); pg.mouse.up()
+    rec("D8 [live] live since 9 Dec 13:1x: dragging shows the white drop line", pg.evaluate("!!document.getElementById('ndline')")); pg.mouse.up()
     rec("D9 [live] no page errors", not errs, errs); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))

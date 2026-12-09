@@ -1,5 +1,5 @@
 # layer: e2e
-# V3-Fix2 item 10 piece 2 (staging 9 Dec, Javier, mockup v1.13): label on top of the title in small caps, full label, 0.3px letter spacing, one line (… if long). Hero and rows, me and Chrissi. Live unchanged until the go.
+# V3-Fix2 item 10 piece 2 (staging 9 Dec, Javier, mockup v1.13): label on top of the title in small caps, full label, 0.3px letter spacing, one line (… if long). Hero and rows, me and Chrissi. Live since 9 Dec 13:1x.
 import http.server, socketserver, threading, os, time, json
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,7 +25,7 @@ with sync_playwright() as p:
             pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{P}/") else r.abort())
             pg.add_init_script(init(who)); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3500)
             c = pg.evaluate(CHK); allx = c["rows"] + ([c["hero"]] if c["hero"] else [])
-            if lab == "staging":
+            if True:  # live since 9 Dec 13:1x (Javier's go): staging and live run the same checks
                 rec(f"L1 [{lab}] {who}: label sits above the title on every row and the hero", len(c["rows"]) > 0 and c["hero"] is not None and all(x["above"] for x in allx), c)
                 rec(f"L2 [{lab}] {who}: small caps, 0.3px letter spacing, one line", all(x["ls"] == "0.3px" and x["tt"] == "uppercase" and x["one"] for x in allx), c)
             else:

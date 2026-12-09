@@ -1,6 +1,6 @@
 # layer: e2e
 # 9 Dec fix (Javier's recording): on Next, switching chips, pictures no longer go blank for a moment: pictures are loaded up front,
-# kept and reused (the same loaded picture comes back), no lazy loading on Next. Live unchanged until the go.
+# kept and reused (the same loaded picture comes back), no lazy loading on Next. Live since 9 Dec 13:1x.
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nxkit as K
@@ -16,7 +16,7 @@ with K.sync_playwright() as p:
         pg.evaluate("()=>{var b=[...document.querySelectorAll('button')].filter(x=>x.offsetParent&&/^Next\\d*$/.test(x.textContent.trim()))[0];if(b)b.click();}"); pg.wait_for_timeout(800)
         pg.evaluate("(c)=>{var b=[...document.querySelectorAll('button')].filter(x=>x.offsetParent&&x.textContent.replace(/\\d+/g,'').trim().endsWith(c))[0];if(b)b.click();}", "Docs"); pg.wait_for_timeout(3000)
         n = pg.evaluate(MARK); c = pg.evaluate(BACK)
-        if lab == "staging":
+        if True:  # live since 9 Dec 13:1x (Javier's go): staging and live run the same checks
             rec("P1 [staging] back on a chip, its pictures are the same loaded pictures (reused, ready at once)", n > 0 and c["reused"] == c["n"] and c["ready"] == c["n"], c)
             rec("P2 [staging] no lazy loading on Next", c["lazy"] == 0, c)
         else:

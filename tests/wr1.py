@@ -1,6 +1,6 @@
 # layer: e2e
 # V3-Fix2 item 10 piece 1 (staging 9 Dec, Javier, mockup v1.12): Watching rows in a dark box like Radio's rows, picture to
-# the box's edge (38%, max 185px), every row the same height (104px), text at the top. Me and Chrissi. Live unchanged until the go.
+# the box's edge (38%, max 185px), every row the same height (104px), text at the top. Me and Chrissi. Live since 9 Dec 13:1x.
 import http.server, socketserver, threading, os, time, json
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +26,7 @@ with sync_playwright() as p:
             pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{P}/") else r.abort())
             pg.add_init_script(init(who)); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3500)
             rows = pg.evaluate(ROWS)
-            if lab == "staging":
+            if True:  # live since 9 Dec 13:1x (Javier's go): staging and live run the same checks
                 rec(f"W1 [{lab}] {who}: every row is a 122px box with 18px corners (104px + the date line since piece 4)", len(rows) > 0 and all(r["h"] == 122 and r["rad"] == "18px" for r in rows), rows)
                 rec(f"W2 [{lab}] {who}: pictures reach the box's edge (left edge = border) and fill its height", all(r["edge"] is None or r["edge"] <= 2 for r in rows) and all(r["vh"] is None or r["vh"] >= 100 for r in rows), rows)
                 rec(f"W3 [{lab}] {who}: plain rows dark #141416 like Radio", all(r["bg"] == "rgb(20, 20, 22)" for r in rows if "top" not in r["cls"]), rows)
