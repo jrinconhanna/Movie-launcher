@@ -1,7 +1,7 @@
 # layer: e2e
 # V3.7.3 (staging 9 Dec, Javier; mockup v1 options 1 + 5): points lock. At ⚡ −40 Fun (movies, series, non-Business docs) pauses until
 # the balance is back to 0: grey cards with a 🔒 on Watching, Next and Discover, a tap shows why and plays nothing, the ⚡ chip turns red.
-# Tech, Playlists and Business docs stay open. Javier's profile only. Live: unchanged until the go.
+# Tech, Playlists and Business docs stay open. Javier's profile only. Live since 9 Dec 17:0x on Javier's go.
 import http.server, socketserver, threading, os, time, json, datetime
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     rec("P15 [staging] Chrissi: no page errors", not errs, errs); pg.close()
     # live unchanged
     pg, errs = open_("", init(42)); c = pg.evaluate(ST)
-    rec("P16 [live] unchanged until the go: no lock, chip amber", not c["pl"] and not any(c["rows"].values()) and c["red"] != "rgb(255, 107, 94)", c)
+    rec("P16 [live] live since 9 Dec 17:0x (Javier's go): at ⚡ −42 Fun locks, Growth open, chip red", c["pl"] and all(c["rows"].get(k) for k in FUN) and c["hero"] is False and c["rows"].get(GROW[1]) is False and c["red"] == "rgb(255, 107, 94)", c)
     rec("P17 [live] no page errors", not errs, errs); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))

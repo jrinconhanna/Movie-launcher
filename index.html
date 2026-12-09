@@ -2151,7 +2151,7 @@ html.wv36.slots .nwcar .nowc.off{box-shadow:none}.nowc .im .p2dots{left:10px;top
       if (!x) { x = document.createElement('div'); x.className = 'wrd'; t.parentNode.insertBefore(x, t.nextSibling); } x.textContent = d; }); }
   if (STAGE || WR4) { var _rW4 = render; render = function () { _rW4(); wrDates(); }; }
   /* V3.7.3 (staging 9 Dec, mockup v1 options 1 + 5): points lock. At ⚡ −40 Fun pauses until I'm back to 0: Fun cards grey with a 🔒 on Watching, Next and Discover, a tap says why, the ⚡ chip turns red; Tech, Playlists and Business docs stay open. My profile only (Chrissi has no points) */
-  var PL40 = false; /* flip to true on Javier's go */
+  var PL40 = true; /* live 9 Dec 17:0x on Javier's go */
   var plOn = false; try { plOn = localStorage.getItem('ptlock') === '1'; } catch (e) {}
   var PLMSG = 'Locked at ⚡ −40: watch Tech or Playlists to get back to 0';
   function plIs(it) { return !!it && (STAGE || PL40) && ME.points !== false && FL.ptLocked(it, plOn); }
