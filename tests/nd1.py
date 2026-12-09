@@ -1,5 +1,5 @@
 # layer: e2e
-# V3-Fix2 item 7 piece 1 (staging 9 Dec, Javier): drag on Next like Radio. Grab the lines on the right and drop: a white line shows
+# V3-Fix2 item 7 pieces 1-2 (staging 9 Dec, Javier): drag on Next like Radio; piece 2: drop on NOW WATCHING to watch it. Grab the lines on the right and drop: a white line shows
 # where it lands and the row moves within its kind (mouse and touch both use pointer events). Grabbing the lines doesn't open the menu;
 # a long press on the row still does. Live unchanged (no white line, phone can't drag) until the go.
 import os, sys, time
@@ -29,7 +29,8 @@ with K.sync_playwright() as p:
     rows = pg.evaluate("[...document.querySelectorAll('.p2list .p2n:not(.live)')].map(x=>{var g=x.querySelector('.gr').getBoundingClientRect();return [g.left+g.width/2,g.top+g.height/2]})")
     lv = ctr(pg, ".p2list .p2n.live")
     pg.mouse.move(rows[0][0], rows[0][1]); pg.mouse.down(); pg.mouse.move(lv[0], lv[1], steps=8); pg.mouse.up(); pg.wait_for_timeout(600)
-    rec("D5 [staging] piece 1: dropping on NOW WATCHING does nothing yet", pg.evaluate("document.querySelector('.p2list .p2n.live').dataset.id") == live0)
+    lv1 = pg.evaluate("document.querySelector('.p2list .p2n.live').dataset.id"); o3 = pg.evaluate(ORDER)
+    rec("D5 [staging] piece 2: dropping on NOW WATCHING makes it what I'm watching; the old one tops the backlog", lv1 == o2[0] and o3[0] == live0, [live0, lv1, o3[:2]])
     r0 = ctr(pg, ".p2list .p2n:not(.live) .nm"); pg.mouse.click(r0[0], r0[1], button="right"); pg.wait_for_timeout(300)
     rec("D6 [staging] the row's menu (right click / long press) still opens as before", pg.evaluate("!!document.getElementById('p2menu')"))
     rec("D7 [staging] no page errors", not errs, errs); pg.close()
