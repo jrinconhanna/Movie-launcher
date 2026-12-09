@@ -328,6 +328,9 @@ def main():
         desc = load("descriptions.json", {})  # 18 Nov: short researched descriptions, keyed by video id
         for x in learn:
             if x.get("id") in desc: x["ov"] = desc[x["id"]]
+        cmeta = load("courses.json", {})  # 9 Dec (Javier): the Tech entries get the hand-kept course year too (GSP Series = 1999), so Watching can show it
+        for x in learn:
+            if x.get("v24") and not x.get("year") and cmeta.get(x.get("course"), {}).get("year"): x["year"] = cmeta[x["course"]]["year"]
         newc = {x["course"] for x in learn if x.get("v24")}
         for x in learn:  # V2.3 course now read from Whatbox (GSP Series): the old entry only shows in ?v23
             if not x.get("v24") and x["course"] in newc: x["old"] = True
