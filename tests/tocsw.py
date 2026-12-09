@@ -1,6 +1,6 @@
 # layer: e2e
 __file__=__import__('os').path.abspath(__file__) if '__file__' in dir() else '/home/claude/movie-launcher/tests/tocsw.py'  # Fast area test (30 Nov): ?staging&toc colour switcher for the TOC line
-exec(open(__import__('os').path.join(__import__('os').path.dirname(__file__), 'slots.py')).read().split('with sync_playwright')[0])
+exec(open(__import__('os').path.join(__import__('os').path.dirname(__file__), 'slotskit.py')).read().split('with sync_playwright')[0])
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     for size, vp in [("desktop", {"width": 1280, "height": 900}), ("phone", {"width": 390, "height": 844})]:

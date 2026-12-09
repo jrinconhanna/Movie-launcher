@@ -1,7 +1,7 @@
 # Fast area test (30 Nov): picture badge shows time only; the episode (S1 E11) goes in the line under the title, Watching + Next (staging)
 # layer: e2e
 import os; __file__ = os.path.abspath(__file__)
-exec(open(os.path.join(os.path.dirname(__file__), 'slots.py')).read().split('with sync_playwright')[0])
+exec(open(os.path.join(os.path.dirname(__file__), 'slotskit.py')).read().split('with sync_playwright')[0])
 def btn(pg, label): pg.evaluate("l=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith(l)||[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim().startsWith(l))?.click()", label); pg.wait_for_timeout(250)
 RETIRED = {'E4', 'E13'}
 # 3 Dec (V3.7 test repair): checks of the 30 Nov mockup switchers (&nw, &toccard, &focus, &ep) were overtaken by the V3.6 look
