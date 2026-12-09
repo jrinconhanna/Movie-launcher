@@ -413,7 +413,7 @@ html.wv36 .p2n.toc36 .th{border-color:#f5b942!important;box-shadow:0 0 12px rgba
 /* staging 3 Dec: bottom menu stands out (mockup v1.48 '+ shadow' on Javier's go): lighter bar, clearer line, brighter tabs, soft shadow */
 @media (max-width:700px){html.wv36.pvnext #top{background:#1c1c20;border-top-color:#2e2e33;box-shadow:0 -8px 24px rgba(0,0,0,.55)}
 html.wv36.pvnext #top button{color:#b3b0a9}html.wv36.pvnext #top button[aria-selected="true"]{background:#3a3a40;color:#fff}}
-html.pl40 .nowlbl.nwtl.pt37:after{color:#ff6b5e!important;background:rgba(255,107,94,.12)!important;border-color:rgba(255,107,94,.45)!important}.pllk{opacity:.38;filter:grayscale(1);position:relative}.pllk:after{content:'\1F512';position:absolute;left:8px;top:8px;z-index:3;font-size:14px;line-height:1;background:rgba(0,0,0,.6);border-radius:999px;padding:4px 6px} /* V3.7.3 staging 9 Dec: points lock, grey + lock, red chip */html .nowlbl.nwtl.pt37{position:relative}html .nowlbl.nwtl.pt37:after{content:attr(data-pt);position:absolute;right:0;top:50%;transform:translateY(-50%);font:600 13px var(--font);letter-spacing:0;text-transform:none;color:#f5b942;background:rgba(245,185,66,.12);border:1px solid rgba(245,185,66,.35);border-radius:999px;padding:2px 9px;line-height:18px;white-space:nowrap} /* V3.7 staging: points chip */
+html.pl40 .nowlbl.nwtl.pt37:after{color:#ff6b5e!important;background:rgba(255,107,94,.12)!important;border-color:rgba(255,107,94,.45)!important}.pllk{opacity:.38;filter:grayscale(1);position:relative}html.plf .pllk{filter:none}html.plf .pllk img,html.plf .pllk .im,html.plf .pllk .th,html.plf .pllk .p2v{filter:grayscale(1)} /* fix 9 Dec (staging): grey on pictures only; a filter on the whole row broke the fixed top and bottom bars on iPhone */.pllk:after{content:'\1F512';position:absolute;left:8px;top:8px;z-index:3;font-size:14px;line-height:1;background:rgba(0,0,0,.6);border-radius:999px;padding:4px 6px} /* V3.7.3 staging 9 Dec: points lock, grey + lock, red chip */html .nowlbl.nwtl.pt37{position:relative}html .nowlbl.nwtl.pt37:after{content:attr(data-pt);position:absolute;right:0;top:50%;transform:translateY(-50%);font:600 13px var(--font);letter-spacing:0;text-transform:none;color:#f5b942;background:rgba(245,185,66,.12);border:1px solid rgba(245,185,66,.35);border-radius:999px;padding:2px 9px;line-height:18px;white-space:nowrap} /* V3.7 staging: points chip */
 html .nowlbl.nwtl.pt37:after{cursor:pointer}
 /* V-Fix1 staging 4 Dec (Javier, mockup v1.51): no triangle in front of Now watching, so the label starts at the card's edge; when a series is on the card, the other series slot moves up next to it (swipe sideways, dots on the picture like the rows) */
 html.st2 .nowlbl.nwtl:before{display:none!important}
@@ -510,6 +510,7 @@ html.wv36.slots .nwcar .nowc.off{box-shadow:none}.nowc .im .p2dots{left:10px;top
   function ptTrack(it, v, lo) { var grp = ptGrp(it), acc = 0, lt = null, lw = 0;
     function tick() { var t = v.currentTime || 0, w = performance.now(); if (lt !== null && !v.paused && !v.seeking) acc += FL.ptCount(t - lt, (w - lw) / 1000); lt = t; lw = w; } /* a jump forward (skip) or back (rewind) isn't counted; a rewind then plays and counts again */
     function flush() { if (acc > 0) { var a = acc; acc = 0; ptAdd(grp, a); } }
+    if (grp === 'f') v.addEventListener('timeupdate', function () { if ((STAGE || PLS) && acc >= 30) flush(); }, lo); /* V3.7.3 hard stop (staging 9 Dec): Fun minutes save every 30 s while playing, so the lock can stop it at −40 */
     v.addEventListener('timeupdate', tick, lo); v.addEventListener('seeking', function () { lt = null; }, lo); v.addEventListener('playing', function () { lt = v.currentTime || 0; lw = performance.now(); }, lo); v.addEventListener('pause', function () { tick(); lt = null; flush(); }, lo);
     var iv = setInterval(flush, 30000); return function () { tick(); clearInterval(iv); flush(); }; }
   function ptPop() { var old = document.getElementById('ptpop'); if (old) old.remove(); var w = ptWeek(), o = document.createElement('div'); o.id = 'ptpop'; /* V3.7 staging 3 Dec: tap the chip = minutes watched this week, per group */
@@ -2157,14 +2158,24 @@ html.wv36.slots .nwcar .nowc.off{box-shadow:none}.nowc .im .p2dots{left:10px;top
   function plIs(it) { return !!it && (STAGE || PL40) && ME.points !== false && FL.ptLocked(it, plOn); }
   function plIt(el) { var r = el.dataset.id && p2Res(el.dataset.id); return r && r.it ? r.it : null; }
   function plMark() { if (!(STAGE || PL40) || ME.points === false) return; document.documentElement.classList.toggle('pl40', plOn);
-    document.querySelectorAll('.p2list .p2r[data-id], .p2list .p2n[data-id], .nowc[data-id]').forEach(function (el) { el.classList.toggle('pllk', plIs(plIt(el))); }); }
-  function plCheck() { if (!(STAGE || PL40) || ME.points === false) return; var b = ptBal(), n = FL.ptLock(plOn, b); if (n !== plOn) { plOn = n; try { localStorage.setItem('ptlock', n ? '1' : '0'); } catch (e) {} } plMark(); }
+    document.querySelectorAll('.p2list .p2r[data-id], .p2list .p2n[data-id], .nowc[data-id]').forEach(function (el) { el.classList.toggle('pllk', plIs(plIt(el))); }); var nc = document.querySelector('.nowc[data-id]'), nb = document.querySelector('#nowbot .in'); if (nb && (STAGE || PLF)) nb.classList.toggle('pllk', !!(nc && nc.classList.contains('pllk'))); }
+  function plCheck() { if (!(STAGE || PL40) || ME.points === false) return; var b = ptBal(), n = FL.ptLock(plOn, b); if (n !== plOn) { plOn = n; try { localStorage.setItem('ptlock', n ? '1' : '0'); } catch (e) {} } plMark(); plStop(); }
+  var PLF = false; /* fix 9 Dec (Javier, screenshots 19:08-19:18): Now watching card skips a locked row, mini player locks with it, grey only on pictures. Flip to true on Javier's go */ if (STAGE || PLF) document.documentElement.classList.add('plf');
+  var PLS = false; /* V3.7.3 hard stop (staging 9 Dec, Javier picked 2): a Fun video in the launcher's player stops the moment the balance hits −40; Infuse can't be stopped from here. Flip to true on Javier's go */
+  var plCur = null, plBusy = false;
+  function plStop() { if (!(STAGE || PLS) || plBusy || !plOn || !plIs(plCur)) return; var ov = document.getElementById('plov'); if (!ov) return; plBusy = true;
+    try { var v = ov.querySelector('video'); if (v) v.pause(); if (v && v.webkitDisplayingFullscreen && v.webkitExitFullscreen) v.webkitExitFullscreen(); /* iPhone's own full-screen player */ } catch (e) {}
+    try { var x = ov.querySelector('.plx'); if (x) x.click(); } catch (e) {} plCur = null; plBusy = false; toast(PLMSG, null, 4000); }
   if (STAGE || PL40) {
+    /* fix 9 Dec (Javier): while locked, the Now watching card shows the first open row (Growth), so the page doesn't open grey; the locked one drops into the list */
+    var plOpen = function () { var f = null; P2KV().forEach(function (k) { if (f) return; p2.lists[k].map(p2Res).filter(Boolean).slice(0, P2P[k]).forEach(function (r) { if (!f && !(r.it && plIs(r.it))) f = r.id; }); }); return f; };
+    var _oPL = p2OnId; p2OnId = function () { var id = _oPL(); if (id && plOn && (STAGE || PLF)) { var r = p2Res(id); if (r && r.it && plIs(r.it)) return plOpen() || id; } return id; };
+    var _fPL = p2FirstId; p2FirstId = function () { var id = _fPL(); if (id && plOn && (STAGE || PLF)) { var r = p2Res(id); if (r && r.it && plIs(r.it)) return plOpen() || id; } return id; };
     var _rPL = render; render = function () { _rPL(); plCheck(); };
     var _dPL = ptDraw; ptDraw = function () { _dPL(); plCheck(); };
     var _cPL = card; card = function (it) { var d = _cPL(it); if (plIs(it)) d.classList.add('pllk'); return d; };
     var _pPL = playIt; playIt = function (it) { if (plIs(it)) { toast(PLMSG, null, 2600); return; } _pPL(it); };
-    var _jPL = jfPlay; jfPlay = function (it, id) { if (plIs(it)) { toast(PLMSG, null, 2600); return; } _jPL(it, id); };
+    var _jPL = jfPlay; jfPlay = function (it, id) { if (plIs(it)) { toast(PLMSG, null, 2600); return; } plCur = it; _jPL(it, id); };
     document.addEventListener('click', function (e) { var el = e.target.closest && e.target.closest('.pllk'); if (!el || !plOn) return; e.preventDefault(); e.stopPropagation(); toast(PLMSG, null, 2600); }, true);
   }
   /* staging 2 Dec, ?staging&gap: try the space between the Now watching card and the first channel */
