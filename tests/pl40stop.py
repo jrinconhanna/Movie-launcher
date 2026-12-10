@@ -50,7 +50,7 @@ with sync_playwright() as p:
             rec("S2 [staging] at ⚡ −40 the movie stops, the player closes and says why", opened and not still and "Locked at" in t, [still, t, bal])
             rec("S3 [staging] the lock is on afterwards and the movie row is grey + 🔒", pg.evaluate("document.documentElement.classList.contains('pl40')") and pg.locator(".pllk").filter(has_text="Social Reckoning").count() > 0, bal)
         else:
-            rec("S4 [live] unchanged until the go: the movie keeps playing past −40", opened and still, [still, bal])
+            rec("S4 [live] live since 10 Dec: at ⚡ −40 the movie stops and the player closes", opened and not still and "Locked at" in t, [still, t, bal])
         rec(f"S5 [{lab}] no page errors", not errs, errs); pg.close()
     # Growth keeps playing when locked
     pg, errs, hang = page(b, "?staging&play", 45 * 60)

@@ -2163,7 +2163,7 @@ html.wv36.slots .nwcar .nowc.off{box-shadow:none}.nowc .im .p2dots{left:10px;top
       if (!x) { x = document.createElement('div'); x.className = 'wrd'; t.parentNode.insertBefore(x, t.nextSibling); } x.textContent = d; }); }
   if (STAGE || WR4) { var _rW4 = render; render = function () { _rW4(); wrDates(); }; }
   /* V3.7.3 (staging 9 Dec, mockup v1 options 1 + 5): points lock. At ⚡ −40 Fun pauses until I'm back to 0: Fun cards grey with a 🔒 on Watching, Next and Discover, a tap says why, the ⚡ chip turns red; Tech, Playlists and Business docs stay open. My profile only (Chrissi has no points) */
-  var DP9 = false; /* DP9 (staging 9 Dec): MP4s play straight from the file (exact time); flip to true on Javier's go */
+  var DP9 = true; /* DP9 (staging 9 Dec): MP4s play straight from the file (exact time); flip to true on Javier's go */
   var PL40 = true; /* live 9 Dec 17:0x on Javier's go */
   var plOn = false; try { plOn = localStorage.getItem('ptlock') === '1'; } catch (e) {}
   var PLMSG = 'Locked at ⚡ −40: watch Tech or Playlists to get back to 0';
@@ -2172,8 +2172,8 @@ html.wv36.slots .nwcar .nowc.off{box-shadow:none}.nowc .im .p2dots{left:10px;top
   function plMark() { if (!(STAGE || PL40) || ME.points === false) return; document.documentElement.classList.toggle('pl40', plOn);
     document.querySelectorAll('.p2list .p2r[data-id], .p2list .p2n[data-id], .nowc[data-id]').forEach(function (el) { el.classList.toggle('pllk', plIs(plIt(el))); }); var nc = document.querySelector('.nowc[data-id]'), nb = document.querySelector('#nowbot .in'); if (nb && (STAGE || PLF)) nb.classList.toggle('pllk', !!(nc && nc.classList.contains('pllk'))); }
   function plCheck() { if (!(STAGE || PL40) || ME.points === false) return; var b = ptBal(), n = FL.ptLock(plOn, b); if (n !== plOn) { plOn = n; try { localStorage.setItem('ptlock', n ? '1' : '0'); } catch (e) {} } plMark(); plStop(); }
-  var PLF = false; /* fix 9 Dec (Javier, screenshots 19:08-19:18): Now watching card skips a locked row, mini player locks with it, grey only on pictures. Flip to true on Javier's go */ if (STAGE || PLF) document.documentElement.classList.add('plf');
-  var PLS = false; /* V3.7.3 hard stop (staging 9 Dec, Javier picked 2): a Fun video in the launcher's player stops the moment the balance hits −40; Infuse can't be stopped from here. Flip to true on Javier's go */
+  var PLF = true; /* fix 9 Dec (Javier, screenshots 19:08-19:18): Now watching card skips a locked row, mini player locks with it, grey only on pictures. Flip to true on Javier's go */ if (STAGE || PLF) document.documentElement.classList.add('plf');
+  var PLS = true; /* V3.7.3 hard stop (staging 9 Dec, Javier picked 2): a Fun video in the launcher's player stops the moment the balance hits −40; Infuse can't be stopped from here. Flip to true on Javier's go */
   var plCur = null, plBusy = false;
   function plStop() { if (!(STAGE || PLS) || plBusy || !plOn || !plIs(plCur)) return; var ov = document.getElementById('plov'); if (!ov) return; plBusy = true;
     try { var v = ov.querySelector('video'); if (v) v.pause(); if (v && v.webkitDisplayingFullscreen && v.webkitExitFullscreen) v.webkitExitFullscreen(); /* iPhone's own full-screen player */ } catch (e) {}

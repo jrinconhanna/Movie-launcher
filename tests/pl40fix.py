@@ -37,7 +37,7 @@ with sync_playwright() as p:
     pg, errs = open_("?staging", 0); c = pg.evaluate(SEL)
     rec("F6 [staging] not locked: the movie I played last stays on Now watching", c["hero"] == MID and c["heroLk"] is False, c); pg.close()
     pg, errs = open_("", 44); c = pg.evaluate(SEL)
-    rec("F7 [live] unchanged until the go: the locked movie stays on Now watching", c["hero"] == MID and c["heroLk"] is True, c)
+    rec("F7 [live] live since 10 Dec: Now watching skips the locked movie, grey on pictures only", c["hero"] == "f:TOC/GSP Series" and c["heroLk"] is False and c["rowF"] == "none", c)
     rec("F8 [live] no page errors", not errs, errs); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))
