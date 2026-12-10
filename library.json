@@ -12,7 +12,7 @@
    "poster": "/bYHgS62THhJhqEoTYeMsK8mNAhn.jpg",
    "progress": null,
    "rt": 80,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Aardvark'd: 12 Weeks with Geeks",
    "tmdb": 124362
   },
@@ -156,7 +156,7 @@
    "poster": "/ib4WmY79sKUO5YdVhgnITVfVtyb.jpg",
    "progress": null,
    "rt": 60,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Come Fly With Me: The Story of Pan Am",
    "tmdb": 452838
   },
@@ -172,7 +172,7 @@
    "poster": "/1y9uIazgq9gKawFqXuO71Xjs44Z.jpg",
    "progress": null,
    "rt": 93,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Console Wars",
    "tmdb": 344031
   },
@@ -204,7 +204,7 @@
    "poster": "/uBdCe3eAhI61bsqyiqf8Z4yusF9.jpg",
    "progress": null,
    "rt": 93,
-   "status": "watched",
+   "status": "unwatched",
    "title": "E-Dreams",
    "tmdb": 33007
   },
@@ -236,7 +236,7 @@
    "poster": "/oadqt3V5c8j5ZIbYkdfQLcWzI4C.jpg",
    "progress": null,
    "rt": 95,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Freefall: A Reckoning for Boeing",
    "tmdb": 1688804
   },
@@ -252,7 +252,7 @@
    "poster": "/3bgwKDO3B3Bv6vyUwxL2kXVqrkt.jpg",
    "progress": null,
    "rt": 92,
-   "status": "watched",
+   "status": "unwatched",
    "title": "General Magic",
    "tmdb": 514734
   },
@@ -268,7 +268,7 @@
    "poster": "/o1OUPt4NdKUL2RttRwenoxl0xyO.jpg",
    "progress": null,
    "rt": 93,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Generation Startup",
    "tmdb": 411701
   },
@@ -300,7 +300,7 @@
    "poster": "/kbVbZgJajCPDBjGdXADOXJebrP9.jpg",
    "progress": null,
    "rt": 104,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Jack L. Warner: The Last Mogul",
    "tmdb": 439006
   },
@@ -316,7 +316,7 @@
    "poster": "/iVrkM4jSJw1IsOpW5jTtY5QxVqj.jpg",
    "progress": null,
    "rt": 82,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Jiro Dreams of Sushi",
    "tmdb": 80767
   },
@@ -412,7 +412,7 @@
    "poster": "/wf4h6Za4d1agoKSEZpTSj4t1PAQ.jpg",
    "progress": null,
    "rt": 77,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Silicon Cowboys",
    "tmdb": 381058
   },
@@ -444,7 +444,7 @@
    "poster": "/ognPQebXUCRfKwAyRodR0j0xLjd.jpg",
    "progress": null,
    "rt": 107,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Startup.com",
    "tmdb": 14268
   },
@@ -507,7 +507,7 @@
    "poster": "/vhK51wJybwZTRCPVUOkGpSI4auN.jpg",
    "progress": null,
    "rt": 87,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Pixar Story",
    "tmdb": 15302
   },
@@ -555,7 +555,7 @@
    "poster": "/gCklcexCb5lkPVgtrGz1EekeB92.jpg",
    "progress": null,
    "rt": 55,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Startup Kids",
    "tmdb": 144390
   },
@@ -587,7 +587,7 @@
    "poster": "/hywGLq5tMOuKwXfOhYUzoqNNAnU.jpg",
    "progress": null,
    "rt": 86,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Waking Sleeping Beauty",
    "tmdb": 47813
   },
@@ -728,14 +728,23 @@
    "group": "Docs",
    "key": "doc|1- Business/Myth mogul John Delorean",
    "kind": "tv",
+   "next_ep": {
+    "e": 1,
+    "name": "Making of a Maverick",
+    "rt": 48,
+    "s": 1,
+    "sn": 3,
+    "still": "/w7x8wSAFfpMJMbupclpPkWgKhxK.jpg",
+    "sw": 0
+   },
    "order": "001",
    "overview": "In the automotive world, John DeLorean rose from engineer to executive to icon. But under the hood of his self-created legend lies darkness and deceit.",
    "poster": "/zlECyoV9XINpkunjOOoJDtOD8ew.jpg",
    "progress": [
-    3,
+    0,
     3
    ],
-   "status": "watched",
+   "status": "unwatched",
    "title": "Myth & Mogul: John DeLorean",
    "tmdb": 128500
   },
@@ -747,14 +756,23 @@
    "group": "Docs",
    "key": "doc|1- Business/Playing With Power - The Nintendo Story",
    "kind": "tv",
+   "next_ep": {
+    "e": 1,
+    "name": "Play Your Cards Right",
+    "rt": 60,
+    "s": 1,
+    "sn": 5,
+    "still": "/qL0dBF0EnYYdrRrGc7D0eevryQ0.jpg",
+    "sw": 0
+   },
    "order": "001",
    "overview": "Peel back the curtain on the famously secretive Japanese company that would eventually take the global videogame industry by storm. Discover the humble beginnings of a gaming business that began many decades before the invention of television, and ride along the bumpy road of hits, misses, and wild ideas that turned Nintendo from a local playing card maker into a worldwide household name.",
    "poster": "/c8L73nBqUhOG7Wtgq6UUK2fpgRs.jpg",
    "progress": [
-    5,
+    0,
     5
    ],
-   "status": "watched",
+   "status": "progress",
    "title": "Playing with Power: The Nintendo Story",
    "tmdb": 119902
   },
@@ -847,14 +865,23 @@
    "group": "Docs",
    "key": "doc|1- Business/Wanted the escape of Carlos Ghosn",
    "kind": "tv",
+   "next_ep": {
+    "e": 1,
+    "name": "Chapter 1: Hubris",
+    "rt": 43,
+    "s": 1,
+    "sn": 4,
+    "still": "/kpRuJnPwUZ4xX8fS5oiNESR3PpW.jpg",
+    "sw": 0
+   },
    "order": "001",
    "overview": "The riveting story of CEO-turned-fugitive Carlos Ghosn, including his reign of power, shocking arrest, and calculated getaway that stunned the world.",
    "poster": "/2edG1gG9BxbvuDNn2nSJazUjX66.jpg",
    "progress": [
-    4,
+    0,
     4
    ],
-   "status": "watched",
+   "status": "unwatched",
    "title": "Wanted: The Escape of Carlos Ghosn",
    "tmdb": 231319
   },
@@ -886,7 +913,7 @@
    "poster": "/bPOEtWhI7lGpW0OxZZGjt545OXy.jpg",
    "progress": null,
    "rt": 99,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Elway",
    "tmdb": 1583500
   },
@@ -914,14 +941,23 @@
    "group": "Docs",
    "key": "doc|2- Sports/1- American Football/All or Nothing (2016)",
    "kind": "tv",
+   "next_ep": {
+    "e": 1,
+    "name": "The Cardinal Rules",
+    "rt": 55,
+    "s": 1,
+    "sn": 8,
+    "still": "/r08je9YuGnO7jV4NuZx562sStWM.jpg",
+    "sw": 0
+   },
    "order": "002.001",
    "overview": "For the first time in history, Amazon and NFL Films present an unprecedented inside look at the lives of players, coaches and owners of a franchise over the course of an entire NFL season. Witness the real life, behind the scenes journey on the field, off the field, and everything in between.",
    "poster": "/kzTYIvVu6fJ6X5224ZvvrsRFxzL.jpg",
    "progress": [
-    40,
+    1,
     40
    ],
-   "status": "watched",
+   "status": "progress",
    "title": "All or Nothing",
    "tmdb": 66943
   },
@@ -933,14 +969,20 @@
    "group": "Docs",
    "key": "doc|2- Sports/1- American Football/All or Nothing - The Michigan Wolverines (2018)",
    "kind": "tv",
+   "next_ep": {
+    "e": 1,
+    "name": "Faith, Family, Football",
+    "rt": 47,
+    "s": 1,
+    "sn": 8,
+    "still": "/r1ENvgjFrk1iil1hb2cLRsEIqwQ.jpg",
+    "sw": 0
+   },
    "order": "002.001",
    "overview": "All or Nothing: The Michigan Wolverines goes behind-the-scenes of the winningest program in college football to chronicle Michigan's 2017 season. Head coach Jim Harbaugh leads his alma mater's young team as the series provides an intimate look at the lives, both on the field and off, of the student athletes charged with carrying on Michigan's legacy.",
    "poster": "/eQEBSaensI3WUszKPBSLrtQl2Wj.jpg",
-   "progress": [
-    8,
-    8
-   ],
-   "status": "watched",
+   "progress": null,
+   "status": "unwatched",
    "title": "All or Nothing: The Michigan Wolverines",
    "tmdb": 78594
   },
@@ -977,14 +1019,23 @@
    "group": "Docs",
    "key": "doc|2- Sports/1- American Football/Man in the Arena - Tom Brady (2021)",
    "kind": "tv",
+   "next_ep": {
+    "e": 1,
+    "name": "In the Arena",
+    "rt": 52,
+    "s": 1,
+    "sn": 10,
+    "still": "/dLOZ1rTi8cekPxWY1xsZevfXgq8.jpg",
+    "sw": 0
+   },
    "order": "002.001",
    "overview": "Tom Brady shares a personal account of his 10 Super Bowl appearances, deconstructing the milestones of his career by exploring each victory and defeat.",
    "poster": "/yIBsjhweVmcMhVZYfNdDfk1NLDs.jpg",
    "progress": [
-    10,
+    0,
     10
    ],
-   "status": "watched",
+   "status": "unwatched",
    "title": "Man in the Arena: Tom Brady",
    "tmdb": 128210
   },
@@ -996,14 +1047,23 @@
    "group": "Docs",
    "key": "doc|2- Sports/1- American Football/SEC Football Any Given Saturday (2025)",
    "kind": "tv",
+   "next_ep": {
+    "e": 1,
+    "name": "Opening Kickoff",
+    "rt": 50,
+    "s": 1,
+    "sn": 7,
+    "still": "/kmUDX90bYkOP0n9oVdLxesKiJE6.jpg",
+    "sw": 0
+   },
    "order": "002.001",
    "overview": "Follow college football's most elite players and coaches in this unfiltered documentary series that goes behind the scenes of a dramatic SEC season.",
    "poster": "/5ksKByoHmrqqNQaWf1uaxgfZLyA.jpg",
    "progress": [
-    7,
+    0,
     7
    ],
-   "status": "watched",
+   "status": "progress",
    "title": "SEC Football: Any Given Saturday",
    "tmdb": 296069
   },
@@ -1015,14 +1075,23 @@
    "group": "Docs",
    "key": "doc|2- Sports/1- American Football/The Kingdom (2025)",
    "kind": "tv",
+   "next_ep": {
+    "e": 1,
+    "name": "Family Business",
+    "rt": 54,
+    "s": 1,
+    "sn": 6,
+    "still": "/gzPMOIOyXuD7ZGwei0EwHNwOZ54.jpg",
+    "sw": 0
+   },
    "order": "002.001",
    "overview": "In 2024, the two-time defending champion Kansas City Chiefs aimed to make history by becoming the first NFL team to win three straight Super Bowls. \"The Kingdom\" – a new six-part ESPN Original Series – chronicles the Chiefs’ dramatic pursuit of a three-peat, the legacy of the franchise, and the unforgettable characters who built its modern-day football dynasty.",
    "poster": "/2TNOPyT73MLAkILou5QgRMTuA9k.jpg",
    "progress": [
-    6,
+    0,
     6
    ],
-   "status": "watched",
+   "status": "progress",
    "title": "The Kingdom",
    "tmdb": 287609
   },
@@ -1873,7 +1942,7 @@
    "poster": "/gVFlLZbH3FOdKDJSkAYMcoAWX7m.jpg",
    "progress": null,
    "rt": 50,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Michael Jordan: Air Time",
    "tmdb": 69049
   },
@@ -1905,7 +1974,7 @@
    "poster": "/1D8CPm7m5ZETY5IHF527yZCJ4D2.jpg",
    "progress": null,
    "rt": 42,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Michael Jordan's Playground",
    "tmdb": 69050
   },
@@ -2120,14 +2189,20 @@
    "group": "Docs",
    "key": "doc|2- Sports/4- Basketball/The Last Dance (2020)",
    "kind": "tv",
+   "next_ep": {
+    "e": 1,
+    "name": "Episode I",
+    "rt": 51,
+    "s": 1,
+    "sn": 10,
+    "still": "/6e9b2GXCwcMOiRIXWRmNDYlKUy7.jpg",
+    "sw": 0
+   },
    "order": "002.004",
    "overview": "A 10-part documentary chronicling the untold story of Michael Jordan and the Chicago Bulls dynasty with rare, never-before-seen footage and sound from the 1997-98 championship season – plus over 100 interviews with famous figures and basketball’s biggest names.",
    "poster": "/oVf4xGGbDtwVHiKn8uTuSriY7PH.jpg",
-   "progress": [
-    10,
-    10
-   ],
-   "status": "watched",
+   "progress": null,
+   "status": "unwatched",
    "title": "The Last Dance",
    "tmdb": 79525
   },
@@ -2263,7 +2338,7 @@
    "poster": "/jt7aJ9UxAVBO1pIdfLFTZwkH1FE.jpg",
    "progress": null,
    "rt": 57,
-   "status": "watched",
+   "status": "unwatched",
    "title": "State of Play: Trophy Kids",
    "tmdb": 248861
   },
@@ -2797,22 +2872,22 @@
    "key": "doc|5- Japan/Begin Japanology (2000)",
    "kind": "tv",
    "next_ep": {
-    "e": 15,
-    "name": "Robots",
+    "e": 1,
+    "name": "Bento",
     "rt": 28,
-    "s": 3,
-    "sn": 43,
+    "s": 1,
+    "sn": 33,
     "still": null,
-    "sw": 1
+    "sw": 0
    },
    "order": "005",
    "overview": "BEGIN Japanology invites you into the world of Japanese culture, both traditional and modern, explaining how traditions evolved and the part they still play today in people's everyday lives.",
    "poster": "/A8BWdye5mvpkl852TWbvQFbfvua.jpg",
    "progress": [
-    9,
+    0,
     60
    ],
-   "status": "progress",
+   "status": "unwatched",
    "title": "Begin Japanology",
    "tmdb": 49838
   },
@@ -2860,7 +2935,7 @@
    "poster": "/iVrkM4jSJw1IsOpW5jTtY5QxVqj.jpg",
    "progress": null,
    "rt": 82,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Jiro Dreams of Sushi",
    "tmdb": 80767
   },
@@ -2892,7 +2967,7 @@
    "poster": "/5XmS2twGIa6bXpAw0pndhHbJDF1.jpg",
    "progress": null,
    "rt": 99,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Making of a Japanese",
    "tmdb": 1186850
   },
@@ -3016,7 +3091,7 @@
    "poster": "/rsGwouk8KlptRpuhHNqYbw3zme0.jpg",
    "progress": null,
    "rt": 109,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Jesus Music",
    "tmdb": 837693
   },
@@ -3415,7 +3490,7 @@
    "poster": "/9PXyfcJe53A9qFkcj5dkTJwIWoS.jpg",
    "progress": null,
    "rt": 108,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Antitrust",
    "tmdb": 9989
   },
@@ -3463,7 +3538,7 @@
    "poster": "/nQSvHZDuMlrZdm7ooMo8gb4CXhW.jpg",
    "progress": null,
    "rt": 119,
-   "status": "watched",
+   "status": "unwatched",
    "title": "BlackBerry",
    "tmdb": 1016084
   },
@@ -3511,7 +3586,7 @@
    "poster": "/jFRhEPhtsln9tDwzMdZN3OlhUob.jpg",
    "progress": null,
    "rt": 104,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Cocktail",
    "tmdb": 7520
   },
@@ -3527,7 +3602,7 @@
    "poster": "/36yGVgFWg7PvDdZ10Csg1uHpcZd.jpg",
    "progress": null,
    "rt": 104,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Doc Hollywood",
    "tmdb": 11821
   },
@@ -3559,7 +3634,7 @@
    "poster": "/cXkkdmC0EJxZ1JuN1RBHwqktxiT.jpg",
    "progress": null,
    "rt": 94,
-   "status": "watched",
+   "status": "unwatched",
    "title": "For Love or Money",
    "tmdb": 9024
   },
@@ -3623,7 +3698,7 @@
    "poster": "/2uyytK3XFRPFXoTchFDtsWiSujn.jpg",
    "progress": null,
    "rt": 123,
-   "status": "watched",
+   "status": "unwatched",
    "title": "I Love Trouble",
    "tmdb": 10879
   },
@@ -3655,7 +3730,7 @@
    "poster": "/5we3ZV6yiw13b8zGk4LuacuV8n7.jpg",
    "progress": null,
    "rt": 100,
-   "status": "watched",
+   "status": "unwatched",
    "title": "I.Q.",
    "tmdb": 11777
   },
@@ -3687,7 +3762,7 @@
    "poster": "/2dfujXrxePtYJPiPHj1HkAFQvpu.jpg",
    "progress": null,
    "rt": 144,
-   "status": "watched",
+   "status": "unwatched",
    "title": "King Richard",
    "tmdb": 614917
   },
@@ -3735,7 +3810,7 @@
    "poster": "/xNXYXJ3XNC9o5wxDF2ImZ9b2es.jpg",
    "progress": null,
    "rt": 107,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Margin Call",
    "tmdb": 50839
   },
@@ -3751,7 +3826,7 @@
    "poster": "/zlYxDFP9l1YcUnspNzuIa8KVo4N.jpg",
    "progress": null,
    "rt": 110,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Mr. Destiny",
    "tmdb": 2612
   },
@@ -3767,7 +3842,7 @@
    "poster": "/iEmTwOkUaLziMQCUZii5wPQBIAO.jpg",
    "progress": null,
    "rt": 90,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Office Space",
    "tmdb": 1542
   },
@@ -3815,7 +3890,7 @@
    "poster": "/mbsjim3GhRn1nPwbJ9GOkj2PKIV.jpg",
    "progress": null,
    "rt": 102,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Outsourced",
    "tmdb": 7861
   },
@@ -3847,7 +3922,7 @@
    "poster": "/rdAMdi7iFN7EP0zuaPp3mESBOH8.jpg",
    "progress": null,
    "rt": 97,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Pirates of Silicon Valley",
    "tmdb": 3293
   },
@@ -3879,7 +3954,7 @@
    "poster": "/4RkcUe5PKnYvrCwMjk8giUAoID7.jpg",
    "progress": null,
    "rt": 126,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Saving Mr. Banks",
    "tmdb": 140823
   },
@@ -3911,7 +3986,7 @@
    "poster": "/4F2QwCOYHJJjecSvdOjStuVLkpu.jpg",
    "progress": null,
    "rt": 118,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Tetris",
    "tmdb": 726759
   },
@@ -3927,7 +4002,7 @@
    "poster": "/9RmZu33qHdyZFGLfhEOmkTjdNEu.jpg",
    "progress": null,
    "rt": 108,
-   "status": "watched",
+   "status": "unwatched",
    "title": "That Thing You Do!",
    "tmdb": 9591
   },
@@ -4023,7 +4098,7 @@
    "poster": "/yT4vQVUI4DoQar4elkqbHB1pjf0.jpg",
    "progress": null,
    "rt": 111,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Secret of My Success",
    "tmdb": 10021
   },
@@ -4087,7 +4162,7 @@
    "poster": "/tKX6E1nOf4vZN903YbkjQe7x1fv.jpg",
    "progress": null,
    "rt": 104,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Company Men",
    "tmdb": 44129
   },
@@ -4151,7 +4226,7 @@
    "poster": "/1vFhSr7INoulu18smHqicft05i8.jpg",
    "progress": null,
    "rt": 122,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Hundred-Foot Journey",
    "tmdb": 228194
   },
@@ -4183,7 +4258,7 @@
    "poster": "/pB2y4UechaKla5dnTIZutpuWLym.jpg",
    "progress": null,
    "rt": 118,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Tokyo Cowboy",
    "tmdb": 1039780
   },
@@ -4311,7 +4386,7 @@
    "poster": "/oK8yR6xSQreWf1ouP1VpXKwoop5.jpg",
    "progress": null,
    "rt": 95,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Atlantis: The Lost Empire",
    "tmdb": 10865
   },
@@ -4519,7 +4594,7 @@
    "poster": "/9iBgd9gi9ztWiVcYSG6zl8wDFBN.jpg",
    "progress": null,
    "rt": 112,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Free Willy",
    "tmdb": 1634
   },
@@ -4631,7 +4706,7 @@
    "poster": "/xRKfvheWRfkirm0kzdBAydUjiK5.jpg",
    "progress": null,
    "rt": 105,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Jungle 2 Jungle",
    "tmdb": 9446
   },
@@ -4711,7 +4786,7 @@
    "poster": "/naya0zF4kT401Sx15AtwB9vpcJr.jpg",
    "progress": null,
    "rt": 95,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Meet the Robinsons",
    "tmdb": 1267
   },
@@ -4871,7 +4946,7 @@
    "poster": "/t3vaWRPSf6WjDSamIkKDs1iQWna.jpg",
    "progress": null,
    "rt": 111,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Ratatouille",
    "tmdb": 2062
   },
@@ -4887,7 +4962,7 @@
    "poster": "/9If8XnhBdEbQ2Q0ggAQC92CptjU.jpg",
    "progress": null,
    "rt": 103,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Rookie of the Year",
    "tmdb": 21845
   },
@@ -4903,7 +4978,7 @@
    "poster": "/2nuUjSzHsoYlRvTPmLo7m7gCQry.jpg",
    "progress": null,
    "rt": 110,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Small Soldiers",
    "tmdb": 11551
   },
@@ -4935,7 +5010,7 @@
    "poster": "/4Xn0CBDAGADHc62MEGmFYcbhU1E.jpg",
    "progress": null,
    "rt": 87,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Surf Ninjas",
    "tmdb": 23470
   },
@@ -5623,7 +5698,7 @@
    "poster": "/7Obzc6svsHSR1za0LqzkpwFsEhw.jpg",
    "progress": null,
    "rt": 121,
-   "status": "watched",
+   "status": "unwatched",
    "title": "A Bronx Tale",
    "tmdb": 1607
   },
@@ -5639,7 +5714,7 @@
    "poster": "/zUDMO3nVGOw3sP8zvs6qI4KK0DF.jpg",
    "progress": null,
    "rt": 95,
-   "status": "watched",
+   "status": "unwatched",
    "title": "A Bronx Tale: One Man Show",
    "tmdb": 1421529
   },
@@ -5655,7 +5730,7 @@
    "poster": "/gziIkUSnYuj9ChCi8qOu2ZunpSC.jpg",
    "progress": null,
    "rt": 179,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Casino",
    "tmdb": 524
   },
@@ -5671,7 +5746,7 @@
    "poster": "/9OkCLM73MIU2CrKZbqiT8Ln1wY2.jpg",
    "progress": null,
    "rt": 145,
-   "status": "watched",
+   "status": "unwatched",
    "title": "GoodFellas",
    "tmdb": 769
   },
@@ -5847,7 +5922,7 @@
    "poster": "/8qFkuNJWye1s1yyainngE04Oqvz.jpg",
    "progress": null,
    "rt": 113,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Soccer Days",
    "tmdb": 54148
   },
@@ -5863,7 +5938,7 @@
    "poster": "/6qHQ1dnXeJnV9fg7UINvGrZfBKx.jpg",
    "progress": null,
    "rt": 114,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Other Side of the Bed",
    "tmdb": 2722
   },
@@ -5879,7 +5954,7 @@
    "poster": "/nEKnYQnKrOHaY5VG8uF7C9O0YjL.jpg",
    "progress": null,
    "rt": 105,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Nobody Knows Anybody",
    "tmdb": 38091
   },
@@ -5911,7 +5986,7 @@
    "poster": "/kecy3X0ac5JNDmuugrrgoz7U3pJ.jpg",
    "progress": null,
    "rt": 101,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Perfect Strangers",
    "tmdb": 435126
   },
@@ -6071,7 +6146,7 @@
    "poster": "/bnl2ocjS1io4UCPhjoFuPKmJ9bf.jpg",
    "progress": null,
    "rt": 110,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Draft Day",
    "tmdb": 200505
   },
@@ -6231,7 +6306,7 @@
    "poster": "/4yIQq1e6iOcaZ5rLDG3lZBP3j7a.jpg",
    "progress": null,
    "rt": 134,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Moneyball",
    "tmdb": 60308
   },
@@ -6359,7 +6434,7 @@
    "poster": "/2MHUit4H6OK5adcOjnCN6suCKOl.jpg",
    "progress": null,
    "rt": 91,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Rocky IV",
    "tmdb": 1374
   },
@@ -6407,7 +6482,7 @@
    "poster": "/1mp4ViklKvA0WXXsNvNx0RBuiit.jpg",
    "progress": null,
    "rt": 127,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Karate Kid",
    "tmdb": 1885
   },
@@ -6455,7 +6530,7 @@
    "poster": "/zxaCHxKDFNi6frh1Q0dj19L216o.jpg",
    "progress": null,
    "rt": 101,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Mighty Ducks",
    "tmdb": 10414
   },
@@ -6503,7 +6578,7 @@
    "poster": "/6tc4S4UJzAUtZJPHFpq2Weaa1bA.jpg",
    "progress": null,
    "rt": 118,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Touchback",
    "tmdb": 75074
   },
@@ -6663,7 +6738,7 @@
    "poster": "/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg",
    "progress": null,
    "rt": 164,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Blade Runner 2049",
    "tmdb": 335984
   },
@@ -6679,7 +6754,7 @@
    "poster": "/dq6AmlVFo92PRuoLCcIyFdoRuxf.jpg",
    "progress": null,
    "rt": 115,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Demolition Man",
    "tmdb": 9739
   },
@@ -6695,7 +6770,7 @@
    "poster": "/nBM9MMa2WCwvMG4IJ3eiGUdbPe6.jpg",
    "progress": null,
    "rt": 114,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Edge of Tomorrow",
    "tmdb": 137113
   },
@@ -6759,7 +6834,7 @@
    "poster": "/30tnH0hy6S5FjGCfCdnkBd3wqS2.jpg",
    "progress": null,
    "rt": 110,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Howard the Duck",
    "tmdb": 10658
   },
@@ -6775,7 +6850,7 @@
    "poster": "/efwv6F2lGaghjPpBRSINHtoEiZB.jpg",
    "progress": null,
    "rt": 115,
-   "status": "watched",
+   "status": "unwatched",
    "title": "I, Robot",
    "tmdb": 2048
   },
@@ -6791,7 +6866,7 @@
    "poster": "/p0BPQGSPoSa8Ml0DAf2mB2kCU0R.jpg",
    "progress": null,
    "rt": 145,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Independence Day",
    "tmdb": 602
   },
@@ -6807,7 +6882,7 @@
    "poster": "/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg",
    "progress": null,
    "rt": 169,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Interstellar",
    "tmdb": 157336
   },
@@ -6823,7 +6898,7 @@
    "poster": "/lCxz1Yus07QCQQCb6I0Dr3Lmqpx.jpg",
    "progress": null,
    "rt": 132,
-   "status": "watched",
+   "status": "unwatched",
    "title": "John Carter",
    "tmdb": 49529
   },
@@ -6855,7 +6930,7 @@
    "poster": "/oQXj4NUfS3r3gHXtDOzcJgj1lLc.jpg",
    "progress": null,
    "rt": 92,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Jurassic Park III",
    "tmdb": 331
   },
@@ -6887,7 +6962,7 @@
    "poster": "/sNjL6SqErDBE8OUZlrDLkexfsCj.jpg",
    "progress": null,
    "rt": 118,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Looper",
    "tmdb": 59967
   },
@@ -6935,7 +7010,7 @@
    "poster": "/jK9S6HANSf2no64v1x1HxfcpmcA.jpg",
    "progress": null,
    "rt": 116,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Passengers",
    "tmdb": 274870
   },
@@ -6951,7 +7026,7 @@
    "poster": "/38Xr1JnV1ZcLQ55zmdSp6n475cZ.jpg",
    "progress": null,
    "rt": 98,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Predestination",
    "tmdb": 206487
   },
@@ -7063,7 +7138,7 @@
    "poster": "/kYsoZC7BWVYOs2B7P1l6yck7hEG.jpg",
    "progress": null,
    "rt": 111,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Star Trek: First Contact",
    "tmdb": 199
   },
@@ -7175,7 +7250,7 @@
    "poster": "/v3Z0Hbl0oe57njrrIPh0fJPFoo.jpg",
    "progress": null,
    "rt": 89,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Surrogates",
    "tmdb": 19959
   },
@@ -7191,7 +7266,7 @@
    "poster": "/rrKH3VhHssGTCfPuaEQkxvEoElv.jpg",
    "progress": null,
    "rt": 150,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Tenet",
    "tmdb": 577922
   },
@@ -7239,7 +7314,7 @@
    "poster": "/s4RkAQWI9hgzctXgNFos8sJUnXJ.jpg",
    "progress": null,
    "rt": 129,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Lost World: Jurassic Park",
    "tmdb": 330
   },
@@ -7255,7 +7330,7 @@
    "poster": "/yAfQRixZWBzQhJ7vwgCIyQhxNW9.jpg",
    "progress": null,
    "rt": 82,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Man Who Could Work Miracles",
    "tmdb": 68849
   },
@@ -7271,7 +7346,7 @@
    "poster": "/5BHuvQ6p9kfc091Z8RiFNhCwL4b.jpg",
    "progress": null,
    "rt": 141,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Martian",
    "tmdb": 286217
   },
@@ -7303,7 +7378,7 @@
    "poster": "/8xEVAe84zlL9rkfYT6dZXero4KK.jpg",
    "progress": null,
    "rt": 138,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Matrix Reloaded",
    "tmdb": 604
   },
@@ -7319,7 +7394,7 @@
    "poster": "/qEWiBXJGXK28jGBAm8oFKKTB0WD.jpg",
    "progress": null,
    "rt": 129,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Matrix Revolutions",
    "tmdb": 605
   },
@@ -7335,7 +7410,7 @@
    "poster": "/34nDCQZwaEvsy4CFO5hkGRFDCVU.jpg",
    "progress": null,
    "rt": 138,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Tomorrow War",
    "tmdb": 588228
   },
@@ -7367,7 +7442,7 @@
    "poster": "/bgxP6ws8ErBiarnb4S93vv0lkf4.jpg",
    "progress": null,
    "rt": 99,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Timecop",
    "tmdb": 8831
   },
@@ -7383,7 +7458,7 @@
    "poster": "/vexgfnhdlKERRMMdyVYLBXx89LW.jpg",
    "progress": null,
    "rt": 115,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Timeline",
    "tmdb": 9562
   },
@@ -7447,7 +7522,7 @@
    "poster": "/mEWKXuCMv7mFMxXVSTI3v8UOQuq.jpg",
    "progress": null,
    "rt": 116,
-   "status": "watched",
+   "status": "unwatched",
    "title": "2010",
    "tmdb": 4437
   },
@@ -7463,7 +7538,7 @@
    "poster": "/srb1XnrlDZHcdpjBKqUu4qAzxKU.jpg",
    "progress": null,
    "rt": 133,
-   "status": "watched",
+   "status": "unwatched",
    "title": "A Knight's Tale",
    "tmdb": 9476
   },
@@ -7479,7 +7554,7 @@
    "poster": "/evO1iENjLpUnbwjnt5XK85jRYob.jpg",
    "progress": null,
    "rt": 124,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Air Force One",
    "tmdb": 9772
   },
@@ -7495,7 +7570,7 @@
    "poster": "/6iOKluJfyiU1SLZbGYrY7Z0i6k0.jpg",
    "progress": null,
    "rt": 137,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Airport",
    "tmdb": 10671
   },
@@ -7527,7 +7602,7 @@
    "poster": "/hBxN6dwrANN1ic3a4G9x6JZcR3C.jpg",
    "progress": null,
    "rt": 100,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Anaconda",
    "tmdb": 1234731
   },
@@ -7559,7 +7634,7 @@
    "poster": "/oBpsRvMN1ONl8oFHuWt1rasDYFJ.jpg",
    "progress": null,
    "rt": 109,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Assault on Precinct 13",
    "tmdb": 8978
   },
@@ -7623,7 +7698,7 @@
    "poster": "/kOKjgrEzGOP92rVQ6srA9jtp60l.jpg",
    "progress": null,
    "rt": 116,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Con Air",
    "tmdb": 1701
   },
@@ -7655,7 +7730,7 @@
    "poster": "/hPNSToNIIpRO6y5Rh973leqQqNr.jpg",
    "progress": null,
    "rt": 108,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Congo",
    "tmdb": 10329
   },
@@ -7687,7 +7762,7 @@
    "poster": "/hYdeBZ4BFXivdouxLfQGWNE6zRx.jpg",
    "progress": null,
    "rt": 124,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Cutthroat Island",
    "tmdb": 1408
   },
@@ -7767,7 +7842,7 @@
    "poster": "/hzH7fwaTyQNITLo40Hu3R7cVMqv.jpg",
    "progress": null,
    "rt": 127,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Gods of Egypt",
    "tmdb": 205584
   },
@@ -7783,7 +7858,7 @@
    "poster": "/tphkjmQq8WebuVwNXelmjLUXuPJ.jpg",
    "progress": null,
    "rt": 123,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Godzilla",
    "tmdb": 124905
   },
@@ -7863,7 +7938,7 @@
    "poster": "/uFm2vnp9LhHx5MNo1Ego6O3vUhl.jpg",
    "progress": null,
    "rt": 94,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Journey 2: The Mysterious Island",
    "tmdb": 72545
   },
@@ -7895,7 +7970,7 @@
    "poster": "/kL55wY0s2H9JdwfjoWIp9plvYnl.jpg",
    "progress": null,
    "rt": 93,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Journey to the Center of the Earth",
    "tmdb": 88751
   },
@@ -7911,7 +7986,7 @@
    "poster": "/fp5qax3zSQcGtX96Vrwv428oNMq.jpg",
    "progress": null,
    "rt": 117,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Lara Croft: Tomb Raider - The Cradle of Life",
    "tmdb": 1996
   },
@@ -8023,7 +8098,7 @@
    "poster": "/fnbjcRDYn6YviCcePDnGdyAkYsB.jpg",
    "progress": null,
    "rt": 137,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Logan",
    "tmdb": 263115
   },
@@ -8055,7 +8130,7 @@
    "poster": "/oRuyGUHdoaQxWP3SDfafGkStxTC.jpg",
    "progress": null,
    "rt": 141,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Masters of the Universe",
    "tmdb": 454639
   },
@@ -8119,7 +8194,7 @@
    "poster": "/jKbZBMRFpF2EfFuvrsDZ2uQYsEQ.jpg",
    "progress": null,
    "rt": 131,
-   "status": "watched",
+   "status": "unwatched",
    "title": "National Treasure",
    "tmdb": 2059
   },
@@ -8135,7 +8210,7 @@
    "poster": "/xxoIBbvmTj1ZttzV439jAvoovTw.jpg",
    "progress": null,
    "rt": 124,
-   "status": "watched",
+   "status": "unwatched",
    "title": "National Treasure: Book of Secrets",
    "tmdb": 6637
   },
@@ -8151,7 +8226,7 @@
    "poster": "/4KymNvlWR0XF0sqX2BWRd9Z3yXR.jpg",
    "progress": null,
    "rt": 129,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Outbreak",
    "tmdb": 6950
   },
@@ -8215,7 +8290,7 @@
    "poster": "/bOpkcuJPhdZ4Re31oUS93H4uuM3.jpg",
    "progress": null,
    "rt": 115,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Romeo Must Die",
    "tmdb": 2085
   },
@@ -8247,7 +8322,7 @@
    "poster": "/bf1tgM4V6NoMjOhejwaRMBKThTT.jpg",
    "progress": null,
    "rt": 117,
-   "status": "watched",
+   "status": "unwatched",
    "title": "S.W.A.T.",
    "tmdb": 9257
   },
@@ -8263,7 +8338,7 @@
    "poster": "/b0WwWRcDiDahkah5vZ0KjB4N9ZZ.jpg",
    "progress": null,
    "rt": 110,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Shanghai Noon",
    "tmdb": 8584
   },
@@ -8295,7 +8370,7 @@
    "poster": "/2aWGxo1E5polpBjPvtBRkWp7qaS.jpg",
    "progress": null,
    "rt": 124,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Shooter",
    "tmdb": 7485
   },
@@ -8327,7 +8402,7 @@
    "poster": "/aGuvNAaaZuWXYQQ6N2v7DeuP6mB.jpg",
    "progress": null,
    "rt": 127,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Spider-Man 2",
    "tmdb": 558
   },
@@ -8375,7 +8450,7 @@
    "poster": "/k7RhWe8ebHGPp40DDTfFTEoL6CO.jpg",
    "progress": null,
    "rt": 111,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Hard Way",
    "tmdb": 11384
   },
@@ -8407,7 +8482,7 @@
    "poster": "/rnheO8cFvCYcmZsDrBoabJbKLFE.jpg",
    "progress": null,
    "rt": 112,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Lost City",
    "tmdb": 752623
   },
@@ -8455,7 +8530,7 @@
    "poster": "/A3acM1lX5PNWQa6r5qeMAJOxbnT.jpg",
    "progress": null,
    "rt": 112,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Mummy: Tomb of the Dragon Emperor",
    "tmdb": 1735
   },
@@ -8519,7 +8594,7 @@
    "poster": "/zplJqfuUyqzW0D4jX3W1afl0d7b.jpg",
    "progress": null,
    "rt": 117,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Edge",
    "tmdb": 9433
   },
@@ -8535,7 +8610,7 @@
    "poster": "/3GMbILAAjMdoVCba5fWjhz2ONuf.jpg",
    "progress": null,
    "rt": 129,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Four Feathers",
    "tmdb": 10568
   },
@@ -8567,7 +8642,7 @@
    "poster": "/3KEPs6RKlin9pT9fqjtW7MSLC8H.jpg",
    "progress": null,
    "rt": 109,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Ghost and the Darkness",
    "tmdb": 10586
   },
@@ -8631,7 +8706,7 @@
    "poster": "/sSKSQP1uOA17xt5apZD6ZzdhaPh.jpg",
    "progress": null,
    "rt": 116,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Saint",
    "tmdb": 10003
   },
@@ -8711,7 +8786,7 @@
    "poster": "/t2wVAcoRlKvEIVSbiYDb8d0QqqS.jpg",
    "progress": null,
    "rt": 126,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Wolverine",
    "tmdb": 76170
   },
@@ -8775,7 +8850,7 @@
    "poster": "/a07wLy4ONfpsjnBqMwhlWTJTcm.jpg",
    "progress": null,
    "rt": 163,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Troy",
    "tmdb": 652
   },
@@ -8807,7 +8882,7 @@
    "poster": "/d4ie3f6QTvNw40V770Uzo87SDZn.jpg",
    "progress": null,
    "rt": 113,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Twister",
    "tmdb": 664
   },
@@ -8823,7 +8898,7 @@
    "poster": "/z87Yvu6fEtVGpF4nkcNptfkHqar.jpg",
    "progress": null,
    "rt": 98,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Two Years Before the Mast",
    "tmdb": 264720
   },
@@ -8839,7 +8914,7 @@
    "poster": "/rJHC1RUORuUhtfNb4Npclx0xnOf.jpg",
    "progress": null,
    "rt": 116,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Uncharted",
    "tmdb": 335787
   },
@@ -8855,7 +8930,7 @@
    "poster": "/kpqQUEi8eAyYHMDFACf6YlnPIu7.jpg",
    "progress": null,
    "rt": 124,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Vertical Limit",
    "tmdb": 11678
   },
@@ -8903,7 +8978,7 @@
    "poster": "/tYfijzolzgoMOtegh1Y7j2Enorg.jpg",
    "progress": null,
    "rt": 132,
-   "status": "watched",
+   "status": "unwatched",
    "title": "X-Men: Days of Future Past",
    "tmdb": 127585
   },
@@ -8951,7 +9026,7 @@
    "poster": "/gIhS0VC7YzI8pj6zfS3KxsxV0dS.jpg",
    "progress": null,
    "rt": 117,
-   "status": "watched",
+   "status": "unwatched",
    "title": "You Only Live Twice",
    "tmdb": 667
   },
@@ -8999,7 +9074,7 @@
    "poster": "/jiwy7YaPHLN8s1SuXWGgQLKKNKE.jpg",
    "progress": null,
    "rt": 121,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Absolute Power",
    "tmdb": 66
   },
@@ -9031,7 +9106,7 @@
    "poster": "/bymJtYNIdiAiBR1LRetaJXbfryc.jpg",
    "progress": null,
    "rt": 137,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Backdraft",
    "tmdb": 2924
   },
@@ -9095,7 +9170,7 @@
    "poster": "/qzR7m6kUhsbdid3xRK2jTXjyNmG.jpg",
    "progress": null,
    "rt": 104,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Cop Land",
    "tmdb": 2142
   },
@@ -9127,7 +9202,7 @@
    "poster": "/s3EFBiCsc4Ckc1tntoHAEnhZtSO.jpg",
    "progress": null,
    "rt": 86,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Crossfire",
    "tmdb": 28120
   },
@@ -9159,7 +9234,7 @@
    "poster": "/bzvzaHqKBSuGIIWhinTQPHvT0zf.jpg",
    "progress": null,
    "rt": 127,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Dark Waters",
    "tmdb": 552178
   },
@@ -9239,7 +9314,7 @@
    "poster": "/qWOBV05kNeLyaiA31DFkZlMpta5.jpg",
    "progress": null,
    "rt": 123,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Detective Dee and the Mystery of the Phantom Flame",
    "tmdb": 48492
   },
@@ -9287,7 +9362,7 @@
    "poster": "/9e8cp3ho2aZrHMFgitysCoJxXwP.jpg",
    "progress": null,
    "rt": 128,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Disclosure",
    "tmdb": 8984
   },
@@ -9303,7 +9378,7 @@
    "poster": "/mDawnZWQnePqQbiisEWZaY9e4UI.jpg",
    "progress": null,
    "rt": 113,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Don't Say a Word",
    "tmdb": 12103
   },
@@ -9319,7 +9394,7 @@
    "poster": "/rVNYZZgfhwqVMMWlBmxOfWqnwCj.jpg",
    "progress": null,
    "rt": 107,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Double Indemnity",
    "tmdb": 996
   },
@@ -9335,7 +9410,7 @@
    "poster": "/tafDYI10ZhorJ6nmsPqUfzQpRLn.jpg",
    "progress": null,
    "rt": 104,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Dragonfly",
    "tmdb": 10052
   },
@@ -9367,7 +9442,7 @@
    "poster": "/7r8DeZuaaHCiOEbkqZC6MFmwJ69.jpg",
    "progress": null,
    "rt": 137,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Gosford Park",
    "tmdb": 5279
   },
@@ -9415,7 +9490,7 @@
    "poster": "/vxMeKC7o5Gi8IHMi6lUgsdprTqv.jpg",
    "progress": null,
    "rt": 105,
-   "status": "watched",
+   "status": "unwatched",
    "title": "How to Make a Killing",
    "tmdb": 467905
   },
@@ -9431,7 +9506,7 @@
    "poster": "/OG0mxQt4YaNIWiz8EKJSHe9lPh.jpg",
    "progress": null,
    "rt": 121,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Knowing",
    "tmdb": 13811
   },
@@ -9447,7 +9522,7 @@
    "poster": "/lWCgf5sD5FpMljjpkRhcC8pXcch.jpg",
    "progress": null,
    "rt": 138,
-   "status": "watched",
+   "status": "unwatched",
    "title": "L.A. Confidential",
    "tmdb": 2118
   },
@@ -9495,7 +9570,7 @@
    "poster": "/hhkW4yVIGo8Bee3UITKvqOvhNMG.jpg",
    "progress": null,
    "rt": 120,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Michael Clayton",
    "tmdb": 4566
   },
@@ -9511,7 +9586,7 @@
    "poster": "/tT5rYDXloX5ZxISr8HdlRC9TBcP.jpg",
    "progress": null,
    "rt": 107,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Mulholland Falls",
    "tmdb": 10990
   },
@@ -9575,7 +9650,7 @@
    "poster": "/ehGIDAMaYy6Eg0o8ga0oqflDjqW.jpg",
    "progress": null,
    "rt": 93,
-   "status": "watched",
+   "status": "unwatched",
    "title": "No One Will Save You",
    "tmdb": 820609
   },
@@ -9591,7 +9666,7 @@
    "poster": "/zMExJ6RdJQmRMydvozhEBlOLX1m.jpg",
    "progress": null,
    "rt": 105,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Out of Time",
    "tmdb": 2116
   },
@@ -9607,7 +9682,7 @@
    "poster": "/8Bqlv2kbOyZFqfiPNgzdBscqYPn.jpg",
    "progress": null,
    "rt": 100,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Payback",
    "tmdb": 2112
   },
@@ -9639,7 +9714,7 @@
    "poster": "/vKW1XIYrIqVrbCaYj9FQDHKXR8R.jpg",
    "progress": null,
    "rt": 96,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Premonition",
    "tmdb": 9963
   },
@@ -9719,7 +9794,7 @@
    "poster": "/xi8Iu6qyTfyZVDVy60raIOYJJmk.jpg",
    "progress": null,
    "rt": 99,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Reservoir Dogs",
    "tmdb": 500
   },
@@ -9735,7 +9810,7 @@
    "poster": "/eaoTusWFLCDnIJOwlUaXiWmrLyt.jpg",
    "progress": null,
    "rt": 129,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Rising Sun",
    "tmdb": 7007
   },
@@ -9783,7 +9858,7 @@
    "poster": "/zbJWVHOtj3ljBzWgL1P8pxP03Up.jpg",
    "progress": null,
    "rt": 113,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Send Help",
    "tmdb": 1198994
   },
@@ -9799,7 +9874,7 @@
    "poster": "/YtrIdrTxpRhvCnlw43dwOjfLqx.jpg",
    "progress": null,
    "rt": 106,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Signs",
    "tmdb": 2675
   },
@@ -9847,7 +9922,7 @@
    "poster": "/mWsfeSFUM3NxWa62UrA9IIn240B.jpg",
    "progress": null,
    "rt": 127,
-   "status": "watched",
+   "status": "unwatched",
    "title": "State of Play",
    "tmdb": 16995
   },
@@ -9863,7 +9938,7 @@
    "poster": "/9CyJ5aYF27cITX1WSUTENeP4wBE.jpg",
    "progress": null,
    "rt": 99,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Stir of Echoes",
    "tmdb": 11601
   },
@@ -9879,7 +9954,7 @@
    "poster": "/1bLazrQWJQhO6u58vJZXJZ3ZFDh.jpg",
    "progress": null,
    "rt": 102,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Striking Distance",
    "tmdb": 11074
   },
@@ -9895,7 +9970,7 @@
    "poster": "/pUWIjaMMYJjeBm5bJyE3mIXdQ62.jpg",
    "progress": null,
    "rt": 112,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Super 8",
    "tmdb": 37686
   },
@@ -9911,7 +9986,7 @@
    "poster": "/mO3hWUTOxmLJxihvDU0YFkb0Mb5.jpg",
    "progress": null,
    "rt": 128,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Syriana",
    "tmdb": 231
   },
@@ -9975,7 +10050,7 @@
    "poster": "/lraHo9D8c0YWfxsKqT5P5sVqMKN.jpg",
    "progress": null,
    "rt": 114,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Big Sleep",
    "tmdb": 910
   },
@@ -10039,7 +10114,7 @@
    "poster": "/kFexXCzidkm4LwlgZqxsJsDQB5v.jpg",
    "progress": null,
    "rt": 154,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Firm",
    "tmdb": 37233
   },
@@ -10071,7 +10146,7 @@
    "poster": "/rK7m2Ba0ieXa37NaAmrx4dfRvvM.jpg",
    "progress": null,
    "rt": 128,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Ghost Writer",
    "tmdb": 11439
   },
@@ -10087,7 +10162,7 @@
    "poster": "/jIywvdPjia2t3eKYbjVTcwBQlG8.jpg",
    "progress": null,
    "rt": 188,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Hateful Eight",
    "tmdb": 273248
   },
@@ -10119,7 +10194,7 @@
    "poster": "/cWsBscZzwu5brg9YjNkGewRUvJX.jpg",
    "progress": null,
    "rt": 131,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Housemaid",
    "tmdb": 1368166
   },
@@ -10135,7 +10210,7 @@
    "poster": "/w8t4UnJnC24S9ygoaFgmMzRbErd.jpg",
    "progress": null,
    "rt": 101,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Ides of March",
    "tmdb": 10316
   },
@@ -10183,7 +10258,7 @@
    "poster": "/ode14q7WtDugFDp78fo9lCsmay9.jpg",
    "progress": null,
    "rt": 113,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Maze Runner",
    "tmdb": 198663
   },
@@ -10199,7 +10274,7 @@
    "poster": "/z2PiOTyjbCOnMHY2QJdq3I4jU44.jpg",
    "progress": null,
    "rt": 119,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Mothman Prophecies",
    "tmdb": 2637
   },
@@ -10215,7 +10290,7 @@
    "poster": "/fY8MAv403bTIfFPP4ePdHGHUKrp.jpg",
    "progress": null,
    "rt": 130,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Name of the Rose",
    "tmdb": 192
   },
@@ -10231,7 +10306,7 @@
    "poster": "/wBaRZ3aHa7qoYTSY0ONbXrXYk4B.jpg",
    "progress": null,
    "rt": 133,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Next Three Days",
    "tmdb": 43539
   },
@@ -10279,7 +10354,7 @@
    "poster": "/fsb4m9XW59mei8GKznvI3lLzcfp.jpg",
    "progress": null,
    "rt": 124,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Score",
    "tmdb": 11371
   },
@@ -10295,7 +10370,7 @@
    "poster": "/vOyfUXNFSnaTk7Vk5AjpsKTUWsu.jpg",
    "progress": null,
    "rt": 107,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Sixth Sense",
    "tmdb": 745
   },
@@ -10343,7 +10418,7 @@
    "poster": "/99X2SgyFunJFXGAYnDv3sb9pnUD.jpg",
    "progress": null,
    "rt": 106,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Usual Suspects",
    "tmdb": 629
   },
@@ -10407,7 +10482,7 @@
    "poster": "/jwoaKYVqPgYemFpaANL941EF94R.jpg",
    "progress": null,
    "rt": 105,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Trap",
    "tmdb": 1032823
   },
@@ -10423,7 +10498,7 @@
    "poster": "/cA4ggkZ3r1d5r9hOAUWC8x5ul2i.jpg",
    "progress": null,
    "rt": 96,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Tremors",
    "tmdb": 9362
   },
@@ -10471,7 +10546,7 @@
    "poster": "/iV9LM8aUb83BjCCx2RUnKE5sSQg.jpg",
    "progress": null,
    "rt": 145,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Wake Up Dead Man: A Knives Out Mystery",
    "tmdb": 812583
   },
@@ -10487,7 +10562,7 @@
    "poster": "/1KqWWhMa4At7hY8uSd0aPbuI7jr.jpg",
    "progress": null,
    "rt": 130,
-   "status": "watched",
+   "status": "unwatched",
    "title": "What Lies Beneath",
    "tmdb": 2655
   },
@@ -10583,7 +10658,7 @@
    "poster": "/zJmNuWakSSaJvywYyxZIS9EGWPN.jpg",
    "progress": null,
    "rt": 104,
-   "status": "watched",
+   "status": "unwatched",
    "title": "A Walk in the Woods",
    "tmdb": 232572
   },
@@ -10663,7 +10738,7 @@
    "poster": "/v11fDnu7Oq8UeVt2xRy4GyPWZlX.jpg",
    "progress": null,
    "rt": 101,
-   "status": "watched",
+   "status": "unwatched",
    "title": "By the Light of the Silvery Moon",
    "tmdb": 19590
   },
@@ -10711,7 +10786,7 @@
    "poster": "/sGj9auC0z18y25NObFbvWLt8gtX.jpg",
    "progress": null,
    "rt": 85,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Cheaper by the Dozen",
    "tmdb": 33839
   },
@@ -10775,7 +10850,7 @@
    "poster": "/74lG2SGDJdyiS8hB4kkFcRIviSi.jpg",
    "progress": null,
    "rt": 102,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Down with Love",
    "tmdb": 10720
   },
@@ -10887,7 +10962,7 @@
    "poster": "/7lQ0MSNQqBTYpXTTZL82u1n95Z3.jpg",
    "progress": null,
    "rt": 107,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Grosse Pointe Blank",
    "tmdb": 9434
   },
@@ -10983,7 +11058,7 @@
    "poster": "/e2LZGB62GMhv3Fo8tDZjY87I81a.jpg",
    "progress": null,
    "rt": 113,
-   "status": "watched",
+   "status": "unwatched",
    "title": "High Fidelity",
    "tmdb": 243
   },
@@ -11031,7 +11106,7 @@
    "poster": "/5nr4n667HD80Wr7dYmqhIYi6CHN.jpg",
    "progress": null,
    "rt": 117,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Just Go with It",
    "tmdb": 50546
   },
@@ -11047,7 +11122,7 @@
    "poster": "/fbWYmlGvQXmmZEr4bMeJFjWfFXZ.jpg",
    "progress": null,
    "rt": 118,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Kate & Leopold",
    "tmdb": 11232
   },
@@ -11111,7 +11186,7 @@
    "poster": "/uY5MvhzoH25LMTgEjRR2XtGLdMi.jpg",
    "progress": null,
    "rt": 107,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Lover Come Back",
    "tmdb": 40894
   },
@@ -11159,7 +11234,7 @@
    "poster": "/4wBG5kbfagTQclETblPRRGihk0I.jpg",
    "progress": null,
    "rt": 94,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Midnight in Paris",
    "tmdb": 59436
   },
@@ -11191,7 +11266,7 @@
    "poster": "/9hARAM4Ze0lsMHpUEjymptvD06k.jpg",
    "progress": null,
    "rt": 95,
-   "status": "watched",
+   "status": "unwatched",
    "title": "On Moonlight Bay",
    "tmdb": 41204
   },
@@ -11255,7 +11330,7 @@
    "poster": "/x6M9nlTpgpI4AOw0tMkOAVbhL5z.jpg",
    "progress": null,
    "rt": 126,
-   "status": "watched",
+   "status": "unwatched",
    "title": "P.S. I Love You",
    "tmdb": 6023
   },
@@ -11287,7 +11362,7 @@
    "poster": "/ugvyj5nl9QmTYuaGUTefVYBDePE.jpg",
    "progress": null,
    "rt": 102,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Pillow Talk",
    "tmdb": 4952
   },
@@ -11319,7 +11394,7 @@
    "poster": "/4adI7IaveWb7EidYXfLb3MK3CgO.jpg",
    "progress": null,
    "rt": 156,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Scent of a Woman",
    "tmdb": 9475
   },
@@ -11415,7 +11490,7 @@
    "poster": "/eEG29x9cljGKL2GPmRK9IByyL9e.jpg",
    "progress": null,
    "rt": 99,
-   "status": "watched",
+   "status": "unwatched",
    "title": "That Touch of Mink",
    "tmdb": 12708
   },
@@ -11431,7 +11506,7 @@
    "poster": "/hudVVQa0jCspRPYGLJwUVsteKsk.jpg",
    "progress": null,
    "rt": 113,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The American President",
    "tmdb": 9087
   },
@@ -11543,7 +11618,7 @@
    "poster": "/q6Pr8fWKh664seri2MaQeIJ6eSI.jpg",
    "progress": null,
    "rt": 102,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Big Year",
    "tmdb": 73937
   },
@@ -11559,7 +11634,7 @@
    "poster": "/9wToOVsKuf0XeKhlauzCa3D8Gui.jpg",
    "progress": null,
    "rt": 125,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Family Man",
    "tmdb": 5994
   },
@@ -11591,7 +11666,7 @@
    "poster": "/tHpc1118dYWLnHZleGhwZxRbpae.jpg",
    "progress": null,
    "rt": 99,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Lake House",
    "tmdb": 2044
   },
@@ -11783,7 +11858,7 @@
    "poster": "/ujERk3aKABXU3NDXOAxEQYTHe9A.jpg",
    "progress": null,
    "rt": 97,
-   "status": "watched",
+   "status": "unwatched",
    "title": "10 Things I Hate About You",
    "tmdb": 4951
   },
@@ -11815,7 +11890,7 @@
    "poster": "/5P68by2Thn8wHAziyWGEw2O7hco.jpg",
    "progress": null,
    "rt": 95,
-   "status": "watched",
+   "status": "unwatched",
    "title": "American Pie",
    "tmdb": 2105
   },
@@ -11831,7 +11906,7 @@
    "poster": "/854ZZxXdeabAs90mrV72NqShJqR.jpg",
    "progress": null,
    "rt": 111,
-   "status": "watched",
+   "status": "unwatched",
    "title": "American Pie 2",
    "tmdb": 2770
   },
@@ -11863,7 +11938,7 @@
    "poster": "/msG9awbLhVZwv1Eh9Ge7SofMexW.jpg",
    "progress": null,
    "rt": 102,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Dazed and Confused",
    "tmdb": 9571
   },
@@ -11879,7 +11954,7 @@
    "poster": "/jedOctnsD20K4IvOeh5jG811B8L.jpg",
    "progress": null,
    "rt": 95,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Detroit Rock City",
    "tmdb": 9781
   },
@@ -11911,7 +11986,7 @@
    "poster": "/cSGV9uXOKxu8j9mj6NmTix4GLFa.jpg",
    "progress": null,
    "rt": 90,
-   "status": "watched",
+   "status": "unwatched",
    "title": "License to Drive",
    "tmdb": 13704
   },
@@ -12023,7 +12098,7 @@
    "poster": "/8az0Tr8hEGDmrUH9WlFz1QIKsMy.jpg",
    "progress": null,
    "rt": 106,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Real Genius",
    "tmdb": 14370
   },
@@ -12039,7 +12114,7 @@
    "poster": "/jee4eY5tZprI0V18S6PXUloBzSk.jpg",
    "progress": null,
    "rt": 93,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Road Trip",
    "tmdb": 9285
   },
@@ -12055,7 +12130,7 @@
    "poster": "/5mq8J11266ZL7HCOwDGXoaU6eIO.jpg",
    "progress": null,
    "rt": 90,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Saving Silverman",
    "tmdb": 10878
   },
@@ -12087,7 +12162,7 @@
    "poster": "/hMp5Iev56BUu3xJGpAeCCPC1ZwY.jpg",
    "progress": null,
    "rt": 104,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Summer Catch",
    "tmdb": 26602
   },
@@ -12119,7 +12194,7 @@
    "poster": "/pYuggibfzm8LWgjnUKMMtii2430.jpg",
    "progress": null,
    "rt": 106,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Skulls",
    "tmdb": 11478
   },
@@ -12151,7 +12226,7 @@
    "poster": "/nL3ccvqU1Wq1j31feHWAydzpbr2.jpg",
    "progress": null,
    "rt": 112,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Toy Soldiers",
    "tmdb": 10750
   },
@@ -12183,7 +12258,7 @@
    "poster": "/g2jX2Xmx7drbc6J9MLJEBghR7Mg.jpg",
    "progress": null,
    "rt": 106,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Varsity Blues",
    "tmdb": 14709
   },
@@ -12199,7 +12274,7 @@
    "poster": "/jvoxMkXms4O490OlCNuJk4y7ZB4.jpg",
    "progress": null,
    "rt": 90,
-   "status": "watched",
+   "status": "unwatched",
    "title": "White Water Summer",
    "tmdb": 19209
   },
@@ -12231,7 +12306,7 @@
    "poster": "/bSQBfHDzyfzxrCLepjegVb5F8j8.jpg",
    "progress": null,
    "rt": 95,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Without a Paddle",
    "tmdb": 10762
   },
@@ -12247,7 +12322,7 @@
    "poster": "/pffOvEVDt6XRWDwBkmQ6zWITakJ.jpg",
    "progress": null,
    "rt": 91,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Bend of the River",
    "tmdb": 38732
   },
@@ -12311,7 +12386,7 @@
    "poster": "/mhsdObvFHoOfgaKAVJUOeK3LiOP.jpg",
    "progress": null,
    "rt": 137,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Friendly Persuasion",
    "tmdb": 43258
   },
@@ -12343,7 +12418,7 @@
    "poster": "/cE52KPgeJqDyaVu29OFGKqSDyET.jpg",
    "progress": null,
    "rt": 150,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Home from the Hill",
    "tmdb": 89484
   },
@@ -12423,7 +12498,7 @@
    "poster": "/zYoK2RkBCmyhIV6UUb6EZLqxmZq.jpg",
    "progress": null,
    "rt": 105,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Rio Grande",
    "tmdb": 11617
   },
@@ -12503,7 +12578,7 @@
    "poster": "/9PzQpapK1VgueIKWfecEFUqVvOy.jpg",
    "progress": null,
    "rt": 97,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Far Country",
    "tmdb": 18721
   },
@@ -12535,7 +12610,7 @@
    "poster": "/oTGOSHS02FzrncZYP8NBWbUIKAU.jpg",
    "progress": null,
    "rt": 104,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Kentuckian",
    "tmdb": 66035
   },
@@ -12583,7 +12658,7 @@
    "poster": "/cexs9SGcB9JGfBBO1mKeFS1dzc8.jpg",
    "progress": null,
    "rt": 122,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Way West",
    "tmdb": 42703
   },
@@ -12599,7 +12674,7 @@
    "poster": "/9wpvCdjqqz3VxYkMn5QwDUXhQW6.jpg",
    "progress": null,
    "rt": 115,
-   "status": "watched",
+   "status": "unwatched",
    "title": "They Call Me Trinity",
    "tmdb": 9394
   },
@@ -12695,7 +12770,7 @@
    "poster": "/7Q3efxd3AF1vQjlSxnlerSA7RzN.jpg",
    "progress": null,
    "rt": 88,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Airplane!",
    "tmdb": 813
   },
@@ -12711,7 +12786,7 @@
    "poster": "/q3R6Hno3WFfIkHQg7CeVAEOcHQQ.jpg",
    "progress": null,
    "rt": 96,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Analyze That",
    "tmdb": 9932
   },
@@ -12727,7 +12802,7 @@
    "poster": "/gN8o7Ke1lUF2K8tzcLRb5bfEKbD.jpg",
    "progress": null,
    "rt": 103,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Analyze This",
    "tmdb": 9535
   },
@@ -12759,7 +12834,7 @@
    "poster": "/8wX3S5HjL3bgb2yi4CfR2qIqbdH.jpg",
    "progress": null,
    "rt": 106,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Anger Management",
    "tmdb": 9506
   },
@@ -12823,7 +12898,7 @@
    "poster": "/o2YrH9jS7CAfWjETHFeL0tth79E.jpg",
    "progress": null,
    "rt": 117,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Blended",
    "tmdb": 232672
   },
@@ -12839,7 +12914,7 @@
    "poster": "/igXVSRZsNX3TZsKrQqSyEJvzHRF.jpg",
    "progress": null,
    "rt": 113,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Couples Retreat",
    "tmdb": 19899
   },
@@ -12855,7 +12930,7 @@
    "poster": "/w0UKAcY4fAPuQW2GhAoIMwutIA5.jpg",
    "progress": null,
    "rt": 88,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Deuce Bigalow: Male Gigolo",
    "tmdb": 10402
   },
@@ -12871,7 +12946,7 @@
    "poster": "/r8KbNHkkwFXLjV1suGwm0Qjure5.jpg",
    "progress": null,
    "rt": 92,
-   "status": "watched",
+   "status": "unwatched",
    "title": "DodgeBall: A True Underdog Story",
    "tmdb": 9472
   },
@@ -12983,7 +13058,7 @@
    "poster": "/2QAb0gZusyMsZ1W5ce85plVciDp.jpg",
    "progress": null,
    "rt": 105,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Major League II",
    "tmdb": 11067
   },
@@ -13031,7 +13106,7 @@
    "poster": "/eyjcLLwxuRXACbglIbwWwaXK9DN.jpg",
    "progress": null,
    "rt": 92,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Neighbors 2: Sorority Rising",
    "tmdb": 325133
   },
@@ -13047,7 +13122,7 @@
    "poster": "/iEmTwOkUaLziMQCUZii5wPQBIAO.jpg",
    "progress": null,
    "rt": 90,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Office Space",
    "tmdb": 1542
   },
@@ -13063,7 +13138,7 @@
    "poster": "/nYtuwNHpEoIbTgS3aFPSEwZNN6l.jpg",
    "progress": null,
    "rt": 92,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Old School",
    "tmdb": 11635
   },
@@ -13095,7 +13170,7 @@
    "poster": "/ki79dSjh6Rr51xrsz4dT04UGxSU.jpg",
    "progress": null,
    "rt": 99,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Role Models",
    "tmdb": 15373
   },
@@ -13143,7 +13218,7 @@
    "poster": "/oNxEXmKTZtECHs0bQbI6dQoXYMV.jpg",
    "progress": null,
    "rt": 83,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Animal",
    "tmdb": 11090
   },
@@ -13223,7 +13298,7 @@
    "poster": "/wNEHNqo3MgHmj3BUiPSqqq5czcm.jpg",
    "progress": null,
    "rt": 107,
-   "status": "watched",
+   "status": "unwatched",
    "title": "The Other Guys",
    "tmdb": 27581
   },
@@ -13239,7 +13314,7 @@
    "poster": "/tNIW0NhX1hKvUsy6PQ80DOKUhkD.jpg",
    "progress": null,
    "rt": 106,
-   "status": "watched",
+   "status": "unwatched",
    "title": "This Is the End",
    "tmdb": 109414
   },
@@ -13335,7 +13410,7 @@
    "poster": "/bq3gU60TkgBjLUbxSSZVhDhlhmH.jpg",
    "progress": null,
    "rt": 102,
-   "status": "watched",
+   "status": "unwatched",
    "title": "Your Highness",
    "tmdb": 38319
   },
@@ -13347,14 +13422,23 @@
    "group": "Series",
    "key": "tv|Band of Brothers",
    "kind": "tv",
+   "next_ep": {
+    "e": 1,
+    "name": "Currahee",
+    "rt": 74,
+    "s": 1,
+    "sn": 10,
+    "still": "/p8tedBM1Ss8umScgQs0j8dv6FSH.jpg",
+    "sw": 0
+   },
    "order": "000",
    "overview": "Drawn from interviews with survivors of Easy Company, as well as their journals and letters, Band of Brothers chronicles the experiences of these men from paratrooper training in Georgia through the end of the war. As an elite rifle company parachuting into Normandy early on D-Day morning, participants in the Battle of the Bulge, and witness to the horrors of war, the men of Easy knew extraordinar",
    "poster": "/eLdcio9HBKzsdIJGeD80oObDfkr.jpg",
    "progress": [
-    10,
+    0,
     10
    ],
-   "status": "watched",
+   "status": "unwatched",
    "title": "Band of Brothers",
    "tmdb": 4613
   },
@@ -13396,21 +13480,21 @@
    "kind": "tv",
    "next_ep": {
     "e": 1,
-    "name": "Blackout",
+    "name": "Pilot",
     "rt": 45,
-    "s": 3,
+    "s": 1,
     "sn": 23,
-    "still": "/yrrCZt784ES7ap0Mcqep0HFnMdy.jpg",
+    "still": "/hgYDCROHk2xVCb3J5kYXZdWuhi8.jpg",
     "sw": 0
    },
    "order": "000",
    "overview": "Gary Hobson thinks he may even be losing his mind when tomorrow's newspaper mysteriously arrives today giving him a disconcerting look into the future. What will he do with tomorrow's news?",
    "poster": "/uycL5H5ir0ckyyt17FXZAuSQU4p.jpg",
    "progress": [
-    44,
+    0,
     50
    ],
-   "status": "progress",
+   "status": "unwatched",
    "title": "Early Edition",
    "tmdb": 1716
   },
@@ -13451,22 +13535,22 @@
    "key": "tv|Gold Rush",
    "kind": "tv",
    "next_ep": {
-    "e": 2,
-    "name": "Million Dollar Season",
+    "e": 1,
+    "name": "No Guts, No Glory",
     "rt": 44,
-    "s": 3,
-    "sn": 17,
-    "still": "/asr14rTEztgH5gNKQ5LVVueYhbP.jpg",
-    "sw": 1
+    "s": 1,
+    "sn": 10,
+    "still": "/b6yR73zbgzOKdlD9t8tg0Pqgn3l.jpg",
+    "sw": 0
    },
    "order": "000",
    "overview": "Follow the lives of ambitious miners as they head north in pursuit of gold. With new miners, new claims, new machines and new ways to pull gold out of the ground, the stakes are higher than ever. But will big risks lead to an even bigger pay out?",
    "poster": "/zRlu3idMmqfrtnw7h2qHaAGzxnw.jpg",
    "progress": [
-    22,
+    0,
     44
    ],
-   "status": "progress",
+   "status": "unwatched",
    "title": "Gold Rush",
    "tmdb": 34634
   },
@@ -13479,22 +13563,22 @@
    "key": "tv|Home Improvement",
    "kind": "tv",
    "next_ep": {
-    "e": 6,
-    "name": "Adventures in Fine Dining",
+    "e": 1,
+    "name": "Pilot",
     "rt": 24,
     "s": 1,
     "sn": 24,
-    "still": "/2chm3zmQQUeiQn8xgtdyVG4QEJV.jpg",
-    "sw": 5
+    "still": "/84VNEWermbH9ndZxwjcEos3BppN.jpg",
+    "sw": 0
    },
    "order": "000",
    "overview": "The daily trials and tribulations of handyman Tim Taylor, a TV show host raising three boys with help from his loyal co-host, domineering wife, and unseen neighbor.",
    "poster": "/aBBXL6YIYbUPBRAVYdEUW46oqsA.jpg",
    "progress": [
-    5,
+    0,
     23
    ],
-   "status": "progress",
+   "status": "unwatched",
    "title": "Home Improvement",
    "tmdb": 1558
   },
@@ -13569,13 +13653,13 @@
     "s": 1,
     "sn": 22,
     "still": "/AeYSFHE2bfMAcfeTAqZZC4d4pHh.jpg",
-    "sw": 9
+    "sw": 8
    },
    "order": "000",
    "overview": "An unassuming mystery writer turned sleuth uses her professional insight to help solve real-life homicide cases.",
    "poster": "/3UxBFG4fiuZ0P9n2sCrjXh64Avy.jpg",
    "progress": [
-    9,
+    8,
     22
    ],
    "status": "progress",
@@ -13603,7 +13687,7 @@
    "overview": "Follows a sociopathic genius scientist who drags his inherently timid grandson on adventures across the universe.",
    "poster": "/owhkU6KRqdXoUQpjV8uyZGPtX58.jpg",
    "progress": [
-    31,
+    5,
     50
    ],
    "status": "progress",
@@ -13620,18 +13704,18 @@
    "kind": "tv",
    "next_ep": {
     "e": 1,
-    "name": "South American Biker Gangs",
-    "rt": 22,
-    "s": 29,
-    "sn": 6,
-    "still": "/hV0Zvkc2uHTpznUs9tBv6QZCodI.jpg",
+    "name": "Cartman Gets an Anal Probe",
+    "rt": 23,
+    "s": 1,
+    "sn": 13,
+    "still": "/cgyrYN2A1XohDG3FyydiHu1o6iM.jpg",
     "sw": 0
    },
    "order": "000",
    "overview": "Follow the misadventures of four irreverent grade-schoolers in the quiet, dysfunctional town of South Park, Colorado.",
    "poster": "/k7n2EVge7G77eMr3brztRGG1fFU.jpg",
    "progress": [
-    11,
+    0,
     337
    ],
    "status": "progress",
@@ -13647,22 +13731,22 @@
    "key": "tv|Star Trek TNG",
    "kind": "tv",
    "next_ep": {
-    "e": 6,
-    "name": "Phantasms",
-    "rt": 45,
-    "s": 7,
+    "e": 1,
+    "name": "Encounter at Farpoint",
+    "rt": 91,
+    "s": 1,
     "sn": 25,
-    "still": "/mIRiD06kLMsROtTQMQRg4xDZCea.jpg",
-    "sw": 5
+    "still": "/y5UXwnxTTSW8vPmIBwP0BffodQA.jpg",
+    "sw": 0
    },
    "order": "000",
    "overview": "Follow the intergalactic adventures of Capt. Jean-Luc Picard and his loyal crew aboard the all-new USS Enterprise NCC-1701D, as they explore new worlds.",
    "poster": "/vkLzXddgUKH5VcpnYiRzpJFrZhz.jpg",
    "progress": [
-    32,
+    0,
     176
    ],
-   "status": "progress",
+   "status": "unwatched",
    "title": "Star Trek: The Next Generation",
    "tmdb": 655
   },
@@ -13731,22 +13815,22 @@
    "key": "tv|X-Files",
    "kind": "tv",
    "next_ep": {
-    "e": 9,
-    "name": "Nisei (1)",
-    "rt": 45,
-    "s": 3,
-    "sn": 24,
-    "still": "/18jCaHflHnOWPDZQS5Fe4RCgYkf.jpg",
-    "sw": 8
+    "e": 14,
+    "name": "Die Hand Die Verletzt",
+    "rt": 46,
+    "s": 2,
+    "sn": 25,
+    "still": "/uiCbTtE5EER0BcucPYrk28xOkDi.jpg",
+    "sw": 0
    },
    "order": "000",
    "overview": "The exploits of FBI Special Agents Fox Mulder and Dana Scully who investigate X-Files: marginalized, unsolved cases involving paranormal phenomena. Mulder believes in the existence of aliens and the paranormal while Scully, a skeptic, is assigned to make scientific analyses of Mulder's discoveries that debunk Mulder's work and thus return him to mainstream cases.",
    "poster": "/rcBx0p8h51LHceyhquYMxbspJQu.jpg",
    "progress": [
-    23,
+    0,
     32
    ],
-   "status": "progress",
+   "status": "unwatched",
    "title": "The X-Files",
    "tmdb": 4087
   }
@@ -28895,5 +28979,5 @@
    "year": 1959
   }
  ],
- "updated": "2026-12-10T05:46Z"
+ "updated": "2026-12-10T22:59Z"
 }
