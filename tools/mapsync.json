@@ -1,0 +1,32 @@
+{
+ "_note": "Links a launcher switch to the slice map items it switches on, when the item's text doesn't name the switch. ignore = items that only mention it. _staging_only = items that never go live by design.",
+ "_staging_only": [
+  "New version pill shows on Radio"
+ ],
+ "RF31": {
+  "items": [
+   "Keep my place on a slow start (3G)",
+   "Drag a line in the bottom bar to move",
+   "Top card video button works"
+  ]
+ },
+ "RF34": {
+  "items": [
+   "Refresh on Radio stays on Radio"
+  ]
+ },
+ "RF33": {
+  "items": [
+   "🔥 is this week’s balance, from 0 on Mondays",
+   "Kill Tony at night costs nothing"
+  ]
+ },
+ "RVFS": {
+  "items": [
+   "Video full screen, upright and sideways"
+  ],
+  "ignore": [
+   "Spike: Lenny audio ↔ video, same spot"
+  ]
+ }
+}
