@@ -93,3 +93,10 @@ test('8 Dec 13:30: 0 from now: seconds already counted that day are the starting
   assert.equal(L.rdFireWk(s, '2026-12-08', z), 0); s = L.rdPtsAdd(s, 'a', '2026-12-08', 'g', 300); s = L.rdPtsAdd(s, 'a', '2026-12-08', 'f', 120);
   assert.equal(L.rdFireWk(s, '2026-12-08', z), 8); s = L.rdPtsAdd(s, 'a', '2026-12-15', 'g', 60); assert.equal(L.rdFireWk(s, '2026-12-15', z), 2);
 });
+test('U8b staging: when the last thing played is finished, the bar shows nothing (10 Dec)', () => {
+  const s = { p: { a: { t: 78, at: 5 }, b: { t: 0, at: 9 } }, played: { b: { on: true, at: 9 } } };
+  assert.equal(L.rdLast(s, true), null);
+  assert.deepEqual(L.rdLast(s), { id: 'a', t: 78, at: 5 });
+  const s2 = { p: { a: { t: 78, at: 12 }, b: { t: 0, at: 9 } }, played: { b: { on: true, at: 9 } } };
+  assert.deepEqual(L.rdLast(s2, true), { id: 'a', t: 78, at: 12 });
+});
