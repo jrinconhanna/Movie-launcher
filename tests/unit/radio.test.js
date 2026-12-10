@@ -100,3 +100,11 @@ test('U8b staging: when the last thing played is finished, the bar shows nothing
   const s2 = { p: { a: { t: 78, at: 12 }, b: { t: 0, at: 9 } }, played: { b: { on: true, at: 9 } } };
   assert.deepEqual(L.rdLast(s2, true), { id: 'a', t: 78, at: 12 });
 });
+test('U9b staging: one played episode alone in Now rolls on; a group in Now stays (10 Dec)', () => {
+  const pl = { a: { on: true, at: 1 } };
+  assert.deepEqual(L.rdRoll1({ now: ['a'], back: ['b', 'c'], at: 0 }, pl, 5), { now: ['b'], back: ['c'], at: 5 });
+  assert.deepEqual(L.rdRoll1({ now: ['a'], back: [], at: 0 }, pl, 5), { now: [], back: [], at: 5 });
+  assert.equal(L.rdRoll1({ now: ['a', 'x'], back: ['b'], at: 0 }, pl, 5), null);
+  assert.equal(L.rdRoll1({ now: ['x'], back: ['b'], at: 0 }, pl, 5), null);
+  assert.equal(L.rdRoll1({ now: [], back: ['b'], at: 0 }, pl, 5), null);
+});
