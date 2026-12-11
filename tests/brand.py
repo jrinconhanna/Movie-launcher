@@ -1,5 +1,6 @@
 # layer: e2e
 # V3.7.2 (4 Dec): the app is called FamiFlix and uses the heart-under-a-roof icon.
+# 11 Dec: icon is now the big heart (flat Saffron #FFB400, near-black heart, Saffron play).
 import os, time
 from playwright.sync_api import sync_playwright
 import http.server, socketserver, threading
@@ -21,6 +22,6 @@ with sync_playwright() as p:
     rec("B4 no page errors", not errs, errs); b.close()
 im = Image.open(ROOT + "/apple-touch-icon.png").convert("RGB"); w, h = im.size
 rec("B5 the icon file is 180 x 180", (w, h) == (180, 180), (w, h))
-r, g, bl = im.getpixel((8, 170)); rec("B6 the icon's tile is the picked amber (a5), not the old orange", r > 200 and 120 < g < 160 and bl < 40, (r, g, bl))
-cr, cg, cb = im.getpixel((62, 122)); rec("B7 the heart sits in the middle, near-black (left lobe)", cr < 70 and cg < 70 and cb < 70, (cr, cg, cb))
+r, g, bl = im.getpixel((8, 170)); rec("B6 the icon's tile is Saffron #FFB400", r > 240 and 165 < g < 195 and bl < 30, (r, g, bl))
+cr, cg, cb = im.getpixel((62, 122)); rec("B7 the big heart is near-black (left lobe)", cr < 70 and cg < 70 and cb < 70, (cr, cg, cb))
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))
