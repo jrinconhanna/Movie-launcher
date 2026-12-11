@@ -18,7 +18,7 @@ with sync_playwright() as p:
     pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_timeout(1500)
     rec("B1 the Home Screen name is FamiFlix", pg.evaluate("document.querySelector('meta[name=apple-mobile-web-app-title]').content") == "FamiFlix")
     rec("B2 the tab title is FamiFlix", pg.title() == "FamiFlix", pg.title())
-    rec("B3 the page points at apple-touch-icon.png?v=3", pg.evaluate("document.querySelector('link[rel=apple-touch-icon]').getAttribute('href')") == "apple-touch-icon.png?v=3")
+    rec("B3 the page points at apple-touch-icon.png?v=4", pg.evaluate("document.querySelector('link[rel=apple-touch-icon]').getAttribute('href')") == "apple-touch-icon.png?v=4")
     rec("B4 no page errors", not errs, errs); b.close()
 im = Image.open(ROOT + "/apple-touch-icon.png").convert("RGB"); w, h = im.size
 rec("B5 the icon file is 180 x 180", (w, h) == (180, 180), (w, h))
