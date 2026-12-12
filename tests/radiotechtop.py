@@ -31,7 +31,7 @@ with K.sync_playwright() as p:
     ed = pg.evaluate("(()=>{var c=document.querySelector('#rdf .rhcar'),r=c.getBoundingClientRect(),h=c.querySelector('.rhhero:not(.off)').getBoundingClientRect();return [Math.round(r.left),Math.round(r.right),window.innerWidth,Math.round(h.left),Math.round(window.innerWidth-h.right)]})()")
     rec("R18 [staging] the swipe runs edge to edge; the card at rest keeps its 14px margins", ed[0] == 0 and ed[1] == ed[2] and ed[3] == 14 and ed[4] == 14, ed)
     mid = pg.evaluate("(()=>{var g=document.querySelector('#rdf .rhcar .rhpg'),K=g.children;g.scrollLeft=(K[1].offsetLeft-K[0].offsetLeft)/2;g.dispatchEvent(new Event('scroll'));return [Math.round(g.getBoundingClientRect().height),Math.max(K[0].offsetHeight,K[1].offsetHeight),Math.min(K[0].offsetHeight,K[1].offsetHeight)]})()")
-    rec("R19 [staging] mid-swipe the height follows the finger (between the two cards, not the taller one)", mid[0] < mid[1], mid)
+    rec("R19 [staging] mid-swipe the height follows the finger (halfway between the two heights)", abs(mid[0] - (mid[1] + mid[2]) / 2) <= 1, mid)
     pg.evaluate("(()=>{var g=document.querySelector('#rdf .rhcar .rhpg'),K=g.children;g.scrollLeft=K[1].offsetLeft-K[0].offsetLeft;g.dispatchEvent(new Event('scroll'))})()"); pg.wait_for_timeout(400)
     rec("R14 [staging] after the swipe the rows follow Lenny's card height", abs(h[0] - h[1]) <= 1, h)
     rec("R6 [staging] Play on Lenny's card plays Lenny", pg.evaluate("(document.getElementById('radioAudio')||{}).src||''").endswith("lenny1.mp3") and not pg.evaluate("document.getElementById('radioAudio').paused"))
