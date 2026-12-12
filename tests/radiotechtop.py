@@ -65,7 +65,7 @@ with K.sync_playwright() as p:
     fr = pg.evaluate("(()=>{var c=document.querySelector('#rdf .rhcar'),g=c.querySelector('.rhpg');return [!!c.style.height,!g.style.height,getComputedStyle(c).overflow]})()")
     rec("R25 [staging] the outer frame carries the height; the swiping area never resizes", fr[0] and fr[1] and fr[2] == "hidden", fr)
     cl = pg.evaluate("[...document.querySelectorAll('#rdf .rhhero h1')].map(h=>[getComputedStyle(h).webkitLineClamp, Math.round(h.getBoundingClientRect().height/parseFloat(getComputedStyle(h).lineHeight))])")
-    rec("R26 [staging] top-card titles stop at 3 lines with …", cl and all(c[0] == "3" and c[1] <= 3 for c in cl), cl)
+    rec("R26 [staging] top-card titles stop at 4 lines with … (Javier 13 Dec 00:00)", cl and all(c[0] == "4" and c[1] <= 4 for c in cl), cl)
     rec("R9 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=SEED); pg.wait_for_timeout(1000)
     a = pg.evaluate(ST)
