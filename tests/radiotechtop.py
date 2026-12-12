@@ -8,6 +8,7 @@ import radiofounders_kit as K
 R = []; T0 = time.time()
 def rec(n, ok, d=""): ok = bool(ok); R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
 ST = "(()=>{var c=document.querySelector('#rdf .rhcar');return {car:!!c,heroes:c?[...c.querySelectorAll('.rhhero')].map(h=>h.dataset.show):[],off:c?[...c.querySelectorAll('.rhhero')].map(h=>h.classList.contains('off')):[],dots:c?[...c.querySelectorAll('.rhhero')].map(h=>h.querySelectorAll('.rhcover .rhdots i').length):[],rows:[...document.querySelectorAll('#rdf .rfscroll > .rhslot')].map(b=>b.dataset.show),rrow:[...document.querySelectorAll('#rdf .rhrcar .rhslot')].map(b=>b.dataset.show),font:(document.querySelector('#rdf .rhhero h1')||{}).style?getComputedStyle(document.querySelector('#rdf .rhhero h1')).fontSize:'',top:localStorage.getItem('radiotop')}})()"
+K.SHOWS["allin"]["episodes"][0]["t"] = "Anthropic Captures Washington, Regulatory Panic, Open Source Targeted, Fed Hikes, Recession Risk"
 SEED = {"sl": {"lenny": {"now": ["lenny-1", "lenny-2"], "back": [], "at": 5}}, "lists": {"now": [K.STAR[1][0], K.STAR[0][0]], "back": [], "at": 5}}
 with K.sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
@@ -63,6 +64,8 @@ with K.sync_playwright() as p:
     rec("R24 [staging] no redraw while a finger is on the top card (iPhone got stuck while playing); it redraws once the swipe settles", hold == [True, True], hold)
     fr = pg.evaluate("(()=>{var c=document.querySelector('#rdf .rhcar'),g=c.querySelector('.rhpg');return [!!c.style.height,!g.style.height,getComputedStyle(c).overflow]})()")
     rec("R25 [staging] the outer frame carries the height; the swiping area never resizes", fr[0] and fr[1] and fr[2] == "hidden", fr)
+    cl = pg.evaluate("[...document.querySelectorAll('#rdf .rhhero h1')].map(h=>[getComputedStyle(h).webkitLineClamp, Math.round(h.getBoundingClientRect().height/parseFloat(getComputedStyle(h).lineHeight))])")
+    rec("R26 [staging] top-card titles stop at 3 lines with …", cl and all(c[0] == "3" and c[1] <= 3 for c in cl), cl)
     rec("R9 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=SEED); pg.wait_for_timeout(1000)
     a = pg.evaluate(ST)
