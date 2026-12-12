@@ -91,4 +91,8 @@ _b = {"lists": {"now": ["f2"], "back": [], "at": 1}, "sl": {"lenny": {"now": ["l
 _m = state.merge(_a, _b)
 ok("S23 per-show lists merge on their own: Lenny newest (b), Rogan only in a, Kill Tony only in b; Founders' own lists apart", _m["sl"]["lenny"]["now"] == ["l3"] and _m["sl"]["rogan"]["now"] == ["r1"] and _m["sl"]["killtony"]["back"] == ["k1"] and _m["lists"]["now"] == ["f1"], _m["sl"])
 ok("S24 odd show names are dropped", state.clean({"sl": {"../x": {"now": ["a"], "back": [], "at": 1}, "Lenny": {"now": [], "back": [], "at": 1}}})["sl"] == {})
+# 12 Dec (Javier): Tech-Chill seconds (gf) survive clean() and merge (bigger wins); states without gf stay as they were
+_m = state.merge({"pts": {"m": {"2026-12-14": {"g": 60, "f": 30, "gf": 120}}}}, {"pts": {"m": {"2026-12-14": {"g": 90, "f": 10}}}})["pts"]["m"]["2026-12-14"]
+ok("TC6 merge keeps Tech-Chill (gf), bigger count wins", _m == {"g": 90, "f": 30, "gf": 120}, _m)
 print("%d of %d passed" % (sum(R), len(R))); sys.exit(0 if all(R) else 1)
+

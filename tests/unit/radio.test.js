@@ -112,7 +112,18 @@ test('U9b staging: one played episode alone in Now rolls on; a group in Now stay
 test('12 Dec (Javier): manual fresh start inside the week: only from that day counts; Monday starts at 0 again', () => {
   let s = L.rdEmpty(); s = L.rdPtsAdd(s, 'a', '2026-12-10', 'f', 6000); s = L.rdPtsAdd(s, 'a', '2026-12-12', 'g', 600); s = L.rdPtsAdd(s, 'a', '2026-12-14', 'f', 120);
   assert.equal(L.rdFireWk(s, '2026-12-12'), -80); assert.equal(L.rdFireWk(s, '2026-12-12', null, '2026-12-12'), 20);
-  assert.deepEqual(L.rdWeekMins(s, '2026-12-13', null, '2026-12-12'), { g: 10, f: 0 });
+  assert.deepEqual(L.rdWeekMins(s, '2026-12-13', null, '2026-12-12'), { g: 10, f: 0, gf: 0 }); // 12 Dec: gf (Tech-Chill) added
   assert.equal(L.rdFireWk(s, '2026-12-14', null, '2026-12-12'), -2);
   assert.equal(L.rdFireWk(s, '2026-12-12', { day: '2026-12-08', g: 0, f: 9999 }, '2026-12-12'), 20);
+});
+
+// 12 Dec (Javier): Tech-Chill (gf) earns 1 a minute; merge keeps the bigger gf per device and day
+test('TC1-5 Tech-Chill earns 1 a minute, merges and carries through the starting line', () => {
+  const st = L.rdPtsAdd(L.rdPtsAdd(L.rdPtsAdd(null, 'm', '2026-12-14', 'g', 600), 'm', '2026-12-14', 'gf', 600), 'm', '2026-12-14', 'f', 300);
+  assert.equal(L.rdFireWk(st, '2026-12-14', null, '2026-12-01'), 2 * 10 + 10 - 5);
+  assert.equal(L.rdWeekMins(st, '2026-12-14', null, '2026-12-01').gf, 10);
+  const m = L.rdMerge(st, L.rdPtsAdd(null, 'm', '2026-12-14', 'gf', 900));
+  assert.equal(m.pts.m['2026-12-14'].gf, 900); assert.equal(m.pts.m['2026-12-14'].g, 600);
+  assert.equal(L.rdFireWk(st, '2026-12-14', { day: '2026-12-14', g: 0, f: 0, gf: 600 }, '2026-12-01'), 20 - 5);
+  assert.equal(L.rdDaySecs(st, '2026-12-14').gf, 600);
 });

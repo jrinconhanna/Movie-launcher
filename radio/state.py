@@ -2,7 +2,7 @@
 # Kept on Whatbox, one file per Jellyfin user, so iPhone and Mac match and Chrissi's places stay apart from mine.
 # Shape: {"p": {episode id: {"t": seconds, "at": ms}}, "played": {episode id: {"on": true/false, "at": ms}},
 #         "lists": {"now": [episode ids], "back": [episode ids], "at": ms},   (V1.3: Now box and Backlog)
-#         "pts": {device: {"YYYY-MM-DD": {"g": seconds, "f": seconds}}},   (V1.4: listening minutes for the fire balance)
+#         "pts": {device: {"YYYY-MM-DD": {"g": seconds, "f": seconds, "gf": seconds}}},   (V1.4: listening minutes for the fire balance)
 #         "sl": {show id: {"now": [...], "back": [...], "at": ms}}}   (V2.3: each other show's Now box and Backlog; newest change per show wins)
 # pts: each device only ever adds to its own counts, so merging takes the bigger number per device and day.
 # Two devices can save in any order: for each episode the newest save (largest "at") wins; for the lists, the newest change wins.
@@ -48,9 +48,9 @@ def clean(s):
             continue
         for day, v in list(days.items())[-400:]:
             if re.match(r"^\d{4}-\d{2}-\d{2}$", str(day)) and isinstance(v, dict):
-                g, f = v.get("g", 0), v.get("f", 0)
-                if isinstance(g, (int, float)) and isinstance(f, (int, float)) and 0 <= g <= 86400 and 0 <= f <= 86400:
-                    out["pts"].setdefault(str(dev), {})[str(day)] = {"g": int(g), "f": int(f)}
+                g, f, gf = v.get("g", 0), v.get("f", 0), v.get("gf", 0)
+                if all(isinstance(x, (int, float)) and 0 <= x <= 86400 for x in (g, f, gf)):
+                    out["pts"].setdefault(str(dev), {})[str(day)] = dict({"g": int(g), "f": int(f)}, **({"gf": int(gf)} if gf else {}))  # 12 Dec: gf = Tech-Chill seconds (+1 a minute)
     return out
 
 
@@ -68,7 +68,7 @@ def merge(a, b):
         out["sl"][sid] = x if y is None or (x is not None and x["at"] >= y["at"]) else y
     for dev in set(a["pts"]) | set(b["pts"]):
         A, B = a["pts"].get(dev, {}), b["pts"].get(dev, {})
-        out["pts"][dev] = {d: {"g": max(A.get(d, {}).get("g", 0), B.get(d, {}).get("g", 0)), "f": max(A.get(d, {}).get("f", 0), B.get(d, {}).get("f", 0))} for d in set(A) | set(B)}
+        out["pts"][dev] = {d: {k: max(A.get(d, {}).get(k, 0), B.get(d, {}).get(k, 0)) for k in ("g", "f", "gf") if k != "gf" or A.get(d, {}).get(k) or B.get(d, {}).get(k)} for d in set(A) | set(B)}  # gf only when there is some
     return out
 
 
