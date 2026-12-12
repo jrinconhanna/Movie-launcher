@@ -105,6 +105,8 @@
   html.embed body { padding-left:14px; padding-right:14px; }
   html.embed .top, html.embed .pbar { padding-top:8px; margin-left:-14px; margin-right:-14px; padding-left:14px; padding-right:14px; }
 html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:none;touch-action:pan-y} /* fix 28 Nov: only up/down scrolling inside the launcher; clip (not hidden) keeps the top bars pinned */
+  /* staging 12 Dec: inside the launcher, Inspire is always dark like the launcher */
+  html.stg.embed { --bg:#0b0b0c; --surface:#1c1c1e; --fg:#f2f1ee; --muted:#9a9893; --line:#262628; --accent:#f07a3e; --accent-ink:#1a0f08; --chip:#1f1f21; --good:#5fbf86; color-scheme:dark; }
   /* staging 12 Dec: Inspire = two chips, Inspiration and Atlas Games */
   .mode { display:flex; gap:8px; margin:0 0 12px; } /* same look as the launcher's section chips (Tech · Movies · Series) */
   .mode button { flex:none; display:inline-flex; align-items:center; gap:6px; font-weight:500; font-size:13px; padding:5px 12px; border-radius:10px; background:transparent; border:1px solid var(--line); color:var(--muted); }
