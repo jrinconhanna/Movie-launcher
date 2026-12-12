@@ -74,7 +74,7 @@ with K.sync_playwright() as p:
     pg, errs = K.go(b, "?staging", seed={"lists": {"now": [K.STAR[1][0]], "back": [], "at": 5}})
     pg.evaluate("window.__H={};var o=navigator.mediaSession.setActionHandler.bind(navigator.mediaSession);navigator.mediaSession.setActionHandler=function(a,f){window.__H[a]=f;return o(a,f)};0")
     pg.evaluate("document.querySelector('#rdf .rhplay').click()"); pg.wait_for_timeout(2500)
-    lk = pg.evaluate("(async()=>{var a=document.getElementById('radioAudio');a.currentTime=40;await new Promise(r=>setTimeout(r,300));window.__H.seekbackward();await new Promise(r=>setTimeout(r,300));var b1=Math.round(a.currentTime);window.__H.seekforward();await new Promise(r=>setTimeout(r,300));a.pause();return [b1,Math.round(a.currentTime)]})()")
+    lk = pg.evaluate("(async()=>{var a=document.getElementById("radioAudio");a.pause();a.currentTime=40;await new Promise(r=>setTimeout(r,300));window.__H.seekbackward();await new Promise(r=>setTimeout(r,300));var b1=Math.round(a.currentTime);window.__H.seekforward();await new Promise(r=>setTimeout(r,300));a.pause();return [b1,Math.round(a.currentTime)]})()")
     rec("R28 [staging] lock-screen back and forward jump 10 s, like the icons (13 Dec)", lk == [30, 40], lk); pg.close()
     pg, errs = K.go(b, "", seed=SEED); pg.wait_for_timeout(1000)
     a = pg.evaluate(ST)
