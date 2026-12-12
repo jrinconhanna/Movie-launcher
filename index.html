@@ -1049,16 +1049,16 @@ html.wv36.slots .nwcar .nowc.off{box-shadow:none}.nowc .im .p2dots{left:10px;top
     var t = $('top'); t.innerHTML = ''; t.hidden = !AFTER; if (!AFTER) return;
     TOP.forEach(function (s) {
       var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', s === top ? 'true' : 'false'); b.textContent = s;
+      b.setAttribute('aria-selected', s === top && !(STAGE && inspFrame && !inspFrame.hidden) ? 'true' : 'false'); b.textContent = s;
       if (B2 && TABIC[s]) b.insertAdjacentHTML('afterbegin', '<svg class="tic" viewBox="0 0 24 24" aria-hidden="true">' + TABIC[s] + '</svg>');
-      if (s === 'Watching' && MOCK) { var cw = document.createElement('span'); cw.className = 'n'; var wn = items.filter(inWatching).length; if (P2ON && p2) { var c2 = 0; P2KV().forEach(function (k) { c2 += Math.min(P2P[k], p2.lists[k].map(p2Res).filter(Boolean).length); }); cw.textContent = c2; b.appendChild(cw); b.onclick = function () { if (NEXT && s === top) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; } top = s; render(); window.scrollTo(0, 0); }; t.appendChild(b); return; } cw.textContent = wn + '/' + LIM.watching; if (wn > LIM.watching) { cw.classList.add('over'); b.title = 'Over 5 · park or remove one to stay focused'; } b.appendChild(cw); }
+      if (s === 'Watching' && MOCK) { var cw = document.createElement('span'); cw.className = 'n'; var wn = items.filter(inWatching).length; if (P2ON && p2) { var c2 = 0; P2KV().forEach(function (k) { c2 += Math.min(P2P[k], p2.lists[k].map(p2Res).filter(Boolean).length); }); cw.textContent = c2; b.appendChild(cw); b.onclick = function () { if (STAGE && inspFrame && !inspFrame.hidden) { window.inspClose(); if (s === top) return; } if (NEXT && s === top) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; } top = s; render(); window.scrollTo(0, 0); }; t.appendChild(b); return; } cw.textContent = wn + '/' + LIM.watching; if (wn > LIM.watching) { cw.classList.add('over'); b.title = 'Over 5 · park or remove one to stay focused'; } b.appendChild(cw); }
       if (s === 'Next') { var c = document.createElement('span'); c.className = 'n'; c.textContent = P2ON && p2 ? P2K.reduce(function (a, k) { return a + p2.lists[k].length; }, 0) : next.length + parked.length; b.appendChild(c); }
-      b.onclick = function () { if (NEXT && s === top) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; } top = s; render(); window.scrollTo(0, 0); };
+      b.onclick = function () { if (STAGE && inspFrame && !inspFrame.hidden) { window.inspClose(); if (s === top) return; } if (NEXT && s === top) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; } top = s; render(); window.scrollTo(0, 0); };
       t.appendChild(b);
     });
-    if (INSP && STAGE) { var bi = document.createElement('button'); bi.type = 'button'; bi.setAttribute('role', 'tab'); bi.setAttribute('aria-selected', 'false'); bi.textContent = 'Inspire'; /* staging 12 Dec: Inspire is the 4th bottom tab; opens Inspiration + Atlas Games */
+    if (INSP && STAGE) { var bi = document.createElement('button'); bi.type = 'button'; bi.setAttribute('role', 'tab'); bi.setAttribute('aria-selected', inspFrame && !inspFrame.hidden ? 'true' : 'false'); bi.textContent = 'Inspire'; /* staging 12 Dec: Inspire is the 4th bottom tab; opens Inspiration + Atlas Games */
       if (B2) bi.insertAdjacentHTML('afterbegin', '<svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg>');
-      bi.onclick = inspOpen; t.appendChild(bi); }
+      bi.onclick = function () { if (inspFrame && !inspFrame.hidden) { try { inspFrame.firstChild.contentWindow.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} return; } inspOpen(); }; t.appendChild(bi); }
   }
   function renderTabs() {
     var t = $('tabs'); t.innerHTML = ''; t.hidden = AFTER && top !== 'Discover'; if (t.hidden) return;
@@ -1763,8 +1763,9 @@ html.wv36.slots .nwcar .nowc.off{box-shadow:none}.nowc .im .p2dots{left:10px;top
       var f = document.createElement('iframe'); f.src = 'inspiration.html?embed=1' + (STAGE ? '&staging' : '') + '&t=' + Date.now(); /* always the latest page, never a cached one */ f.title = 'Inspiration'; f.setAttribute('allow', 'fullscreen; autoplay'); f.setAttribute('allowfullscreen', '');
       f.style.cssText = 'display:block;width:1px;min-width:100%;max-width:100%;height:100%;border:0'; /* iPhone trick: frame pinned to screen width */
       inspFrame.appendChild(f); document.body.appendChild(inspFrame); }
-    inspFrame.hidden = false; document.documentElement.style.overflow = 'hidden'; try { sessionStorage.setItem('mlInsp', '1'); } catch (e) {} }
-  window.inspClose = function () { if (inspFrame) inspFrame.hidden = true; document.documentElement.style.overflow = ''; try { sessionStorage.removeItem('mlInsp'); } catch (e) {} };
+    if (STAGE) { var tb = $('top'); if (tb) tb.style.zIndex = '201'; inspFrame.style.bottom = (tb && !tb.hidden ? tb.offsetHeight : 0) + 'px'; } /* staging 12 Dec: Inspire sits above the bottom menu, which stays visible */
+    inspFrame.hidden = false; document.documentElement.style.overflow = 'hidden'; try { sessionStorage.setItem('mlInsp', '1'); } catch (e) {} if (STAGE) renderTop(); }
+  window.inspClose = function () { if (inspFrame) inspFrame.hidden = true; if (STAGE && $('top')) $('top').style.zIndex = ''; document.documentElement.style.overflow = ''; try { sessionStorage.removeItem('mlInsp'); } catch (e) {} if (STAGE) renderTop(); };
   function render() {
     if (STAGE) try { sessionStorage.setItem('mlTop', top); } catch (e) {}
     applyPins(); renderTop(); renderTabs();
