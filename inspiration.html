@@ -207,7 +207,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     $id('gback').onclick = () => { location.hash = ''; };
     $id('gv').addEventListener('timeupdate', e => { const v = e.target; if (v.duration && v.currentTime / v.duration > .9 && v.dataset.g) { gSetW(v.dataset.g, true); delete v.dataset.g; renderGames(); } }); /* watched after 90% */
     window.__gBack = () => { renderGames(); requestAnimationFrame(() => scrollTo(0, gY)); };
-    fetch('data/games.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { GAMES = d; renderGames(); window.__gRoute(); }).catch(() => {});
+    const loadG = (n = 0) => fetch('data/games.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => { GAMES = d; renderGames(); window.__gRoute(); }).catch(() => { if (n < 3) setTimeout(() => loadG(n + 1), 1500 * (n + 1)); }); loadG();
     let m0 = 'insp'; try { m0 = localStorage.getItem('insp-mode') || 'insp'; } catch {} setMode(m0); }
   let VIDEOS = [];
   const ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
@@ -318,7 +318,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   $('v').addEventListener('ended', () => { setWatched(cur.id, true); paintW(); });
 
   function route() {
-    if (window.__gRoute && window.__gRoute()) return; /* 12 Dec: Atlas Games player */
+    try { if (window.__gRoute && window.__gRoute()) return; } catch (e) {} /* 12 Dec: Atlas Games player; a games problem never blocks Inspiration */
     if (window.__gBack && document.documentElement.classList.contains('games') && !/v=/.test(location.hash)) { $('player').hidden = true; $('list').hidden = false; window.__gBack(); return; }
     const id = (location.hash.match(/v=([\w-]+)/) || [])[1];
     cur = VIDEOS.find(x => x.id === id) || null;
@@ -330,7 +330,9 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     v.play().catch(() => {});
   }
   addEventListener('hashchange', route);
-  fetch('data/inspiration.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { VIDEOS = d; route(); });
+  const loadInsp = (n = 0) => fetch('data/inspiration.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => { VIDEOS = d; route(); })
+    .catch(() => { if (n < 3) setTimeout(() => loadInsp(n + 1), 1500 * (n + 1)); else $('items').innerHTML = '<div class="empty">Couldn\u2019t load the videos. Pull down to reload.</div>'; }); /* 12 Dec: retry, e.g. while GitHub is publishing */
+  loadInsp();
 </script>
 </body>
 </html>
