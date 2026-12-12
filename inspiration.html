@@ -115,6 +115,10 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   .mode button:not(.on) .em { filter:grayscale(.85); opacity:.5; }
   .mode button .n { color:var(--muted); font-size:12px; }
   .mode button:not(.on) .n { display:none; }
+  html.stg #seg { display:none; }
+  html.stg .chip { font:500 13px var(--font); padding:6px 12px; background:var(--surface); } /* like the launcher's second chip row */
+  html.stg .chip.on { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+  html.stg .chips .sep { flex:0 0 1px; background:var(--line); margin:5px 2px; }
   html.stg .hrow { margin:6px 0 12px; } html.stg .hrow .mode { margin:0; }
   .games .soon { color:var(--muted); text-align:center; padding:40px 12px; font-size:16px; }
   html.games #seg, html.games #chips, html.games #wf, html.games #fbr, html.games #fmr, html.games #items, html.games #rnd, html.games #chg, html.games #count { display:none !important; }
@@ -162,6 +166,9 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   if (STG) { document.documentElement.classList.add('stg'); $id('close').hidden = true; /* the bottom menu replaces the ‹ */ { const hr = document.querySelector('.hrow'); hr.querySelector('h1').hidden = true; hr.insertBefore($id('mode'), $id('rnd')); } /* no title: the 2 chips sit at the top, the 🎲 on their right */ $id('ttl').textContent = 'Inspire'; const md = $id('mode'); md.hidden = false;
     const setMode = m => { document.documentElement.classList.toggle('games', m === 'games'); $id('games').hidden = m !== 'games'; md.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); try { localStorage.setItem('insp-mode', m); } catch {} };
     md.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { setMode(b.dataset.m); scrollTo(0, 0); } });
+    $id('chips').addEventListener('click', e => { const seg = p => $id('seg').querySelector(`[data-p="${p}"]`).click();
+      if (e.target.closest('[data-shared]')) { seg(parent === 'Shared' ? 'Discover' : 'Shared'); return; }
+      if (e.target.closest('[data-p2]') && parent === 'Shared') seg('Discover'); });
     let m0 = 'insp'; try { m0 = localStorage.getItem('insp-mode') || 'insp'; } catch {} setMode(m0); }
   let VIDEOS = [];
   const ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
@@ -225,7 +232,8 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   function renderList() {
     document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.p === parent));
     $('chips').hidden = parent === 'Shared';
-    $('chips').innerHTML = PEOPLE.map(p => `<button class="chip ${p[0] === person ? 'on' : ''}" data-p2="${p[0]}">${p[1]}</button>`).join('');
+    $('chips').innerHTML = PEOPLE.map(p => `<button class="chip ${p[0] === person && !(STG && parent === 'Shared') ? 'on' : ''}" data-p2="${p[0]}">${p[1]}</button>`).join('');
+    if (STG) { $('chips').hidden = false; $('chips').insertAdjacentHTML('beforeend', `<span class="sep"></span><button class="chip ${parent === 'Shared' ? 'on' : ''}" data-shared>↗ Shared</button>`); } /* staging 12 Dec: Shared is a chip, not a big switch */
     $('wf').hidden = true;
     const showT = parent !== 'Shared' && (person === 'atlas' || person === 'chrissi');
     $('fbr').hidden = !showT; $('fmr').hidden = !showT || beh === 'all';
@@ -234,7 +242,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
       ['fb','fm'].forEach(r => { const on = $(r).querySelector('.chip.on'); if (on && !$(r + 'r').hidden) on.scrollIntoView({ block:'nearest', inline:'nearest' }); });
     $('wf').innerHTML = SUBS.map(c => `<button class="${c[0] === sub ? 'on' : ''}" data-sub="${c[0]}">${c[1]}</button>`).join('');
     const list = visible(), sm = sharedMap(), isShared = parent === 'Shared';
-    $('count').textContent = '(' + list.length + ')'; { const ni = $('ninsp'); if (ni) ni.textContent = list.length; }
+    $('count').textContent = '(' + list.length + ')'; { const ni = $('ninsp'); if (ni && parent !== 'Shared') ni.textContent = list.length; }
     $('rnd').hidden = isShared;
     $('items').innerHTML = list.length ? list.map(x => `
       <div class="item ${!isShared && isDim(x.id) ? 'dim' : ''}" data-id="${x.id}">
