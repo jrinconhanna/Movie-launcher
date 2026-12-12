@@ -29,7 +29,7 @@ with sync_playwright() as p:
             pg.goto(f"http://127.0.0.1:{K.P}/index.html{q}"); pg.wait_for_timeout(2500)
             pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1800)
         a = pg.evaluate(H); pg.evaluate("document.querySelector('#rdf .rfscroll').scrollTop=300"); pg.wait_for_timeout(400); s = pg.evaluate(H)
-        rec(f"S1 [{lab}] Radio: the header starts at the very top (covers the status bar), at rest and scrolled", a["top"] == 0 and s["top"] == 0 and s["st"] > 100, [a, s])
+        rec(f"S1 [{lab}] Radio: the header starts at the very top (covers the status bar), at rest and scrolled", a["top"] == 0 and s["top"] == 0 and s["st"] > 40, [a, s])  # 13 Dec: staging home is shorter (Tech-Chill rows hidden without their lists), so it scrolls less
         rec(f"S2 [{lab}] Radio: NOW LISTENING sits below the status bar ({SAT}+10px), the same at rest and scrolled", a["text"] == SAT + 10 and s["text"] == SAT + 10, [a, s])
         pg.evaluate("document.querySelector('#rdf .rfscroll').scrollTop=0"); pg.wait_for_timeout(300)
         hm = pg.evaluate("(()=>{var h=document.querySelector('#rdf .rhhdr'),b=h.querySelector('.rhtv').getBoundingClientRect();return [Math.round(b.top),Math.round(b.bottom),Math.round(h.getBoundingClientRect().bottom),Math.round(document.querySelector('#rdf .rhhero').getBoundingClientRect().top)]})()")
