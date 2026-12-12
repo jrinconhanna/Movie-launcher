@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import radiofounders_kit as K
 R = []; T0 = time.time()
 def rec(n, ok, d=""): ok = bool(ok); R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
-ST = "(()=>{var c=document.querySelector('#rdf .rhcar');return {car:!!c,heroes:c?[...c.querySelectorAll('.rhhero')].map(h=>h.dataset.show):[],off:c?[...c.querySelectorAll('.rhhero')].map(h=>h.classList.contains('off')):[],dots:c?[...c.querySelectorAll('.rhhero')].map(h=>h.querySelectorAll('.rhcover .rhdots i').length):[],rows:[...document.querySelectorAll('#rdf .rfscroll > .rhslot')].map(b=>b.dataset.show),rrow:[...document.querySelectorAll('#rdf .rhrcar .rhslot')].map(b=>b.dataset.show),font:(document.querySelector('#rdf .rhhero h1')||{}).style?getComputedStyle(document.querySelector('#rdf .rhhero h1')).fontSize:'',top:localStorage.getItem('radiotop')}})()"
+ST = "(()=>{var c=document.querySelector('#rdf .rhcar');return {car:!!c,heroes:c?[...c.querySelectorAll('.rhhero')].map(h=>h.dataset.show):[],off:c?[...c.querySelectorAll('.rhhero')].map(h=>h.classList.contains('off')):[],dots:c?[...c.querySelectorAll('.rhhero')].map(h=>(h.querySelector('.rhhc')||{className:''}).className):[],rows:[...document.querySelectorAll('#rdf .rfscroll > .rhslot')].map(b=>b.dataset.show),rrow:[...document.querySelectorAll('#rdf .rhrcar .rhslot')].map(b=>b.dataset.show),font:(document.querySelector('#rdf .rhhero h1')||{}).style?getComputedStyle(document.querySelector('#rdf .rhhero h1')).fontSize:'',top:localStorage.getItem('radiotop')}})()"
 K.SHOWS["allin"]["episodes"][0]["t"] = "Anthropic Captures Washington, Regulatory Panic, Open Source Targeted, Fed Hikes, Recession Risk"
 SEED = {"sl": {"lenny": {"now": ["lenny-1", "lenny-2"], "back": [], "at": 5}}, "lists": {"now": [K.STAR[1][0], K.STAR[0][0]], "back": [], "at": 5}}
 with K.sync_playwright() as p:
@@ -19,7 +19,7 @@ with K.sync_playwright() as p:
     pg, errs = K.go(b, "?staging", seed=SEED); pg.wait_for_timeout(1000)
     a = pg.evaluate(ST)
     rec("R1 [staging] Founders and Lenny share the top card, Founders first", a["car"] and a["heroes"] == ["founders", "lenny"], a)
-    rec("R2 [staging] two dots on each cover; the second card has no white outline", a["dots"] == [2, 2] and a["off"] == [False, True], a)
+    rec("R2 [staging] a soft half circle after each label (left half on the first show, right on the second, mockup v1.12); the second card has no white outline", a["dots"] == ["rhhc l", "rhhc r"] and a["off"] == [False, True], a)
     rec("R3 [staging] Lenny leaves the rows; below: one Tech-Chill swipe row (Business Wars, All-In), then one Chill swipe row (Rogan, Kill Tony)", a["rows"] == [] and a["rrow"] == ["businesswars", "allin", "rogan", "killtony"], a)
     bw = pg.evaluate("document.querySelector('#rdf .rhslot[data-show=businesswars]').textContent")
     rec("R21 [staging] the Business Wars row says TECH-CHILL · BUSINESS WARS with its newest episode", "TECH-CHILL · BUSINESS WARS" in bw and "Business Wars episode 3" in bw, bw)
