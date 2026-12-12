@@ -684,9 +684,9 @@ html.wv36.slots .nwcar .nowc.off{box-shadow:none}.nowc .im .p2dots{left:10px;top
   var rdLastT = null, rdAcc = 0;
   function rdNight() { var h; try { h = +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hour12: false }); } catch (e) { h = new Date().getHours(); } if (window.__fakeHour != null) h = window.__fakeHour; return h >= 23 || h < 8; }
   function rdZero() { var z = null; try { z = JSON.parse(localStorage.getItem('firezero') || 'null'); } catch (e) {} if (!z) { z = FL.rdDaySecs(rdSt, rdToday()); try { localStorage.setItem('firezero', JSON.stringify(z)); } catch (e) {} } return z; } /* 8 Dec 13:30: this device's starting line, set once */
-  var RR12 = false; /* 12 Dec 01:2x (Javier): 🔥 and minutes fresh from 12 Dec until Monday's own reset; staging until the go */
+  var RR12 = true; /* live 12 Dec 01:3x on Javier's go. 12 Dec 01:2x (Javier): 🔥 and minutes fresh from 12 Dec until Monday's own reset; staging until the go */
   function rdFrom() { return (STAGE || RR12) ? '2026-12-12' : null; }
-  var RL40 = false; /* 12 Dec (Javier): Radio lock: at 🔥 −40 fun (Chill, Sleep) pauses and can't start until 🔥 is back to 0; Tech still plays. Staging until the go */
+  var RL40 = true; /* live 12 Dec 01:3x on Javier's go. 12 Dec (Javier): Radio lock: at 🔥 −40 fun (Chill, Sleep) pauses and can't start until 🔥 is back to 0; Tech still plays. Staging until the go */
   var rlOn = false; try { rlOn = localStorage.getItem('rdlock') === '1'; } catch (e) {}
   var RLMSG = 'Locked at 🔥 −40: listen to Tech to get back to 0';
   function rlFun(ep) { return !!ep && (ep._slot === 'Chill' || ep._slot === 'Sleep'); }
