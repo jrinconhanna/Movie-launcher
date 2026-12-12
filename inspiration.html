@@ -115,6 +115,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   .mode button:not(.on) .em { filter:grayscale(.85); opacity:.5; }
   .mode button .n { color:var(--muted); font-size:12px; }
   .mode button:not(.on) .n { display:none; }
+  html.stg .hrow { margin:6px 0 12px; } html.stg .hrow .mode { margin:0; }
   .games .soon { color:var(--muted); text-align:center; padding:40px 12px; font-size:16px; }
   html.games #seg, html.games #chips, html.games #wf, html.games #fbr, html.games #fmr, html.games #items, html.games #rnd, html.games #chg, html.games #count { display:none !important; }
   html.stg #count { display:none; }
@@ -158,7 +159,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   if (EMBED) { const c = document.getElementById("close"); c.hidden = false; c.onclick = () => { try { window.parent.inspClose(); } catch (e) { location.href = "./"; } }; }
   function $id(i){return document.getElementById(i);}
   const STG = /[?&]staging\b/.test(location.search); /* staging 12 Dec: Inspire tab with 2 chips */
-  if (STG) { document.documentElement.classList.add('stg'); $id('close').hidden = true; /* the bottom menu replaces the ‹ */ $id('ttl').textContent = 'Inspire'; const md = $id('mode'); md.hidden = false;
+  if (STG) { document.documentElement.classList.add('stg'); $id('close').hidden = true; /* the bottom menu replaces the ‹ */ { const hr = document.querySelector('.hrow'); hr.querySelector('h1').hidden = true; hr.insertBefore($id('mode'), $id('rnd')); } /* no title: the 2 chips sit at the top, the 🎲 on their right */ $id('ttl').textContent = 'Inspire'; const md = $id('mode'); md.hidden = false;
     const setMode = m => { document.documentElement.classList.toggle('games', m === 'games'); $id('games').hidden = m !== 'games'; md.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); try { localStorage.setItem('insp-mode', m); } catch {} };
     md.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { setMode(b.dataset.m); scrollTo(0, 0); } });
     let m0 = 'insp'; try { m0 = localStorage.getItem('insp-mode') || 'insp'; } catch {} setMode(m0); }
