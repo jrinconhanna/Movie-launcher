@@ -44,7 +44,7 @@ def state_route(r):
     if q.headers.get("x-emby-token") != "tok-J": return r.fulfill(status=401, body="{}")
     if q.method == "PUT": ST["puts"].append(json.loads(q.post_data)); ST["s"] = RS.merge(ST["s"], json.loads(q.post_data))
     r.fulfill(status=200, content_type="application/json", body=json.dumps(ST["s"]))
-def go(b, q="?staging", seed=None, fresh=False):
+def go(b, q="?staging", seed=None, fresh=False, top=None):
     if seed is not None: ST["s"] = RS.merge(RS.empty(), seed)
     else: ST["s"] = RS.empty()
     pg = b.new_page(viewport={"width": 390, "height": 844}, has_touch=True); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -55,6 +55,7 @@ def go(b, q="?staging", seed=None, fresh=False):
     pg.route("**/www.youtube.com/iframe_api*", lambda r: r.fulfill(status=200, content_type="text/javascript", body=YTAPI))
     pg.route("**/audio.test/**", audio_route); pg.route("**/img.test/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
     if fresh: pg.add_init_script("if(!sessionStorage.getItem('fr')){localStorage.removeItem('radiost');localStorage.removeItem('radiodirty');sessionStorage.setItem('fr','1')}")
+    if top: pg.add_init_script("localStorage.setItem('radiotop', JSON.stringify(%r))" % top)  # 13 Dec: which show is on the top card
     pg.add_init_script("localStorage.setItem('ff-profile','javier');localStorage.setItem('jf_s', JSON.stringify({srv:'https://jellyfin.test',token:'tok-J',name:'javier'}));")
     pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(2500)
     pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1800); return pg, errs
