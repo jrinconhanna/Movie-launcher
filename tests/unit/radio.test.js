@@ -108,3 +108,11 @@ test('U9b staging: one played episode alone in Now rolls on; a group in Now stay
   assert.equal(L.rdRoll1({ now: ['x'], back: ['b'], at: 0 }, pl, 5), null);
   assert.equal(L.rdRoll1({ now: [], back: ['b'], at: 0 }, pl, 5), null);
 });
+
+test('12 Dec (Javier): manual fresh start inside the week: only from that day counts; Monday starts at 0 again', () => {
+  let s = L.rdEmpty(); s = L.rdPtsAdd(s, 'a', '2026-12-10', 'f', 6000); s = L.rdPtsAdd(s, 'a', '2026-12-12', 'g', 600); s = L.rdPtsAdd(s, 'a', '2026-12-14', 'f', 120);
+  assert.equal(L.rdFireWk(s, '2026-12-12'), -80); assert.equal(L.rdFireWk(s, '2026-12-12', null, '2026-12-12'), 20);
+  assert.deepEqual(L.rdWeekMins(s, '2026-12-13', null, '2026-12-12'), { g: 10, f: 0 });
+  assert.equal(L.rdFireWk(s, '2026-12-14', null, '2026-12-12'), -2);
+  assert.equal(L.rdFireWk(s, '2026-12-12', { day: '2026-12-08', g: 0, f: 9999 }, '2026-12-12'), 20);
+});
