@@ -108,16 +108,17 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   /* staging 12 Dec: inside the launcher, Inspire is always dark like the launcher */
   html.stg.embed { --bg:#0b0b0c; --surface:#1c1c1e; --fg:#f2f1ee; --muted:#9a9893; --line:#262628; --accent:#f07a3e; --accent-ink:#1a0f08; --chip:#1f1f21; --good:#5fbf86; color-scheme:dark; }
   /* staging 12 Dec: Inspire = two chips, Inspiration and Atlas Games */
-  .mode { display:flex; gap:8px; margin:0 0 12px; } /* same look as the launcher's section chips (Tech · Movies · Series) */
-  .mode button { flex:none; display:inline-flex; align-items:center; gap:6px; font-weight:500; font-size:13px; padding:5px 12px; border-radius:10px; background:transparent; border:1px solid var(--line); color:var(--muted); }
+  .mode { display:flex; gap:6px; margin:0 0 12px; } /* same look as the launcher's section chips (Tech · Movies · Series) */
+  .mode button { flex:none; display:inline-flex; align-items:center; gap:6px; font:500 13px/normal var(--font); padding:5px 12px; border-radius:8px; background:transparent; border:1px solid var(--chip); color:var(--muted); }
   .mode button.on { background:var(--chip); color:var(--fg); }
-  .mode button .em { font-size:14px; }
+  .mode button .em { font-size:13px; }
   .mode button:not(.on) .em { filter:grayscale(.85); opacity:.5; }
   .mode button .n { color:var(--muted); font-size:12px; }
   .mode button:not(.on) .n { display:none; }
   html.stg #seg { display:none; }
   html.stg .chip { font:500 13px var(--font); padding:6px 12px; background:var(--surface); } /* like the launcher's second chip row */
   html.stg .chip.on { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+  html.stg .chips { gap:6px; }
   html.stg .chips .sep { flex:0 0 1px; background:var(--line); margin:5px 2px; }
   html.stg .hrow { margin:6px 0 12px; } html.stg .hrow .mode { margin:0; }
   .games .soon { color:var(--muted); text-align:center; padding:40px 12px; font-size:16px; }
