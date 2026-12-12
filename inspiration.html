@@ -121,7 +121,15 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   html.stg .chips { gap:6px; }
   html.stg .chips .sep { flex:0 0 1px; background:var(--line); margin:5px 2px; }
   html.stg .hrow { margin:6px 0 8px; } html.stg .dice { font-size:15px; padding:3px 9px; border-radius:8px; } /* a chip-sized 🎲, so the rows sit as close as in the launcher */ html.stg .hrow .mode { margin:0; }
-  .games .soon { color:var(--muted); text-align:center; padding:40px 12px; font-size:16px; }
+  /* 12 Dec: Atlas Games list */
+  .gsec { display:flex; align-items:baseline; gap:8px; margin:18px 0 2px; font-weight:700; font-size:15px; }
+  .gsec .n { color:var(--muted); font-weight:500; font-size:13px; }
+  .gsec:first-child { margin-top:6px; }
+  .th.noimg { display:flex; align-items:center; justify-content:center; font-size:34px; background:linear-gradient(135deg,#1d3b2a,#0f1f17); }
+  .th.noimg img { display:none; }
+  .nextb { position:absolute; left:8px; top:8px; background:var(--accent); color:var(--accent-ink); font-size:12px; font-weight:700; padding:2px 8px; border-radius:7px; }
+  .gplayer .ppl { color:var(--muted); }
+  .gstage { aspect-ratio:16/9; }
   html.games #seg, html.games #chips, html.games #wf, html.games #fbr, html.games #fmr, html.games #items, html.games #rnd, html.games #chg, html.games #count { display:none !important; }
   html.stg #count { display:none; }
 </style>
@@ -131,7 +139,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   <section id="list">
     <div class="top">
     <div class="hrow"><h1><button class="close" id="close" aria-label="Back to the launcher" hidden>‹</button><span id="ttl">Inspiration</span> <span class="count" id="count"></span></h1><button id="rnd" class="dice" aria-label="Random video">🎲</button></div>
-    <div class="mode" id="mode" hidden><button data-m="insp"><span class="em">✨</span>Inspiration <span class="n" id="ninsp"></span></button><button data-m="games"><span class="em">🎾</span>Atlas Games</button></div>
+    <div class="mode" id="mode" hidden><button data-m="insp"><span class="em">✨</span>Inspiration <span class="n" id="ninsp"></span></button><button data-m="games"><span class="em">🎾</span>Atlas Games <span class="n" id="ngames"></span></button></div>
     <div class="seg" id="seg"><button data-p="Discover">Discover</button><button data-p="Shared">Shared</button></div>
     <div class="chips" id="chips"></div>
     <div class="wf" id="wf"></div>
@@ -139,8 +147,14 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     <div class="trow" id="fmr" hidden><span class="rlab">Moment</span><div class="chips tagrow" id="fm"></div></div>
     </div>
     <div id="items"></div>
-    <div id="games" class="games" hidden><p class="soon">🎾 Atlas Games is coming next: 27 tennis clips, Zverev first.</p></div>
+    <div id="games" class="games" hidden></div>
     <button class="link" id="chg">Change Chrissi's number</button>
+  </section>
+  <section id="gplay" hidden>
+    <div class="pbar"><button class="back" id="gback">‹ Back</button></div>
+    <div class="stage gstage"><video id="gv" playsinline controls preload="metadata"></video></div>
+    <div class="p-ttl" id="gt"></div>
+    <div class="p-tag" id="gpl"></div>
   </section>
   <section id="player" hidden>
     <div class="pbar"><button class="back" id="back">‹ Back</button></div>
@@ -170,6 +184,30 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     $id('chips').addEventListener('click', e => { const seg = p => $id('seg').querySelector(`[data-p="${p}"]`).click();
       if (e.target.closest('[data-shared]')) { seg(parent === 'Shared' ? 'Discover' : 'Shared'); return; }
       if (e.target.closest('[data-p2]') && parent === 'Shared') seg('Discover'); });
+    let GAMES = [], gY = 0;
+    const gKey = id => 'games-w-' + id;
+    const gW = g => { try { const v = localStorage.getItem(gKey(g.id)); return v === null ? !!g.seen : v === '1'; } catch { return !!g.seen; } };
+    const gSetW = (id, on) => { try { localStorage.setItem(gKey(id), on ? '1' : '0'); } catch {} };
+    const gOrder = () => { const by = {}; GAMES.forEach(g => (by[g.player] = by[g.player] || []).push(g));
+      return Object.keys(by).sort((a, b) => (a === 'Alexander Zverev' ? -1 : b === 'Alexander Zverev' ? 1 : a === 'Classics' ? 1 : b === 'Classics' ? -1 : by[b].length - by[a].length)).map(p => [p, by[p]]); };
+    const renderGames = () => { const secs = gOrder(), next = secs.flatMap(x => x[1]).find(g => !gW(g));
+      const left = GAMES.filter(g => !gW(g)).length; $id('ngames').textContent = left;
+      $id('games').innerHTML = secs.map(([p, gs]) => `<div class="gsec">${p === 'Classics' ? '🏆' : '🎾'} ${esc(p)} <span class="n">${gs.filter(g => !gW(g)).length} to watch</span></div>` + gs.map(g => `
+        <div class="item ${gW(g) ? 'dim' : ''}" data-g="${g.id}">
+          <div class="th"><img src="covers/games/${g.id}.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.parentNode.insertAdjacentText('afterbegin','🎾')">
+            ${g === next ? '<span class="nextb">▶ Next</span>' : gW(g) ? '<span class="dots"><span>✓</span></span>' : ''}<span class="badge">${mmss(g.dur)}</span></div>
+          <div class="info"><div class="ttl">${esc(g.title)}</div></div>
+        </div>`).join('')).join(''); };
+    window.__gRoute = () => { const id = (location.hash.match(/g=([\w-]+)/) || [])[1], g = GAMES.find(x => x.id === id), v = $id('gv');
+      if (!g) { if (!$id('gplay').hidden) { v.pause(); v.removeAttribute('src'); v.load(); $id('gplay').hidden = true; } return false; }
+      $id('gt').textContent = g.title; $id('gpl').textContent = g.player === 'Classics' ? '🏆 Classic' : '🎾 ' + g.player;
+      v.poster = `covers/games/${g.id}.jpg`; v.src = g.link + '&raw=1'; v.dataset.g = g.id;
+      $id('list').hidden = true; $id('player').hidden = true; $id('gplay').hidden = false; scrollTo(0, 0); v.play().catch(() => {}); return true; };
+    $id('games').addEventListener('click', e => { const it = e.target.closest('[data-g]'); if (it) { gY = scrollY; location.hash = 'g=' + it.dataset.g; } });
+    $id('gback').onclick = () => { location.hash = ''; };
+    $id('gv').addEventListener('timeupdate', e => { const v = e.target; if (v.duration && v.currentTime / v.duration > .9 && v.dataset.g) { gSetW(v.dataset.g, true); delete v.dataset.g; renderGames(); } }); /* watched after 90% */
+    window.__gBack = () => { renderGames(); requestAnimationFrame(() => scrollTo(0, gY)); };
+    fetch('data/games.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { GAMES = d; renderGames(); window.__gRoute(); }).catch(() => {});
     let m0 = 'insp'; try { m0 = localStorage.getItem('insp-mode') || 'insp'; } catch {} setMode(m0); }
   let VIDEOS = [];
   const ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
@@ -280,6 +318,8 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   $('v').addEventListener('ended', () => { setWatched(cur.id, true); paintW(); });
 
   function route() {
+    if (window.__gRoute && window.__gRoute()) return; /* 12 Dec: Atlas Games player */
+    if (window.__gBack && document.documentElement.classList.contains('games') && !/v=/.test(location.hash)) { $('player').hidden = true; $('list').hidden = false; window.__gBack(); return; }
     const id = (location.hash.match(/v=([\w-]+)/) || [])[1];
     cur = VIDEOS.find(x => x.id === id) || null;
     const v = $('v');
