@@ -41,6 +41,7 @@ with K.sync_playwright() as p:
     rec("R8 [staging] Rogan on top: no swipe on top; Tech is one swipeable row (Founders, Lenny) with dots", not a["car"] and a["rrow"] == ["founders", "lenny"] and pg.evaluate("document.querySelectorAll('#rdf .rhrcar .rhdots').length") == 2 and a["rows"] == ["killtony"], a)
     pg.evaluate("document.getElementById('radioAudio').pause()")
     pg.keyboard.press("ArrowRight")
+    rec("R17 [staging] no bounce past the first or last card (overscroll-behavior-x: none)", pg.evaluate("[...document.querySelectorAll('#rdf .rhpg')].every(g=>getComputedStyle(g).overscrollBehaviorX==='none')"))
     rec("R9 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=SEED); pg.wait_for_timeout(1000)
     a = pg.evaluate(ST)
