@@ -1,0 +1,38 @@
+# layer: e2e
+# Radio +2 piece 1 (staging 12 Dec, Javier, mockup "Radio Tech on top" v1): Founders and Lenny share the top card,
+# swipe sideways with dots on the cover (like Series on top in Watching); the card you're not on has no white outline;
+# the shown card becomes the top (Play plays it, remembered); off the top, Tech is one swipeable row. Live unchanged.
+import os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import radiofounders_kit as K
+R = []; T0 = time.time()
+def rec(n, ok, d=""): ok = bool(ok); R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
+ST = "(()=>{var c=document.querySelector('#rdf .rhcar');return {car:!!c,heroes:c?[...c.querySelectorAll('.rhhero')].map(h=>h.dataset.show):[],off:c?[...c.querySelectorAll('.rhhero')].map(h=>h.classList.contains('off')):[],dots:c?[...c.querySelectorAll('.rhhero')].map(h=>h.querySelectorAll('.rhcover .rhdots i').length):[],rows:[...document.querySelectorAll('#rdf .rfscroll > .rhslot')].map(b=>b.dataset.show),rrow:[...document.querySelectorAll('#rdf .rhrcar .rhslot')].map(b=>b.dataset.show),font:(document.querySelector('#rdf .rhhero h1')||{}).style?getComputedStyle(document.querySelector('#rdf .rhhero h1')).fontSize:'',top:localStorage.getItem('radiotop')}})()"
+SEED = {"sl": {"lenny": {"now": ["lenny-1", "lenny-2"], "back": [], "at": 5}}, "lists": {"now": [K.STAR[1][0], K.STAR[0][0]], "back": [], "at": 5}}
+with K.sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
+    pg, errs = K.go(b, "?staging", seed=SEED); pg.wait_for_timeout(1000)
+    a = pg.evaluate(ST)
+    rec("R1 [staging] Founders and Lenny share the top card, Founders first", a["car"] and a["heroes"] == ["founders", "lenny"], a)
+    rec("R2 [staging] two dots on each cover; the second card has no white outline", a["dots"] == [2, 2] and a["off"] == [False, True], a)
+    rec("R3 [staging] Lenny leaves the rows: Rogan and Kill Tony below", a["rows"] == ["rogan", "killtony"] and not a["rrow"], a)
+    rec("R4 [staging] same title size as the live top card (22px)", a["font"] == "22px", a["font"])
+    pg.evaluate("(()=>{var g=document.querySelector('#rdf .rhpg');g.scrollLeft=g.clientWidth;g.dispatchEvent(new Event('scroll'))})()"); pg.wait_for_timeout(500)
+    a = pg.evaluate(ST)
+    rec("R5 [staging] swiping to Lenny: Lenny is the top (remembered), outline and dot move", a["top"] == "\"lenny\"" and a["off"] == [True, False], a)
+    pg.evaluate("document.querySelectorAll('#rdf .rhcar .rhhero')[1].querySelector('.rhplay').click()"); pg.wait_for_timeout(2500)
+    rec("R6 [staging] Play on Lenny's card plays Lenny", pg.evaluate("(document.getElementById('radioAudio')||{}).src||''").endswith("lenny1.mp3") and not pg.evaluate("document.getElementById('radioAudio').paused"))
+    a = pg.evaluate(ST)
+    rec("R7 [staging] after the redraw Lenny is the first card, Founders second", a["heroes"] == ["lenny", "founders"], a)
+    pg.evaluate("document.getElementById('radioAudio').pause()")
+    pg.evaluate("document.querySelector('#rdf .rhslot[data-show=rogan] .rhsp').click()"); pg.wait_for_timeout(2500)
+    a = pg.evaluate(ST)
+    rec("R8 [staging] Rogan on top: no swipe on top; Tech is one swipeable row (Founders, Lenny) with dots", not a["car"] and a["rrow"] == ["founders", "lenny"] and pg.evaluate("document.querySelectorAll('#rdf .rhrcar .rhdots').length") == 2 and a["rows"] == ["killtony"], a)
+    pg.evaluate("document.getElementById('radioAudio').pause()")
+    pg.keyboard.press("ArrowRight")
+    rec("R9 [staging] no page errors", not errs, errs); pg.close()
+    pg, errs = K.go(b, "", seed=SEED); pg.wait_for_timeout(1000)
+    a = pg.evaluate(ST)
+    rec("R10 [live] unchanged: no swipe, Lenny is its own card", not a["car"] and a["rows"] == ["lenny", "rogan", "killtony"] and not a["rrow"], a)
+    rec("R11 [live] no page errors", not errs, errs); pg.close()
+print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)
