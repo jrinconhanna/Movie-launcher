@@ -17,7 +17,7 @@ SEED = None
 # V2.2: one fake list per show (Lenny, Rogan, Kill Tony), newest first
 SHOWS = {sid: {"id": sid, "show": nm, "slot": sl, "cover": "https://img.test/%s.jpg" % sid, "count": 3, "episodes": [
     {"id": "%s-%d" % (sid, i), "t": "%s episode %d" % (nm, 3 - i), "d": "2026-12-0%d" % (6 - i), "len": 3600 + 600 * i, "desc": "", "mp3": "https://audio.test/%s%d.mp3" % (sid, i)} for i in range(3)]}
-    for sid, nm, sl in (("lenny", "Lenny's Podcast", "Tech"), ("rogan", "The Joe Rogan Experience", "Chill"), ("killtony", "Kill Tony", "Sleep"), ("businesswars", "Business Wars", "Tech-Chill"))}
+    for sid, nm, sl in (("lenny", "Lenny's Podcast", "Tech"), ("rogan", "The Joe Rogan Experience", "Chill"), ("killtony", "Kill Tony", "Sleep"), ("businesswars", "Business Wars", "Tech-Chill"), ("allin", "All-In", "Tech-Chill"))}
 YT = {"lennyyt": {"show": "lenny", "videos": {"lenny-0": {"v": "vidL0", "d": 3600}, "lenny-1": {"v": "vidL1", "d": 4200}}},  # V3.1: Lenny's videos
       "killtonyytnext": {"show": "killtony", "videos": {"killtony-0": {"v": "vidK0", "d": 3600}}},  # 8 Dec: a list on staging only (ytnext)
       "roganytnext": {"show": "rogan", "videos": {"rogan-0": {"v": "vidR0", "d": 40}}},

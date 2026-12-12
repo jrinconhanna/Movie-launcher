@@ -12,7 +12,7 @@ X = b"""<?xml version="1.0"?><rss xmlns:itunes="http://www.itunes.com/dtds/podca
 <item><title>KILL TONY #776</title><guid>k2</guid><pubDate>Tue, 14 Jul 2026 10:00:00 GMT</pubDate><itunes:duration>6480</itunes:duration><enclosure url="https://a/776.mp3"/></item>
 <item><title>KILL TONY #777</title><guid>k3</guid><pubDate>Tue, 21 Jul 2026 10:00:00 GMT</pubDate><itunes:duration>1:50:00</itunes:duration><enclosure url="https://a/777.mp3"/></item>
 </channel></rss>"""
-ok("S1 three shows, one per slot: Lenny Tech, Rogan Chill, Kill Tony Sleep", {k: v[1] for k, v in shows.SHOWS.items()} == {"lenny": "Tech", "rogan": "Chill", "killtony": "Sleep"})
+ok("S1 shows and slots: Lenny Tech, Rogan Chill, Kill Tony Sleep, Business Wars and All-In Tech-Chill (12 Dec)", {k: v[1] for k, v in shows.SHOWS.items()} == {"lenny": "Tech", "rogan": "Chill", "killtony": "Sleep", "businesswars": "Tech-Chill", "allin": "Tech-Chill"})
 o = shows.build("killtony", X, now="2026-12-07T12:00:00Z")
 ok("S2 a show's list: name, slot, cover, count, newest first", o["show"] == "Kill Tony" and o["slot"] == "Sleep" and o["cover"] == "https://img/kt.jpg" and o["count"] == 2 and o["episodes"][0]["id"] == "k3", {k: o[k] for k in ("show", "slot", "cover", "count")})
 ok("S3 lengths read the same way as Founders (6480 s, 1:50:00)", [e["len"] for e in o["episodes"]] == [6600, 6480])
