@@ -483,7 +483,7 @@ html.wv36.slots .nwcar .nowc.off{box-shadow:none}.nowc .im .p2dots{left:10px;top
   var learn = [], learnDone = [], learnWatch = [], forder = {}, vorder = {}; // vorder: your video order per playlist (?next) // forder: your folder order per Tech level ('' = Tech › All), synced via Trakt
   var SHELVES = AFTER ? ['Movies', 'Series', 'Docs'] : ['Watch Next', 'Movies', 'Series', 'Docs'];
   var INSP = true; /* staging 28 Nov: Inspiration tab (last in Discover); embeds inspiration.html — live on Javier's go */ var inspN = 0, inspFrame = null;
-  if (INSP) fetch('data/inspiration.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { inspN = d.length; if (typeof renderTabs === 'function' && top === 'Discover') renderTabs(); try { if (top === 'Discover' && sessionStorage.getItem('mlInsp') === '1') inspOpen(); } catch (e) {} /* staging 28 Nov: a refresh inside Inspiration reopens it */ }).catch(function () {});
+  if (INSP) fetch('data/inspiration.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { inspN = d.length; if (typeof renderTabs === 'function' && top === 'Discover') renderTabs(); try { if ((STAGE || top === 'Discover') && sessionStorage.getItem('mlInsp') === '1') inspOpen(); } catch (e) {} /* staging 28 Nov: a refresh inside Inspiration reopens it */ }).catch(function () {});
   var TOP = ['Watching', 'Next', 'Discover'], top = 'Watching'; if (STAGE) try { var tS = sessionStorage.getItem('mlTop'); if (TOP.indexOf(tS) >= 0) top = tS; } catch (e) {} /* staging 28 Nov: a refresh keeps the top tab (this browser tab only; a fresh open starts on Watching) */
   var items = [], unmatched = [], updated = '';
   var state = { shelf: 'Movies', cat: 'All', wf: 'unwatched' };
@@ -996,7 +996,7 @@ html.wv36.slots .nwcar .nowc.off{box-shadow:none}.nowc .im .p2dots{left:10px;top
   function shows(it) { return state.wf === 'all' || (state.wf === 'watched' ? isWatched(it) : !isWatched(it)); }
   function toast(m, undo, ms) { var t = $('toast'); t.textContent = m; if (undo) { var u = document.createElement('button'); u.type = 'button'; u.className = 'undo'; u.textContent = 'Undo'; u.onclick = function () { t.hidden = true; undo(); }; t.appendChild(u); } t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, ms || (undo ? 4000 : 1800)); }
 
-  function shelves() { return (LEARN && learn.length && kindOn('Tech') ? ['Tech'] : []).concat(SHELVES).concat(INSP ? ['Inspiration'] : []); } // V2.3: Learn videos get their own shelf, first
+  function shelves() { return (LEARN && learn.length && kindOn('Tech') ? ['Tech'] : []).concat(SHELVES).concat(INSP && !STAGE ? ['Inspiration'] : []) /* staging 12 Dec: Inspiration moves from Discover to the Inspire tab */; } // V2.3: Learn videos get their own shelf, first
   function showsL(v) { var w = learnDone.indexOf(lid(v)) >= 0; return state.wf === 'all' || (state.wf === 'watched' ? w : !w); }
   function pool() {
     if (state.shelf === 'Tech' && V24) return techLevel().list;
@@ -1056,6 +1056,9 @@ html.wv36.slots .nwcar .nowc.off{box-shadow:none}.nowc .im .p2dots{left:10px;top
       b.onclick = function () { if (NEXT && s === top) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; } top = s; render(); window.scrollTo(0, 0); };
       t.appendChild(b);
     });
+    if (INSP && STAGE) { var bi = document.createElement('button'); bi.type = 'button'; bi.setAttribute('role', 'tab'); bi.setAttribute('aria-selected', 'false'); bi.textContent = 'Inspire'; /* staging 12 Dec: Inspire is the 4th bottom tab; opens Inspiration + Atlas Games */
+      if (B2) bi.insertAdjacentHTML('afterbegin', '<svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg>');
+      bi.onclick = inspOpen; t.appendChild(bi); }
   }
   function renderTabs() {
     var t = $('tabs'); t.innerHTML = ''; t.hidden = AFTER && top !== 'Discover'; if (t.hidden) return;
@@ -1757,7 +1760,7 @@ html.wv36.slots .nwcar .nowc.off{box-shadow:none}.nowc .im .p2dots{left:10px;top
   function inspOpen() { /* staging 28 Nov: Inspiration is its own app (inspiration.html) in a locked full-screen box over the launcher; its ‹ closes it */
     if (!inspFrame) { inspFrame = document.createElement('div'); /* fix 28 Nov: box can't slide sideways on iPhone */
       inspFrame.style.cssText = 'position:fixed;z-index:200;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:none;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);box-sizing:border-box';
-      var f = document.createElement('iframe'); f.src = 'inspiration.html?embed=1&t=' + Date.now(); /* always the latest page, never a cached one */ f.title = 'Inspiration'; f.setAttribute('allow', 'fullscreen; autoplay'); f.setAttribute('allowfullscreen', '');
+      var f = document.createElement('iframe'); f.src = 'inspiration.html?embed=1' + (STAGE ? '&staging' : '') + '&t=' + Date.now(); /* always the latest page, never a cached one */ f.title = 'Inspiration'; f.setAttribute('allow', 'fullscreen; autoplay'); f.setAttribute('allowfullscreen', '');
       f.style.cssText = 'display:block;width:1px;min-width:100%;max-width:100%;height:100%;border:0'; /* iPhone trick: frame pinned to screen width */
       inspFrame.appendChild(f); document.body.appendChild(inspFrame); }
     inspFrame.hidden = false; document.documentElement.style.overflow = 'hidden'; try { sessionStorage.setItem('mlInsp', '1'); } catch (e) {} }
