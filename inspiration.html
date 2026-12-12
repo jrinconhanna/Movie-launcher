@@ -217,6 +217,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   const tagRow = (list, cur, key, label, pool, field) => `<button class="chip ${cur === 'all' ? 'on' : ''}" data-${key}="all">All</button>` +
     list.map((t, i) => { const n = pool.filter(x => x[field] === t[0]).length; return `<button class="chip ${cur === t[0] ? 'on' : ''} ${n ? '' : 'dis'}" data-${key}="${t[0]}">${key === 'beh' ? `<span class="num">${i + 1}</span>` : ''}${t[1]} ${t[2]}<span class="n">${n}</span></button>`; }).join('');
   const PEOPLE = [['all','All'],['atlas','Atlas'],['chrissi','Chrissi'],['me','Me']];
+  if (STG) { PEOPLE[1][1] = '👦 Atlas'; PEOPLE[2][1] = '👩 Chrissi'; PEOPLE[3][1] = '👨 Me'; } /* staging 12 Dec: emoji per person, like the launcher's chips */
   const SUBS = [['all','All'],['Chrissi Resilience','Resilience'],['Chrissi Education','Education']];
   const ls = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
   let parent = ls('insp-parent', 'Discover'), person = ls('insp-person', 'all'), sub = ls('insp-sub', 'all');
