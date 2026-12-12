@@ -235,7 +235,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.p === parent));
     $('chips').hidden = parent === 'Shared';
     $('chips').innerHTML = PEOPLE.map(p => `<button class="chip ${p[0] === person && !(STG && parent === 'Shared') ? 'on' : ''}" data-p2="${p[0]}">${p[1]}</button>`).join('');
-    if (STG) { $('chips').hidden = false; $('chips').insertAdjacentHTML('beforeend', `<span class="sep"></span><button class="chip ${parent === 'Shared' ? 'on' : ''}" data-shared>↗ Shared</button>`); } /* staging 12 Dec: Shared is a chip, not a big switch */
+    if (STG) { $('chips').hidden = false; $('chips').insertAdjacentHTML('beforeend', `<span class="sep"></span><button class="chip ${parent === 'Shared' ? 'on' : ''}" data-shared aria-label="Shared with Chrissi" title="Shared with Chrissi">↗</button>`); } /* staging 12 Dec: Shared is a chip, not a big switch */
     $('wf').hidden = true;
     const showT = parent !== 'Shared' && (person === 'atlas' || person === 'chrissi');
     $('fbr').hidden = !showT; $('fmr').hidden = !showT || beh === 'all';
