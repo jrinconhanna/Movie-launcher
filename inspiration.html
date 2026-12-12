@@ -139,7 +139,16 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   html.pnbottom .pnext { position:fixed; left:12px; right:12px; width:auto; box-sizing:border-box; bottom:10px; margin:0; z-index:6; background:var(--surface); color:var(--fg); border:1px solid var(--line); box-shadow:0 6px 24px rgba(0,0,0,.5); padding:10px 14px 10px 10px; }
   html.pnbottom .pnext .pi { width:40px; height:40px; border-radius:50%; background:var(--accent); color:var(--accent-ink); display:flex; align-items:center; justify-content:center; font-size:16px; flex:none; }
   html.pnbottom .pnext small { color:var(--muted); opacity:1; }
-  html.pnbottom.games body { padding-bottom:96px; }
+  html.pnbottom body { padding-bottom:96px; }
+  .pn2 { position:fixed; left:12px; right:12px; bottom:10px; z-index:6; background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:0 6px 24px rgba(0,0,0,.5); overflow:hidden; }
+  .pnrow { display:flex; align-items:center; gap:12px; width:100%; text-align:left; border:0; border-radius:0; background:transparent; color:var(--fg); padding:8px 14px 8px 10px; }
+  .pnrow + .pnrow { border-top:1px solid var(--line); }
+  .pnrow .pi { width:34px; height:34px; border-radius:50%; background:var(--accent); color:var(--accent-ink); display:flex; align-items:center; justify-content:center; font-size:14px; flex:none; }
+  .pnrow .pt { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .pnrow small { font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .pnrow b { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pnrow .pd { font-weight:700; font-size:13px; }
+  html.pnbottom:not(.games) body { padding-bottom:96px; }
   .pnext.done { justify-content:center; background:var(--chip); color:var(--fg); font-weight:600; }
   html.games #seg, html.games #chips, html.games #wf, html.games #fbr, html.games #fmr, html.games #items, html.games #rnd, html.games #chg, html.games #count { display:none !important; }
   html.stg #count { display:none; }
@@ -296,14 +305,18 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     const list = visible(), sm = sharedMap(), isShared = parent === 'Shared';
     $('count').textContent = '(' + list.length + ')'; { const ni = $('ninsp'); if (ni && parent !== 'Shared') ni.textContent = list.length; }
     $('rnd').hidden = isShared;
-    $('items').innerHTML = list.length ? list.map(x => `
+    const nextFor = (w, cat) => VIDEOS.filter(x => x.cat === cat && !(cat === 'Chrissi' && x.excl)).sort((p, q) => (q.added || '').localeCompare(p.added || '')).find(x => !isW(w, x.id)); /* 12 Dec: Play next per person */
+    const pnRow = (w, lab, x) => x ? `<button class="pnrow" data-pv="${x.id}" data-pw="${w}"><span class="pi">▶</span><span class="pt"><small>${lab} · next</small><b>${esc(x.title)}</b></span><span class="pd">${mmss(x.dur)}</span></button>` : '';
+    const PN = { atlas: ['atlas', '👦 Atlas', 'Atlas'], chrissi: ['chrissi', '👩 Chrissi', 'Chrissi'], me: ['me', '👨 Javi', 'Javi'] }[person]; /* one Play next per person chip; none on All */
+    const pnI = STG && !isShared && PN ? (r => r ? `<div class="pn2">${r}</div>` : '')(pnRow(PN[0], PN[1], nextFor(PN[0], PN[2]))) : '';
+    $('items').innerHTML = pnI + (list.length ? list.map(x => `
       <div class="item ${!isShared && isDim(x.id) ? 'dim' : ''}" data-id="${x.id}">
         <div class="th"><img src="covers/insp/${x.id}.jpg" alt="" loading="lazy">
           ${(() => { const d = WHO.filter(w => isW(w[0], x.id)).map(w => `<span>${w[2]}</span>`).join(''); return d ? `<span class="dots">${d}</span>` : ''; })()}<span class="badge">${mmss(x.dur)}</span></div>
         <div class="info"><div class="ttl">${esc(x.title)}</div>
           ${isShared ? `<div class="when">Sent ${fmtDay(sm[x.id])} · <button class="unshare" data-unshare="${x.id}">Unshare</button></div>` : ''}
           <button class="ishare ${sm[x.id] ? 'sent' : ''}" data-share="${x.id}" aria-label="Share with Chrissi">${sm[x.id] ? '✓' : ICON}</button></div>
-      </div>`).join('') : `<div class="empty">${isShared ? 'Nothing shared with Chrissi yet.' : 'No videos here yet.'}</div>`;
+      </div>`).join('') : `<div class="empty">${isShared ? 'Nothing shared with Chrissi yet.' : 'No videos here yet.'}</div>`);
   }
   $('seg').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; parent = b.dataset.p; try { localStorage.setItem('insp-parent', parent); } catch {} renderList(); });
   $('wf').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (!b) return; sub = b.dataset.sub; try { localStorage.setItem('insp-sub', sub); } catch {} renderList(); });
@@ -317,6 +330,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
     if (u) { e.stopPropagation(); const m = sharedMap(); delete m[u.dataset.unshare]; try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch {} return renderList(); }
     const s = e.target.closest('[data-share]');
     if (s) { e.stopPropagation(); return share(VIDEOS.find(x => x.id === s.dataset.share)); }
+    const pv = e.target.closest('[data-pv]'); if (pv) { listY = scrollY; try { sessionStorage.setItem('insp-for', pv.dataset.pw || ''); } catch {} location.hash = 'v=' + pv.dataset.pv; return; }
     const it = e.target.closest('.item'); if (it) { listY = scrollY; try { sessionStorage.setItem('insp-y', listY); } catch {} location.hash = 'v=' + it.dataset.id; }
   });
 
@@ -327,7 +341,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   const paintS = () => { const on = !!sharedMap()[cur.id]; $('ps').innerHTML = shareBtn(cur); $('ps').classList.toggle('sent', on); };
   $('ps').onclick = () => share(cur);
   $('back').onclick = () => { location.hash = ''; };
-  $('v').addEventListener('ended', () => { setWatched(cur.id, true); paintW(); });
+  $('v').addEventListener('ended', () => { setWatched(cur.id, true); try { const w = sessionStorage.getItem('insp-for'); if (w) { setW(w, cur.id, true); sessionStorage.removeItem('insp-for'); } } catch {} paintW(); }); /* played from a Play next row: marked watched for that person */
 
   function route() {
     try { if (window.__gRoute && window.__gRoute()) return; } catch (e) {} /* 12 Dec: Atlas Games player; a games problem never blocks Inspiration */
