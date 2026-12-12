@@ -22,7 +22,7 @@ with K.sync_playwright() as p:
     L = "[...document.querySelectorAll('#rdf .rhcar .rhhero')].map(h=>{var t=h.querySelector('h1');return [t.previousElementSibling.textContent,t.nextElementSibling.textContent]})"
     lb = pg.evaluate(L)
     rec("R12 [staging] label on top like the rows (TECH · FOUNDERS), date · length under the title, no year (mockup v1.2)", lb[0][0] == "TECH · FOUNDERS" and lb[0][1].startswith("25 Aug · ") and lb[1][0] == "TECH · LENNY", lb)
-    HT = "(()=>{var g=document.querySelector('#rdf .rhcar .rhpg'),n=Math.round(g.scrollLeft/Math.max(1,g.clientWidth));return [Math.round(g.getBoundingClientRect().height),Math.round(g.children[n].getBoundingClientRect().height)]})()"
+    HT = "(()=>{var g=document.querySelector('#rdf .rhcar .rhpg'),n=Math.round(g.scrollLeft/Math.max(1,g.clientWidth));return [Math.round(g.parentNode.getBoundingClientRect().height),Math.round(g.children[n].getBoundingClientRect().height)]})()"
     h = pg.evaluate(HT)
     rec("R13 [staging] the top area is as tall as the card shown (rows follow, option 4)", abs(h[0] - h[1]) <= 1, h)
     pg.evaluate("(()=>{var g=document.querySelector('#rdf .rhpg');g.scrollLeft=g.clientWidth;g.dispatchEvent(new Event('scroll'))})()"); pg.wait_for_timeout(500)
@@ -32,7 +32,7 @@ with K.sync_playwright() as p:
     pg.wait_for_timeout(400); h = pg.evaluate(HT)
     ed = pg.evaluate("(()=>{var c=document.querySelector('#rdf .rhcar'),r=c.getBoundingClientRect(),h=c.querySelector('.rhhero:not(.off)').getBoundingClientRect();return [Math.round(r.left),Math.round(r.right),window.innerWidth,Math.round(h.left),Math.round(window.innerWidth-h.right)]})()")
     rec("R18 [staging] the swipe runs edge to edge; the card at rest keeps its 14px margins", ed[0] == 0 and ed[1] == ed[2] and ed[3] == 14 and ed[4] == 14, ed)
-    mid = pg.evaluate("(()=>{var g=document.querySelector('#rdf .rhcar .rhpg'),K=g.children;g.scrollLeft=(K[1].offsetLeft-K[0].offsetLeft)/2;g.dispatchEvent(new Event('scroll'));return [Math.round(g.getBoundingClientRect().height),Math.max(K[0].offsetHeight,K[1].offsetHeight),Math.min(K[0].offsetHeight,K[1].offsetHeight)]})()")
+    mid = pg.evaluate("(()=>{var g=document.querySelector('#rdf .rhcar .rhpg'),K=g.children;g.scrollLeft=(K[1].offsetLeft-K[0].offsetLeft)/2;g.dispatchEvent(new Event('scroll'));return [Math.round(g.parentNode.getBoundingClientRect().height),Math.max(K[0].offsetHeight,K[1].offsetHeight),Math.min(K[0].offsetHeight,K[1].offsetHeight)]})()")
     rec("R19 [staging] mid-swipe the height follows the finger (halfway between the two heights)", abs(mid[0] - (mid[1] + mid[2]) / 2) <= 1, mid)
     pg.evaluate("(()=>{var g=document.querySelector('#rdf .rhcar .rhpg'),K=g.children;g.scrollLeft=K[1].offsetLeft-K[0].offsetLeft;g.dispatchEvent(new Event('scroll'))})()"); pg.wait_for_timeout(400)
     rec("R14 [staging] after the swipe the rows follow Lenny's card height", abs(h[0] - h[1]) <= 1, h)
@@ -59,6 +59,10 @@ with K.sync_playwright() as p:
     pg.keyboard.press("ArrowRight")
     rec("R17 [staging] no bounce past the first or last card (overscroll-behavior-x: none)", pg.evaluate("[...document.querySelectorAll('#rdf .rhpg')].every(g=>getComputedStyle(g).overscrollBehaviorX==='none')"))
     pg.evaluate("document.querySelector('#rdf .rhslot[data-show=rogan]') ? 0 : 0")
+    hold = pg.evaluate("""(async()=>{var g=document.querySelector('#rdf .rhcar .rhpg');g.dispatchEvent(new Event('touchstart'));var a=document.getElementById('radioAudio');a.dispatchEvent(new Event('playing'));await new Promise(r=>setTimeout(r,100));var same=document.querySelector('#rdf .rhcar .rhpg')===g;g.dispatchEvent(new Event('touchend'));await new Promise(r=>setTimeout(r,400));return [same, document.querySelector('#rdf .rhcar .rhpg')!==g]})()""")
+    rec("R24 [staging] no redraw while a finger is on the top card (iPhone got stuck while playing); it redraws once the swipe settles", hold == [True, True], hold)
+    fr = pg.evaluate("(()=>{var c=document.querySelector('#rdf .rhcar'),g=c.querySelector('.rhpg');return [!!c.style.height,!g.style.height,getComputedStyle(c).overflow]})()")
+    rec("R25 [staging] the outer frame carries the height; the swiping area never resizes", fr[0] and fr[1] and fr[2] == "hidden", fr)
     rec("R9 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=SEED); pg.wait_for_timeout(1000)
     a = pg.evaluate(ST)

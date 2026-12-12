@@ -77,7 +77,7 @@ with sync_playwright() as p:
     pg.mouse.click(box[0], box[1]); pg.wait_for_timeout(300)
     rows = pg.evaluate("[...document.querySelectorAll('#ptpop .ptr')].map(r=>r.textContent)")
     wk = pg.evaluate("window.__pt.week()")
-    rec("P18 tap the chip: 'This week' with Growth, Growth-fun and Fun in minutes", pg.locator("#ptpop b").inner_text() == "This week" and rows == ["Growth%d min" % wk["g"], "Growth-fun5 min", "Fun3 min"], [rows, wk])
+    rec("P18 tap the chip: 'This week' with Growth, Growth-fun and Fun in minutes", pg.locator("#ptpop b").inner_text() == "This week" and rows == (["Tech%d min" % wk["g"], "Tech-Chill5 min", "Chill3 min"] if "staging" in pg.url else ["Growth%d min" % wk["g"], "Growth-fun5 min", "Fun3 min"]), [rows, wk])  # 12 Dec: staging names Tech · Tech-Chill · Chill
     pos = pg.evaluate("(()=>{var b=document.querySelector('#ptpop .ptp').getBoundingClientRect(),le=document.querySelector('.nowlbl.pt37'),l=le.getBoundingClientRect();return [Math.round(b.left-window.__ptx),Math.round(b.top-l.bottom+parseFloat(getComputedStyle(le).paddingBottom))]})()".replace('window.__ptx', str(box[0]-20)))
     rec("P22 the popup opens right under the chip, from the chip's left edge or moved left to fit the screen (V-Fix1)", pos[0] <= 2 and 0 <= pos[1] <= 16, pos)
     fit = pg.evaluate("(()=>{var b=document.querySelector('#ptpop .ptp').getBoundingClientRect();return [Math.round(b.left),Math.round(b.right),window.innerWidth]})()")
