@@ -12,6 +12,10 @@ K.SHOWS["allin"]["episodes"][0]["t"] = "Anthropic Captures Washington, Regulator
 SEED = {"sl": {"lenny": {"now": ["lenny-1", "lenny-2"], "back": [], "at": 5}}, "lists": {"now": [K.STAR[1][0], K.STAR[0][0]], "back": [], "at": 5}}
 with K.sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
+    pg, errs = K.go(b, "?staging", seed={"lists": {"now": [K.STAR[1][0]], "back": [], "at": 5}, "p": {K.STAR[1][0]: {"t": 1395, "at": 5}}}, fresh=True); pg.wait_for_timeout(800)
+    ln = pg.evaluate("(()=>{var b=document.getElementById('rfbar'),k=b.querySelector('.rfseek');return [b.hidden,k.hidden,k.querySelector('.rfsf').style.width,getComputedStyle(k).pointerEvents]})()")
+    rec("R27 [staging] before Play, the bar and its line show where I stopped (1395 of 5580 s = 25%), display only (13 Dec)", ln[0] is False and ln[1] is False and 24 <= float(ln[2].rstrip("%")) <= 25.1 and ln[3] == "none", ln)
+    pg.close()
     pg, errs = K.go(b, "?staging", seed=SEED); pg.wait_for_timeout(1000)
     a = pg.evaluate(ST)
     rec("R1 [staging] Founders and Lenny share the top card, Founders first", a["car"] and a["heroes"] == ["founders", "lenny"], a)
