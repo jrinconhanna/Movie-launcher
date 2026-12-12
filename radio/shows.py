@@ -12,6 +12,7 @@ SHOWS = {
     "lenny": ("Lenny's Podcast", "Tech", "https://api.substack.com/feed/podcast/10845.rss"),
     "rogan": ("The Joe Rogan Experience", "Chill", "https://feeds.megaphone.fm/GLT1412515089"),
     "killtony": ("Kill Tony", "Sleep", "https://feeds.simplecast.com/JZSQrle9"),
+    "businesswars": ("Business Wars", "Tech-Chill", "https://rss.art19.com/business-wars"),  # 12 Dec (Javier): Tech-Chill, growth you listen to like a movie
 }
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.join(HERE, "shows")

@@ -73,7 +73,7 @@ jobs:
               hits=[x for x in e if w.lower() in x[\"t\"].lower()]
               print(\"FIND\", w, len(hits)); [print(\"   \", x[\"d\"], x[\"t\"], \"|\", x[\"id\"]) for x in hits[:6]]
           "
-            for sh in lenny rogan killtony; do echo "--- /shows/$sh.json: $(curl -s -o /tmp/sh.json -w "%{http_code} %{size_download}B" "http://127.0.0.1:$P/shows/$sh.json")"; python3 -c "
+            for sh in lenny rogan killtony businesswars; do echo "--- /shows/$sh.json: $(curl -s -o /tmp/sh.json -w "%{http_code} %{size_download}B" "http://127.0.0.1:$P/shows/$sh.json")"; python3 -c "
           import json; d=json.load(open('/tmp/sh.json')); e=d['episodes']
           print('   ', d['show'], '·', d['slot'], '· COUNT', d['count'], '· cover', bool(d['cover']), '· with length', sum(1 for x in e if x['len']), '· with mp3', sum(1 for x in e if x['mp3']))
           print('    NEWEST', e[0]['d'], e[0]['t'][:80]); print('    OLDEST', e[-1]['d'], e[-1]['t'][:80]); print('    MP3', e[0]['mp3'][:110])
