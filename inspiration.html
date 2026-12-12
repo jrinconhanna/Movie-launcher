@@ -130,6 +130,17 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   .nextb { position:absolute; left:8px; top:8px; background:var(--accent); color:var(--accent-ink); font-size:12px; font-weight:700; padding:2px 8px; border-radius:7px; }
   .gplayer .ppl { color:var(--muted); }
   .gstage { aspect-ratio:16/9; }
+  .pnext { display:flex; align-items:center; gap:12px; width:100%; text-align:left; margin:12px 0 4px; padding:12px 14px; border-radius:14px; border:0; background:var(--accent); color:var(--accent-ink); }
+  .pnext .pi { font-size:22px; }
+  .pnext .pt { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .pnext small { font-size:12px; font-weight:600; opacity:.75; text-transform:uppercase; letter-spacing:.04em; }
+  .pnext b { font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pnext .pd { font-weight:700; font-size:14px; }
+  html.pnbottom .pnext { position:fixed; left:12px; right:12px; width:auto; box-sizing:border-box; bottom:10px; margin:0; z-index:6; background:var(--surface); color:var(--fg); border:1px solid var(--line); box-shadow:0 6px 24px rgba(0,0,0,.5); padding:10px 14px 10px 10px; }
+  html.pnbottom .pnext .pi { width:40px; height:40px; border-radius:50%; background:var(--accent); color:var(--accent-ink); display:flex; align-items:center; justify-content:center; font-size:16px; flex:none; }
+  html.pnbottom .pnext small { color:var(--muted); opacity:1; }
+  html.pnbottom.games body { padding-bottom:96px; }
+  .pnext.done { justify-content:center; background:var(--chip); color:var(--fg); font-weight:600; }
   html.games #seg, html.games #chips, html.games #wf, html.games #fbr, html.games #fmr, html.games #items, html.games #rnd, html.games #chg, html.games #count { display:none !important; }
   html.stg #count { display:none; }
 </style>
@@ -178,7 +189,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   if (EMBED) { const c = document.getElementById("close"); c.hidden = false; c.onclick = () => { try { window.parent.inspClose(); } catch (e) { location.href = "./"; } }; }
   function $id(i){return document.getElementById(i);}
   const STG = /[?&](staging|inspire)\b/.test(location.search); /* 12 Dec live: the launcher opens Inspire with &inspire */ /* staging 12 Dec: Inspire tab with 2 chips */
-  if (STG) { document.documentElement.classList.add('stg'); $id('close').hidden = true; /* the bottom menu replaces the ‹ */ { const hr = document.querySelector('.hrow'); hr.querySelector('h1').hidden = true; hr.insertBefore($id('mode'), $id('rnd')); } /* no title: the 2 chips sit at the top, the 🎲 on their right */ $id('ttl').textContent = 'Inspire'; const md = $id('mode'); md.hidden = false;
+  if (STG) { document.documentElement.classList.add('stg', 'pnbottom'); /* Play next floats at the bottom */ $id('close').hidden = true; /* the bottom menu replaces the ‹ */ { const hr = document.querySelector('.hrow'); hr.querySelector('h1').hidden = true; hr.insertBefore($id('mode'), $id('rnd')); } /* no title: the 2 chips sit at the top, the 🎲 on their right */ $id('ttl').textContent = 'Inspire'; const md = $id('mode'); md.hidden = false;
     const setMode = m => { document.documentElement.classList.toggle('games', m === 'games'); $id('games').hidden = m !== 'games'; md.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); try { localStorage.setItem('insp-mode', m); } catch {} };
     md.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { setMode(b.dataset.m); scrollTo(0, 0); } });
     $id('chips').addEventListener('click', e => { const seg = p => $id('seg').querySelector(`[data-p="${p}"]`).click();
@@ -192,7 +203,8 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
       return Object.keys(by).sort((a, b) => (a === 'Alexander Zverev' ? -1 : b === 'Alexander Zverev' ? 1 : a === 'Classics' ? 1 : b === 'Classics' ? -1 : by[b].length - by[a].length)).map(p => [p, by[p]]); };
     const renderGames = () => { const secs = gOrder(), next = secs.flatMap(x => x[1]).find(g => !gW(g));
       const left = GAMES.filter(g => !gW(g)).length; $id('ngames').textContent = left;
-      $id('games').innerHTML = secs.map(([p, gs]) => `<div class="gsec">${p === 'Classics' ? '🏆' : '🎾'} ${esc(p)} <span class="n">${gs.filter(g => !gW(g)).length} to watch</span></div>` + gs.map(g => `
+      const pn = next ? `<button class="pnext" data-g="${next.id}"><span class="pi">▶</span><span class="pt"><small>Play next</small><b>${esc(next.title)}</b></span><span class="pd">${mmss(next.dur)}</span></button>` : '<div class="pnext done">🏆 All watched!</div>';
+      $id('games').innerHTML = pn + secs.map(([p, gs]) => `<div class="gsec">${p === 'Classics' ? '🏆' : '🎾'} ${esc(p)} <span class="n">${gs.filter(g => !gW(g)).length} to watch</span></div>` + gs.map(g => `
         <div class="item ${gW(g) ? 'dim' : ''}" data-g="${g.id}">
           <div class="th"><img src="covers/games/${g.id}.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.parentNode.insertAdjacentText('afterbegin','🎾')">
             ${g === next ? '<span class="nextb">▶ Next</span>' : gW(g) ? '<span class="dots"><span>✓</span></span>' : ''}<span class="badge">${mmss(g.dur)}</span></div>
