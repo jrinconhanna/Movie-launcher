@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import radiofounders_kit as K
 R = []
 def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
-MODE = sys.argv[1] if len(sys.argv) > 1 else "?staging"
+MODE = sys.argv[1] if len(sys.argv) > 1 else ""  # live since 14 Dec 00:38; pass ?staging to check staging
 with K.sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
     pg, errs = K.go(b, MODE, seed=K.SEED)
