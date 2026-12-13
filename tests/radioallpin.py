@@ -31,6 +31,6 @@ with K.sync_playwright() as p:
     rec("P6 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=K.SEED); pg.set_viewport_size({"width": 390, "height": 800}); pg.wait_for_timeout(800)
     open_all(pg); pg.evaluate("document.querySelector('#rdf .rfscroll').scrollTop=1500"); pg.wait_for_timeout(400)
-    rec("P7 [live] search scrolls away as before (not pinned) until the go", pg.evaluate("document.getElementById('rfsearch').getBoundingClientRect().bottom < 0"))
+    rec("P7 [live] live since 13 Dec 12:1x: search + filter stay pinned under the chips", (lambda g: g["vis"] and abs(g["row"] - g["chip"]) <= 1)(pg.evaluate(GEO)), pg.evaluate(GEO))
     rec("P8 [live] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)

@@ -37,6 +37,6 @@ with K.sync_playwright() as p:
     rec("A9 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=SEED); pg.wait_for_timeout(800)
     pg.evaluate("localStorage.setItem('rfallf','unplayed')"); open_all(pg)
-    rec("A10 [live] no filter icon and All shows everything until the go", pg.evaluate("!document.querySelector('#rdf .rfaf')") and pg.evaluate(ROWS) == ["killtony-0", "killtony-1", "killtony-2"], pg.evaluate(ROWS))
+    rec("A10 [live] live since 13 Dec 12:1x: filter icon on, remembered Unplayed hides the played one", pg.evaluate("!!document.querySelector('#rdf .rfaf.on')") and pg.evaluate(ROWS) == ["killtony-1", "killtony-2"], pg.evaluate(ROWS))
     rec("A11 [live] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)
