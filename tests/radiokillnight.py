@@ -21,6 +21,6 @@ with K.sync_playwright() as p:
     rec("N3 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=seed, fresh=True)
     l = at(pg, "2026-12-13T00:30:00Z")
-    rec("N4 [live] unchanged: Kill Tony still locked at night", l["kill"], l)
+    rec("N4 [live] since 13 Dec 01:1x: Kill Tony open at night, Rogan locked", not l["kill"] and l["rogan"], l)
     pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)
