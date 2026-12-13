@@ -26,7 +26,7 @@ with sync_playwright() as p:
             else:
                 rec(f"V3 [{size}] staging: pill shows when a newer version is out", has)
                 u0 = pg.url; rec(f"V4 [{size}] staging: no reload by itself", pg.url == u0)
-                pg.click("#newver"); pg.wait_for_timeout(1200)
+                pg.evaluate("document.getElementById('newver').click()"); pg.wait_for_timeout(1200)
                 rec(f"V5 [{size}] tap reloads past the cache, still on staging", "staging" in pg.url and "r=" in pg.url, pg.url)
             rec(f"V6 [{size}] no page errors", not errs, errs); pg.close()
         # 18 Nov: a newer library (data-only change) shows the pill; the same library doesn't
@@ -41,6 +41,12 @@ with sync_playwright() as p:
         pg = b.new_page(viewport=vp); pg.route("**/api.trakt.tv/**", lambda r: r.abort())
         pg.route("**/index.html?nv=*", lambda r: r.fulfill(status=200, content_type="text/html", body=src.replace(built, "2099-01-01 00:00")))
         pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_timeout(4500)
-        rec(f"V7 [{size}] live: no pill, ever", not pg.evaluate("!!document.getElementById('newver')")); pg.close()
+        rec(f"V7 [{size}] live since 13 Dec 12:19: pill shows when a newer app version is out", pg.evaluate("!!document.getElementById('newver')"))
+        pg.evaluate("document.getElementById('newver').click()"); pg.wait_for_timeout(1200)
+        rec(f"V7b [{size}] live: tap reloads past the cache, stays on live", "r=" in pg.url and "staging" not in pg.url, pg.url); pg.close()
+        pg = b.new_page(viewport=vp); pg.route("**/api.trakt.tv/**", lambda r: r.abort())
+        pg.route("**/library.json?nv=*", lambda r: r.fulfill(status=200, headers={"Last-Modified": "Fri, 01 Jan 2099 00:00:00 GMT"}, body=""))
+        pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_timeout(4500)
+        rec(f"V7c [{size}] live: no pill for the hourly library update alone", not pg.evaluate("!!document.getElementById('newver')")); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed")
