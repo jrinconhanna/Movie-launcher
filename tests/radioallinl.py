@@ -27,6 +27,6 @@ with K.sync_playwright() as p:
     rec("I6 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=SEED); pg.wait_for_timeout(800); open_all(pg)
     r = pg.evaluate(ROWS)
-    rec("I7 [live] every row keeps the → until the go", all(x[1] and not x[2] for x in r), r)
+    rec("I7 [live] live since 13 Dec 22:59: listed rows have no →, the last one keeps it", [x[1] for x in r] == [False, False, True] and [x[2] for x in r] == [True, True, False], r)
     rec("I8 [live] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)
