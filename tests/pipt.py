@@ -23,7 +23,7 @@ fake.append({"Id": "tmkv", "Path": base + "z- Other/1- Movies/" + MKV, "UserData
 S = {"srv": "https://jf.test", "token": "tok", "uid": "u1", "name": "javierrincon"}
 LISTS = "localStorage.setItem('proto2', JSON.stringify({lists:{Tech:['f:TOC/GSP Series'],Playlists:[],'Docu-series':[],Series:[],Movies:['i:movie|4- Action:Adventure/Conan The Barbarian (1982).mkv'],Other:[]}}));"
 UA_IPH = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
-def run(b, q, iph, ext="mp4", vcodec="h264", acodec="aac", fail_direct=False, pick="GSP"):
+def run(b, q, iph, ext="mp4", vcodec="h264", acodec="aac", fail_direct=False, pick="GSP", iosno=False):
     st = {"pos": int(7545 * 1e7), "calls": [], "srcs": []}
     items = fake
     H = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}
@@ -54,7 +54,7 @@ def run(b, q, iph, ext="mp4", vcodec="h264", acodec="aac", fail_direct=False, pi
         out["after"] = pg.evaluate("[window.__srcs.slice(), window.__seeks.slice(), !!document.getElementById('plov'), !!document.querySelector('#plov video') && !!window.Hls]")
     out["pip"] = pg.evaluate("(()=>{var v=document.querySelector('#plov video'),b=document.querySelector('#plov .plpip'),m=document.querySelector('#plov .plpipm');return {btn:!!b,inl:!!(v&&v.hasAttribute('playsinline')),msg:m?m.textContent:''}})()")
     if out["pip"]["btn"]:
-        pg.evaluate("(()=>{var v=document.querySelector('#plov video');window.__pipc=[];v.webkitSupportsPresentationMode=function(){return true};v.webkitSetPresentationMode=function(x){window.__pipc.push('webkit:'+x)};v.requestPictureInPicture=function(){window.__pipc.push('web');return Promise.resolve()};document.querySelector('#plov .plpip').click();})()" if iph else "(()=>{var v=document.querySelector('#plov video');window.__pipc=[];v.requestPictureInPicture=function(){window.__pipc.push('web');return Promise.resolve()};document.querySelector('#plov .plpip').click();})()")
+        pg.evaluate("(()=>{var v=document.querySelector('#plov video');window.__pipc=[];v.webkitSupportsPresentationMode=function(){return %s};v.webkitSetPresentationMode=function(x){window.__pipc.push('webkit:'+x)};v.requestPictureInPicture=function(){window.__pipc.push('web');return Promise.resolve()};document.querySelector('#plov .plpip').click();})()" % ('false' if iosno else 'true') if iph else "(()=>{var v=document.querySelector('#plov video');window.__pipc=[];v.requestPictureInPicture=function(){window.__pipc.push('web');return Promise.resolve()};document.querySelector('#plov .plpip').click();})()")
         pg.wait_for_timeout(1000); out["pipc"] = pg.evaluate("window.__pipc"); out["msg2"] = pg.evaluate("document.querySelector('#plov .plpipm').textContent"); out["open"] = pg.evaluate("!!document.getElementById('plov')")
     pg.wait_for_timeout(300); out["calls"] = st["calls"]; out["errs"] = errs; ctx.close(); return out
 with sync_playwright() as p:
@@ -64,6 +64,8 @@ with sync_playwright() as p:
     rec("PP2 [staging&pip, iPhone] the line says Safari / browser or Home Screen app, and iOS PiP", ("Safari / browser" in o["pip"]["msg"] or "Home Screen app" in o["pip"]["msg"]) and "iOS PiP" in o["pip"]["msg"], o["pip"]["msg"])
     rec("PP3 [staging&pip, iPhone] tap asks iOS for picture-in-picture and reports it", o.get("pipc") == ["webkit:picture-in-picture"] and "asked iOS" in o.get("msg2", ""), (o.get("pipc"), o.get("msg2")))
     rec("PP4 [staging&pip, iPhone] the player stays open after the tap", o.get("open"), o)
+    o2 = run(b, "?staging&pip", True, iosno=True)
+    rec("PP10 [staging&pip, iPhone Home Screen: iOS PiP no] tap uses web PiP and reports it", o2.get("pipc") == ["web"] and "PiP on" in o2.get("msg2", ""), (o2.get("pipc"), o2.get("msg2")))
     rec("PP5 [staging&pip, iPhone] no page errors", not o["errs"], o["errs"])
     o = run(b, "?staging&pip", False)
     rec("PP6 [staging&pip, desktop] button asks the browser (web PiP) and reports it", o["pip"]["btn"] and o.get("pipc") == ["web"] and "PiP on" in o.get("msg2", ""), (o["pip"], o.get("pipc"), o.get("msg2")))
