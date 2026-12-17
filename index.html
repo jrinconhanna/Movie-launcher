@@ -1803,8 +1803,12 @@ html.rb14a #rdf.rfdragging .rfscroll{overflow:hidden}html.rb14a #rfline{position
       var f = document.createElement('iframe'); f.src = 'inspiration.html?embed=1' + (INSP2 ? '&inspire' : '') + '&t=' + Date.now(); /* always the latest page, never a cached one */ f.title = 'Inspiration'; f.setAttribute('allow', 'fullscreen; autoplay'); f.setAttribute('allowfullscreen', '');
       f.style.cssText = 'display:block;width:1px;min-width:100%;max-width:100%;height:100%;border:0'; /* iPhone trick: frame pinned to screen width */
       inspFrame.appendChild(f); document.body.appendChild(inspFrame); }
-    if (INSP2) { var tb = $('top'); if (tb) tb.style.zIndex = '201'; inspFrame.style.bottom = (tb && !tb.hidden ? tb.offsetHeight : 0) + 'px'; } /* staging 12 Dec: Inspire sits above the bottom menu, which stays visible */
+    if (INSP2) { var tb = $('top'); if (tb) tb.style.zIndex = '201'; inspFrame.style.bottom = (tb && !tb.hidden ? tb.offsetHeight : 0) + 'px'; } /* staging 12 Dec: Inspire sits above the bottom menu, which stays visible */ if (INSP2 && STAGE) inspFit(); /* staging 17 Dec (Javier): on a wide Mac window the menu sits at the top, so Inspire starts under it instead of covering it */
     inspFrame.hidden = false; document.documentElement.style.overflow = 'hidden'; try { sessionStorage.setItem('mlInsp', '1'); } catch (e) {} if (INSP2) renderTop(); }
+  function inspFit() { var tb = $('top'); if (!inspFrame || !tb || tb.hidden) return; var r = tb.getBoundingClientRect();
+    if (r.top < innerHeight / 2) { inspFrame.style.top = Math.max(0, r.bottom) + 'px'; inspFrame.style.bottom = '0px'; inspFrame.style.paddingTop = '0px'; }
+    else { inspFrame.style.top = '0px'; inspFrame.style.bottom = tb.offsetHeight + 'px'; inspFrame.style.paddingTop = ''; } }
+  if (STAGE) addEventListener('resize', function () { if (inspFrame && !inspFrame.hidden) inspFit(); });
   window.inspClose = function () { if (inspFrame) inspFrame.hidden = true; if (INSP2 && $('top')) $('top').style.zIndex = ''; document.documentElement.style.overflow = ''; try { sessionStorage.removeItem('mlInsp'); } catch (e) {} if (INSP2) renderTop(); };
   function render() {
     if (STAGE) try { sessionStorage.setItem('mlTop', top); } catch (e) {}
