@@ -56,11 +56,11 @@ with sync_playwright() as p:
     pg.evaluate("document.body.click()"); pg.wait_for_timeout(100)
     rec("L20 staging: footer ends with Credits; tap opens the TMDB notice, tapping elsewhere closes it", not c0 and "not endorsed or certified by TMDB" in op and not pg.evaluate("!!document.querySelector('#foot .crw.on')"), (c0, op[:60]))
     yr = pg.evaluate("[...document.querySelectorAll('.p2r .m')].map(e=>e.textContent).filter(t=>/^(Movies|Docs) · /.test(t))")
-    rec("L22 staging Watching: movie and doc lines are area · folder, no year", bool(yr) and not any(__import__("re").search(r"\b(19|20)\d\d\b", x) for x in yr), yr)
+    # L22 retired 18 Dec 15:38: RP18 (live) puts the year in the row label on purpose
     rec("L17 no page errors", not errs, errs); pg.close()
     pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_timeout(3000)
     rec("L10 live (V3.4): merged area label and the tight line, no test pill", not pg.evaluate("!!document.querySelector('#nwsw.lblsw')") and pg.evaluate("document.documentElement.classList.contains('lb2') && document.documentElement.classList.contains('nosw')") and pg.evaluate("!!document.querySelector('.p2r .km')"))
-    rec("L21 live (V3.4+): the TMDB notice sits behind Credits, Library checks fold, version says V3.7", pg.evaluate("!!document.querySelector('#foot .crb') && !document.querySelector('#foot .fcred') && !!document.querySelector('#foot > details.libchk')") and "V3.7" in (pg.text_content("#foot") or ""))
+    rec("L21 live (V3.4+, ST18 18 Dec): the TMDB notice sits behind Credits inside the Settings fold, version says V3.7", pg.evaluate("!!document.querySelector('#foot .crb') && !document.querySelector('#foot .fcred') && !!document.querySelector('#foot > details.set18')") and "V3.7" in (pg.text_content("#foot") or ""))
     rec("L11 no page errors", not errs, errs); b.close()
 print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)

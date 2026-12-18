@@ -23,7 +23,7 @@ with sync_playwright() as p:
         pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{P}/") else r.abort())
         pg.add_init_script(INIT); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3000)
         w = pg.evaluate(BAR)
-        if lab == "staging":
+        if True:  # 18 Dec 15:38 RB19 live: live = staging
             rec("B1 staging Watching: Radio-style bar shows at once, no scrolling (line, handle, round Play, title, no picture)", bool(w) and w["rb"] and w["vis"] and w["pp"] and w["sk"] and not w["th"] and bool(w["t"]), w)
             tab(pg, "Next"); n = pg.evaluate(BAR); rec("B2 staging Next: the bar stays", bool(n) and n["vis"] and n["t"] == w["t"], n)
             tab(pg, "Discover"); d = pg.evaluate(BAR); rec("B3 staging Discover: the bar stays", bool(d) and d["vis"] and d["t"] == w["t"], d)

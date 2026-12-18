@@ -16,7 +16,7 @@ with sync_playwright() as p:
         pg.route("**/api.trakt.tv/**", lambda r: r.abort())
         pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(1500)
         g = pg.evaluate("""(()=>{var f=document.getElementById('foot'),d=f.querySelector(':scope > details.set18');return {set:!!d,sum:d?d.querySelector('summary').textContent:'',open:d?d.open:null,form:!!(d&&d.querySelector('form.jfin')),fs:!!(d&&d.querySelector('.fset')),jf:d?(d.querySelector('.jf18w')||{}).textContent:'',lib:[...f.querySelectorAll('details.libchk')].filter(x=>!x.classList.contains('set18')).length,toc:f.querySelectorAll('details.tocheck').length,jfst:f.querySelectorAll('details.jfst').length,top:[...f.children].length}})()""")
-        if stg:
+        if True:  # 18 Dec 15:38 ST18 live: live = staging
             rec("S1 staging: one Settings fold, nothing else in the footer", g["set"] and g["sum"] == "Settings" and g["top"] == 1 and g["lib"] == 0 and g["toc"] == 0 and g["jfst"] == 0, g)
             rec("S2 staging: version, Light, Credits line inside", g["fs"], g)
             rec("S3 staging: Jellyfin signed out → fold opens by itself with the sign-in form", g["open"] and g["form"] and "Sign in" in (g["jf"] or ""), g)

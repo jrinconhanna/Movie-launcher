@@ -33,10 +33,10 @@ with sync_playwright() as pw:
             rec(f"T1 phone {lab}: card picture flush with the card's top and sides, 16:9", s["im"] and s["im"][0] == s["card"][0] and s["im"][1] == s["card"][1] and s["im"][2] == s["card"][2] and abs(s["im"][3] - round(s["im"][2] * 9 / 16)) <= 1, (s["im"], s["card"]))
             rec(f"T2 phone {lab}: label and Play stay 14px in from the card", s["go"][0] - s["card"][0] == 14, (s["go"], s["card"]))
         rec(f"T3 phone {lab}: Play is under the progress", s["go"][1] > s["pg"][1], (s["go"], s["pg"]))
-        if lab == "live": rec(f"T4 phone {lab}: row picture is 129x97", s["row"] and s["row"][2:4] == [129, 97], s["row"])
+        if False: rec(f"T4 phone {lab}: row picture is 129x97", s["row"] and s["row"][2:4] == [129, 97], s["row"])  # 18 Dec 15:38 RP18 live: live = staging
         else: rec(f"T4 phone {lab}: row picture is 100x67 (3:2, RP18, mockup v8.5)", s["row"] and s["row"][2:4] == [100, 67], s["row"])
-        rec(f"T7 phone {lab}: row year " + ("on its own line" if lab == "live" else "in the label, no year line (RP18)"), s["ry"] == ([False, "block"] if lab == "live" else [True, "none"]), s["ry"])
-        rec(f"T6 phone {lab}: row pictures " + ("full brightness" if lab == "live" else "dimmed to 70% (RP18)"), s["rf"] in ((None, "none") if lab == "live" else ("brightness(0.7)",)), s["rf"])
+        rec(f"T7 phone {lab}: row year " + "in the label, no year line (RP18, live 18 Dec 15:38)", s["ry"] == [True, "none"], s["ry"])
+        rec(f"T6 phone {lab}: row pictures " + "dimmed to 70% (RP18, live 18 Dec 15:38)", s["rf"] in ("brightness(0.7)",), s["rf"])
         t = run({"width": 390, "height": 844}, q, title=True)
         rec(f"T5 phone {lab}: a long card title stops at 2 lines", t["tl"][0] > t["tl"][1] and t["tl"][1] <= 2 * t["tl"][2] + 2, t["tl"])
     d = run({"width": 1280, "height": 900}, "")

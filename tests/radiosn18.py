@@ -39,7 +39,7 @@ with K.sync_playwright() as p:
             rec("S3 [live] unchanged: past 08:00 without a pause counts as fun", f1 >= 3, f1)
             pg.reload(); pg.wait_for_timeout(2500); pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1500)
             pg.evaluate("document.querySelector('#rdf .rhfire').click()"); pg.wait_for_timeout(400)
-            rec("L4 [live] no play log in the popup yet", pg.evaluate("!!document.querySelector('#rhweek') && !document.querySelector('#rhweek .pl18')"))
+            rec("L4 [live] the play log shows in the popup (PL18 live 18 Dec 15:38)", pg.evaluate("!!document.querySelector('#rhweek .pl18')"))
         rec(f"E1 [{lab}] no page errors", not errs, errs); pg.close()
         # lock: 🔥 already at −45; started 07:xx, it keeps playing past 08:00 until paused
         pg, errs = start(b, q, seed=LOCK); pg.evaluate("window.__fakeHour=9"); pg.wait_for_timeout(4000); on = pg.evaluate("!" + A + ".paused")

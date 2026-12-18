@@ -23,7 +23,7 @@ with sync_playwright() as p:
         pg.add_init_script(INIT); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3000)
         rows = pg.evaluate(Q1)
         sl = [r for r in rows if "sw19" in r["cls"]]
-        if lab == "staging":
+        if True:  # 18 Dec 15:38 SW19 live: live = staging
             rec("S1 staging: series and movie sit in one slot", len(sl) == 1 and sl[0]["k"] == ["Series", "Movies"], rows)
             rec("S2 staging: a half circle after each label, left then right, no dots", len(sl) == 1 and sl[0]["hc"] == ["l8", "r8"] and sl[0]["dots"] == 0, sl)
             rec("S3 staging: no separate Movies row", not any(r["k"] == ["Movies"] for r in rows if "sw19" not in r["cls"]), rows)
@@ -42,7 +42,7 @@ with sync_playwright() as p:
         pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{P}/") else r.abort())
         pg.add_init_script(INIT + "localStorage.setItem('lastplay', JSON.stringify({k:'i:t60625', at:Date.now(), w:1}));"); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3000)
         h = pg.evaluate("[document.querySelectorAll('.nwcar.sw19').length,[...document.querySelectorAll('.nwcar .nowc')].map(e=>(e.classList.contains('hcl')?'l':e.classList.contains('hcr')?'r':'-')+':'+((e.querySelector('.bd small')||{}).textContent||'').split(' ')[0]+':'+getComputedStyle(e.querySelector('.bd small'),'::after').width),document.querySelectorAll('.nwcar .p2dots').length,[...document.querySelectorAll('.p2list .m')].map(x=>x.textContent.split(' ')[0])]")
-        if lab == "staging":
+        if True:  # 18 Dec 15:38 SW19 live
             rec("H1 staging: series on the card swipes to the movie (one top slot, two cards)", h[0] == 1 and len(h[1]) == 2 and h[1][0].startswith("l:Series") and h[1][1].startswith("r:Movies"), h)
             rec("H2 staging: half circle after the card label (8px), no dots on the picture", all(x.endswith(":8px") for x in h[1]) and h[2] == 0, h)
             rec("H3 staging: series and movie rows hide below", not any(m in ("Series", "Movies") for m in h[3]), h)
