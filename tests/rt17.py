@@ -15,7 +15,7 @@ R = []
 def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)[:300]))
 M = """(function(){var c=document.querySelector('.nowc'),i=c&&c.querySelector('.im'),g=c&&c.querySelector('.pgr'),p=c&&c.querySelector('.go36'),r=document.querySelector('.p2list .p2r:not(.p2empty) .p2v');
  function b(e){if(!e)return null;var x=e.getBoundingClientRect();return [Math.round(x.left),Math.round(x.top),Math.round(x.width),Math.round(x.height),Math.round(x.bottom)]}
- return {im:b(i),pg:b(g),go:b(p),row:b(r),card:b(c),rf:(r&&r.querySelector('img'))?getComputedStyle(r.querySelector('img')).filter:null}})()"""
+ return {im:b(i),pg:b(g),go:b(p),row:b(r),card:b(c),rf:(r&&r.querySelector('img'))?getComputedStyle(r.querySelector('img')).filter:null,ry:(function(){var q=document.querySelector('.p2list .p2r:not(.p2empty)'),m=q&&q.querySelector('.m'),w=q&&q.querySelector('.wrd');return q?[!!(m&&m.querySelector('.yr23')),w?getComputedStyle(w).display:null]:null})()}})()"""
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path=CHROME)
     def run(vp, q, title=False):
@@ -35,6 +35,7 @@ with sync_playwright() as pw:
         rec(f"T3 phone {lab}: Play is under the progress", s["go"][1] > s["pg"][1], (s["go"], s["pg"]))
         if lab == "live": rec(f"T4 phone {lab}: row picture is 129x97", s["row"] and s["row"][2:4] == [129, 97], s["row"])
         else: rec(f"T4 phone {lab}: row picture is 100x67 (3:2, RP18, mockup v8.5)", s["row"] and s["row"][2:4] == [100, 67], s["row"])
+        rec(f"T7 phone {lab}: row year " + ("on its own line" if lab == "live" else "in the label, no year line (RP18)"), s["ry"] == ([False, "block"] if lab == "live" else [True, "none"]), s["ry"])
         rec(f"T6 phone {lab}: row pictures " + ("full brightness" if lab == "live" else "dimmed to 70% (RP18)"), s["rf"] in ((None, "none") if lab == "live" else ("brightness(0.7)",)), s["rf"])
         t = run({"width": 390, "height": 844}, q, title=True)
         rec(f"T5 phone {lab}: a long card title stops at 2 lines", t["tl"][0] > t["tl"][1] and t["tl"][1] <= 2 * t["tl"][2] + 2, t["tl"])
