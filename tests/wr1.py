@@ -27,8 +27,8 @@ with sync_playwright() as p:
             pg.add_init_script(init(who)); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3500)
             rows = pg.evaluate(ROWS)
             if True:  # live since 9 Dec 13:1x (Javier's go): staging and live run the same checks
-                rec(f"W1 [{lab}] {who}: every row is a 124px box with 18px corners (v3 rows since 18 Dec, WV18)", len(rows) > 0 and all(r["h"] == 124 and r["rad"] == "18px" for r in rows), rows)
-                rec(f"W2 [{lab}] {who}: pictures sit 14px in from the box, 97px tall (v3 since 18 Dec, WV18)", all(r["edge"] is None or r["edge"] == 14 for r in rows) and all(r["vh"] is None or r["vh"] == 97 for r in rows), rows)
+                rec(f"W1 [{lab}] {who}: rows are 18px-corner boxes: 124px on live (v3); on staging they follow their text (100x67 pictures, RP18)", len(rows) > 0 and all((r["h"] == 124 if lab == "live" else r["h"] >= 90) and r["rad"] == "18px" for r in rows), rows)
+                rec(f"W2 [{lab}] {who}: pictures sit 14px in from the box: 97px tall on live, 67px on staging (RP18)", all(r["edge"] is None or r["edge"] == 14 for r in rows) and all(r["vh"] is None or r["vh"] == (97 if lab == "live" else 67) for r in rows), rows)
                 rec(f"W3 [{lab}] {who}: plain rows dark #141416 like Radio", all(r["bg"] == "rgb(20, 20, 22)" for r in rows if "top" not in r["cls"]), rows)
             else:
                 rec(f"W4 [{lab}] {who}: live unchanged (no boxes)", all(r["rad"] != "18px" for r in rows), rows)
