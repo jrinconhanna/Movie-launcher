@@ -29,10 +29,7 @@ with sync_playwright() as pw:
         pg.close(); return m
     for lab, q in (("live", ""), ("staging", "?staging")):
         s = run({"width": 390, "height": 844}, q)
-        if lab == "live":
-            rec(f"T1 phone {lab}: card picture full width on top, 16:9", s["im"] and s["im"][2] == s["go"][2] and abs(s["im"][3] - round(s["im"][2] * 9 / 16)) <= 1, s["im"])
-            rec(f"T2 phone {lab}: picture 14px in from the card's left, same edge as Play", s["im"] and s["im"][0] - s["card"][0] == 14 and s["im"][0] == s["go"][0], (s["im"], s["card"]))
-        else:  # 18 Dec 10:15 (Javier, mockup v7.8): picture flush with the card's top and sides (FT18)
+        if True:  # 18 Dec 10:15 (Javier, mockup v7.8): picture flush with the card's top and sides (FT18, live 10:19)
             rec(f"T1 phone {lab}: card picture flush with the card's top and sides, 16:9", s["im"] and s["im"][0] == s["card"][0] and s["im"][1] == s["card"][1] and s["im"][2] == s["card"][2] and abs(s["im"][3] - round(s["im"][2] * 9 / 16)) <= 1, (s["im"], s["card"]))
             rec(f"T2 phone {lab}: label and Play stay 14px in from the card", s["go"][0] - s["card"][0] == 14, (s["go"], s["card"]))
         rec(f"T3 phone {lab}: Play is under the progress", s["go"][1] > s["pg"][1], (s["go"], s["pg"]))
