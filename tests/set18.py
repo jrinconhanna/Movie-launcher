@@ -29,7 +29,7 @@ with sync_playwright() as p:
             rec("S5 staging: tap Settings opens it", pg.evaluate("document.querySelector('#foot > details.set18').open"))
             pg.click("#foot > details.set18 > summary"); pg.wait_for_timeout(600); pg.evaluate("window.scrollTo(0,300)"); pg.wait_for_timeout(300); y0 = pg.evaluate("scrollY")
             pg.click("#foot > details.set18 > summary"); pg.wait_for_timeout(900)
-            vis = pg.evaluate("(()=>{var d=document.querySelector('#foot > details.set18'),r=d.getBoundingClientRect(),f=document.getElementById('foot');return d.open && r.top>=0 && r.bottom<=innerHeight-parseFloat(getComputedStyle(f).paddingBottom)+14})()")
+            vis = pg.evaluate("(()=>{var d=document.querySelector('#foot > details.set18'),r=d.getBoundingClientRect(),f=document.getElementById('foot');var t=innerHeight;document.querySelectorAll('body *').forEach(e=>{if(e.offsetHeight&&getComputedStyle(e).position==='fixed'){var q=e.getBoundingClientRect();if(q.bottom>=innerHeight-2&&q.top>innerHeight/2&&q.top<t)t=q.top}});return d.open && r.top>=0 && r.bottom<=t-6})()")
             rec("S10 staging: opening Settings scrolls all of it into view", vis)
             pg.click("#foot > details.set18 > summary"); pg.wait_for_timeout(900)
             rec("S11 staging: closing Settings goes back to where you were", abs(pg.evaluate("scrollY") - y0) <= 2, (y0, pg.evaluate("scrollY")))
