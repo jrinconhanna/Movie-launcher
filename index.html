@@ -481,8 +481,10 @@ html.rt22 .nowc .im{width:calc(100% + 28px)!important;margin:-14px -14px 0!impor
 html.rt23 .p2list .p2r:not(.p2empty),html.rt23 .p2list .p2r.p2empty{grid-template-columns:100px minmax(0,1fr)!important}
 html.rt23 .p2list .p2r:not(.p2empty) .p2v,html.rt23 .p2list .p2r.p2empty .p2v{width:100px!important;height:67px!important}
 html.rt23 .p2list .p2r:not(.p2empty) .p2v img{filter:brightness(.7)}
-html.rt23 .p2list .p2r .m{display:flex!important;white-space:nowrap!important}html.rt23 .p2list .p2r .m .mtx{overflow:hidden;text-overflow:ellipsis;min-width:0}html.rt23 .p2list .p2r .m .yr23{flex:none}html.rt23 .p2list .p2r .wrd{display:none!important} /* 18 Dec 12:36 (Javier): row pictures dimmed to 70% */
-html.rt23 .p2list .p2r:not(.p2empty) .p2v{align-self:start!important;margin-top:5px!important} /* 18 Dec 12:31 (Javier, mockup v8.5): row pictures 100x67 (3:2), top level with the label; staging until the go */
+html.rt23 .p2list .p2r:not(.p2empty) .m{display:flex!important;white-space:nowrap!important}html.rt23 .p2list .p2r .m .mtx{overflow:hidden;text-overflow:ellipsis;min-width:0}html.rt23 .p2list .p2r .m .yr23{flex:none}html.rt23 .p2list .p2r .wrd{display:none!important} /* 18 Dec 12:36 (Javier): row pictures dimmed to 70% */
+html.rt23 .p2list .p2r:not(.p2empty) .p2v{align-self:start!important;margin-top:0!important}
+html.rt23.rt18 .p2list .p2r:not(.p2empty),html.rt23.rt18 .p2list .p2r.p2empty{padding-top:8.5px!important;padding-bottom:8.5px!important} /* 18 Dec 13:13 (Javier, mockup v8.6): rows 10px top and bottom (8.5 + the 1.5px border), picture and label start on the same line */
+html.rt23 .p2list .p2r:not(.p2empty)>div:nth-child(2){padding-top:0!important} /* 18 Dec 12:31 (Javier, mockup v8.5): row pictures 100x67 (3:2), top level with the label; staging until the go */
 }
 
 /* stagingv2/v3 18 Dec (Javier): rows keep the card's margin from the border (14px all round), so row pictures and texts line up with the card's */
