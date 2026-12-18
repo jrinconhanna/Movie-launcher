@@ -29,7 +29,7 @@ with sync_playwright() as p:
             rec("S5 staging: tap Settings opens it", pg.evaluate("document.querySelector('#foot > details.set18').open"))
             pg.click("#foot > details.set18 > summary"); pg.wait_for_timeout(600); pg.evaluate("window.scrollTo(0,300)"); pg.wait_for_timeout(300); y0 = pg.evaluate("scrollY")
             pg.click("#foot > details.set18 > summary"); pg.wait_for_timeout(900)
-            vis = pg.evaluate("(()=>{var d=document.querySelector('#foot > details.set18'),r=d.getBoundingClientRect(),f=document.getElementById('foot');var t=innerHeight;document.querySelectorAll('body *').forEach(e=>{if(e.offsetHeight&&getComputedStyle(e).position==='fixed'){var q=e.getBoundingClientRect();if(q.bottom>=innerHeight-2&&q.top>innerHeight/2&&q.top<t)t=q.top}});return d.open && r.top>=0 && r.bottom<=t-6})()")
+            vis = pg.evaluate("(()=>{var d=document.querySelector('#foot > details.set18'),r=d.getBoundingClientRect(),f=document.getElementById('foot');var t=innerHeight;document.querySelectorAll('body *').forEach(e=>{if(e.offsetHeight&&getComputedStyle(e).position==='fixed'){var q=e.getBoundingClientRect();if(q.bottom>=innerHeight-160&&q.top>innerHeight/2&&q.top<t)t=q.top}});return d.open && r.top>=0 && r.bottom<=t-6})()")
             rec("S10 staging: opening Settings scrolls all of it into view", vis)
             pg.click("#foot > details.set18 > summary"); pg.wait_for_timeout(900)
             rec("S11 staging: closing Settings goes back to where you were", abs(pg.evaluate("scrollY") - y0) <= 2, (y0, pg.evaluate("scrollY")))
@@ -37,7 +37,7 @@ with sync_playwright() as p:
             st = pg.evaluate("(()=>{var d=document.querySelector('#foot > details.set18'),c=getComputedStyle(d);return [c.borderTopWidth,c.backgroundColor,getComputedStyle(d.querySelector('summary')).fontWeight]})()")
             rec("S8 staging: Settings has no box and isn't bold", st[0] == "0px" and st[1] in ("rgba(0, 0, 0, 0)", "transparent") and st[2] == "400", st)
             pg.evaluate("window.scrollTo(0,1e6)"); pg.wait_for_timeout(1700)
-            gap = pg.evaluate("(()=>{var f=document.getElementById('foot'),b=f.getBoundingClientRect().bottom-parseFloat(getComputedStyle(f).paddingBottom),t=innerHeight;document.querySelectorAll('body *').forEach(e=>{if(e.offsetHeight&&getComputedStyle(e).position==='fixed'){var r=e.getBoundingClientRect();if(r.bottom>=innerHeight-2&&r.top>innerHeight/2&&r.top<t)t=r.top}});return Math.round(t-b)})()")
+            gap = pg.evaluate("(()=>{var f=document.getElementById('foot'),b=f.getBoundingClientRect().bottom-parseFloat(getComputedStyle(f).paddingBottom),t=innerHeight;document.querySelectorAll('body *').forEach(e=>{if(e.offsetHeight&&getComputedStyle(e).position==='fixed'){var r=e.getBoundingClientRect();if(r.bottom>=innerHeight-160&&r.top>innerHeight/2&&r.top<t)t=r.top}});return Math.round(t-b)})()")
             rec("S9 staging: scrolled to the end, Settings sits 8–20px above the bottom bars", 8 <= gap <= 20, gap)
         else:
             rec("S6 live unchanged: no Settings fold", not g["set"], g)

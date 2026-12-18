@@ -53,8 +53,8 @@ with sync_playwright() as p:
     rec("W18 picture chips 8pt from the corner", ev("[...document.querySelectorAll('.p2v .bpair, .p2v > .badge:not(.epb), .nowc .im .nbp, .nowc .im > .lenb')].every(function(e){var a=e.getBoundingClientRect(),p=e.closest('.p2v,.im').getBoundingClientRect();return Math.round(p.right-a.right)===8&&Math.round(p.bottom-a.bottom)===8})") is True)
     rec("W19 bottom tab highlight starts at 14pt", ev("Math.round(document.querySelector('#top button').getBoundingClientRect().left)") == 14)
     W = ev("innerWidth"); pg.evaluate("window.scrollTo(0,900)"); pg.wait_for_timeout(500)
-    nb = ev("(function(){var b=document.querySelector('#nowbot.show .in');if(!b)return null;var a=b.getBoundingClientRect(),t=b.querySelector('.th').getBoundingClientRect(),p=b.querySelector('.pl').getBoundingClientRect();return [Math.round(a.left),Math.round(a.right),Math.round(t.left),Math.round(p.right)]})()")
-    rec("W20 mini bar on the grid (14pt margins, thumb at 28, play 28 from the right)", nb is None or nb == [14, W-14, 28, W-28], nb)
+    nb = ev("(function(){var b=document.querySelector('#nowbot.show:not(.rb19) .in');if(!b)return null;var a=b.getBoundingClientRect(),t=b.querySelector('.th').getBoundingClientRect(),p=b.querySelector('.pl').getBoundingClientRect();return [Math.round(a.left),Math.round(a.right),Math.round(t.left),Math.round(p.right)]})()")
+    rec("W20 old mini bar on the grid (14pt margins, thumb at 28, play 28 from the right); the Radio-style bar (RB19, staging) is checked in rb19.py", nb is None or nb == [14, W-14, 28, W-28], nb)
     pg.evaluate("window.scrollTo(0,0)")
     for tab in ["Next", "Discover"]:
         pg.evaluate("t=>sessionStorage.setItem('mlTop',t)", tab); pg.reload(); pg.wait_for_timeout(1500)
