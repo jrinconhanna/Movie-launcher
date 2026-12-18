@@ -20,7 +20,8 @@ with sync_playwright() as p:
         pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("**/library.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=body))
         pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(1200)
         txt = pg.evaluate("(document.querySelector('.tocheck')||{}).innerText||''")
-        if stg:
+        if stg:  # 18 Dec ST18: the To check fold left the page on staging (slice map Later · Content check)
+            rec("C1 staging: no To check fold on the page", not pg.evaluate("!!document.querySelector('.tocheck')")); rec(f"C4 no page errors ({q or 'live'})", not errs, errs); pg.close(); continue
             rec("C1 staging: To check counts the series", f"{NB} series" in txt, (NB, txt[:120]))
             pg.evaluate("document.querySelectorAll('.tocheck, .tocheck details').forEach(d=>d.open=true)"); pg.wait_for_timeout(150)
             t2 = pg.evaluate("document.querySelector('.tocheck').innerText")

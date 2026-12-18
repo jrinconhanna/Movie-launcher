@@ -44,10 +44,11 @@ with sync_playwright() as p:
             if True:  # V3.2 live (1 Dec): live links to Jellyfin exactly like staging
                 w = "staging" if stage else "live"
                 rec(f"J1 [{size}] {w} asks Jellyfin for its videos once", len(hits) == 1, hits)
-                rec(f"J2 [{size}] {w} footer: linked {n_of - 1} of {n_of} titles", f"linked {n_of - 1} of {n_of} titles" in foot, foot[:200])
-                rec(f"J3 [{size}] the one left out is listed by name", skip and skip in pg.evaluate("[...document.querySelectorAll('.jfst li')].map(l=>l.textContent).join('|')"), skip)
+                if stage: rec(f"J2 [{size}] staging Settings: Jellyfin ✓ (18 Dec ST18: link counts left the page, see slice map Later · Content check)", "Jellyfin \u2713" in pg.evaluate("(document.querySelector('#foot .jf18w')||{}).textContent||''"), foot[:200])
+                else: rec(f"J2 [{size}] {w} footer: linked {n_of - 1} of {n_of} titles", f"linked {n_of - 1} of {n_of} titles" in foot, foot[:200])
+                if not stage: rec(f"J3 [{size}] the one left out is listed by name", skip and skip in pg.evaluate("[...document.querySelectorAll('.jfst li')].map(l=>l.textContent).join('|')"), skip)
             if True:  # V3.3 live (1 Dec): same checks on live
-                rec(f"J7 [{size}] {w} Tech: linked {t_of - 1} of {t_of}", f"Tech · linked {t_of - 1} of {t_of} videos" in pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"), pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"))
+                if not stage: rec(f"J7 [{size}] {w} Tech: linked {t_of - 1} of {t_of}", f"Tech · linked {t_of - 1} of {t_of} videos" in pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"), pg.evaluate("(document.querySelector('.jftech')||{}).textContent||''"))
                 tr = pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text="GSP").first
                 if tr.count():
                     w = pg.evaluate("(()=>{var b=document.querySelector('.jfbar b');return b?b.style.width:''})()")
@@ -66,7 +67,7 @@ with sync_playwright() as p:
                     pg.evaluate("(document.querySelector('#endpop .epft button')||document.querySelector('#toast .undo')).click()"); pg.wait_for_timeout(500)
                     rec(f"J13 [{size}] Undo puts the channel back", pg.evaluate("(()=>{var e=[...document.querySelectorAll('.nowc, .p2r')].find(x=>/GSP/.test(x.textContent));if(!e)return '';var t=e.querySelector('.bd b')||e.querySelector('.t');return t?t.textContent:''})()") == t0)
                 else: rec(f"J10 [{size}] a GSP row on Watching to tap", False)
-                rec(f"J8 [{size}] the Tech video left out is listed by its path", tskip and tskip in pg.evaluate("[...document.querySelectorAll('.jftechmiss li')].map(l=>l.textContent).join('|')"), tskip)
+                if not stage: rec(f"J8 [{size}] the Tech video left out is listed by its path", tskip and tskip in pg.evaluate("[...document.querySelectorAll('.jftechmiss li')].map(l=>l.textContent).join('|')"), tskip)
             else:
                 rec(f"J9 [{size}] live: no Tech batch line yet", "Tech batch" not in foot)
             rec(f"J6 [{size}] no page errors", not errs, errs); pg.close()

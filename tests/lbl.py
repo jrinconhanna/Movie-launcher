@@ -49,7 +49,7 @@ with sync_playwright() as p:
     cr = pg.evaluate("(function(){var c=document.querySelector('.nowc .pgr .cnt'),s=document.querySelector('.nowc .bd small');return c?[c.textContent,s.textContent]:null})()")
     rec("L18 staging: Now watching counter sits at the right end of the progress bar, not on the info line", bool(cr) and "/" in cr[0] and cr[0] not in cr[1] and not cr[1].rstrip().endswith("\u2022"), cr)
     lc = pg.evaluate("(function(){var d=document.querySelector('#foot > details.libchk');if(!d)return null;return [d.querySelector('summary').textContent, !!d.querySelector('details.tocheck'), !!d.querySelector('details.jfst'), !document.querySelector('#foot > details.tocheck, #foot > details.jfst')]})()")
-    rec("L19 staging: Jellyfin and To check sit inside one 'Library checks' fold; the footer line stays outside", bool(lc) and lc[0].startswith("Library checks") and "to check" in lc[0] and lc[1] and lc[3] and bool(pg.evaluate("!!document.querySelector('#foot .vrl') && !document.querySelector('#foot details.libchk .vrl')")), lc)
+    rec("L19 staging (18 Dec ST18): the footer is one 'Settings' fold with the footer line inside; no Library checks fold", bool(pg.evaluate("(()=>{var d=document.querySelector('#foot > details.set18');return !!d && !!d.querySelector('.vrl') && !document.querySelector('#foot details.tocheck, #foot details.jfst')})()")))
     c0 = pg.evaluate("!!document.querySelector('#foot .fcred')")
     pg.evaluate("document.querySelector('#foot .crb').click()"); pg.wait_for_timeout(100)
     op = pg.evaluate("(function(){var p=document.querySelector('#foot .crw.on .crp');return p&&p.offsetHeight>0?p.textContent:''})()")
