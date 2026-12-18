@@ -29,7 +29,7 @@ with sync_playwright() as p:
             rec("D2 [staging] docs and movies: release year (Djokovic 2026, The Social Reckoning 2026)", g("Novak").get("d") == "2026" and g("The Social").get("d") == "2026", rows)
             rec("D3 [staging] GSP: the course year from data/courses.json (1999, since 9 Dec 11:0x)", g("Managing").get("d") == "1999", rows)
             rec("D4 [staging] hero talk: month + year", c["hero"] is not None and len(c["hero"].split()) == 2 and c["hero"].split()[1].isdigit(), c["hero"])
-            rec("D5 [staging] same gaps hero and rows: label to title 4px, title to date 3px", c["hg1"] == 4 and c["hg2"] == 3 and all(v["g1"] == 4 and (v["g2"] in (None, 3)) for v in rows.values()), c)
+            rec("D5 [staging] same gaps hero and rows: label to title 4px, title to date 3px (hero date sits in the label since 18 Dec, WV18)", c["hg1"] == 4 and (c["hg2"] in (None, 3) or c["hg2"] < 0) and all(v["g1"] == 4 and (v["g2"] in (None, 3)) for v in rows.values()), c)
         else:
             rec("D6 [live] unchanged: no date lines", c["hero"] is None and all(v["d"] is None for v in rows.values()), c)
         rec(f"D7 [{lab}] no page errors", not errs, errs); pg.close()

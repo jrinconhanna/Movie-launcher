@@ -1,7 +1,6 @@
 # layer: e2e
-"""17 Dec staging: phone Watching card + rows in the Radio tile format (mockup '1 Radio tile').
-Checks: on a phone with ?staging, the card picture sits inside the box at 149x112 with progress and Play below it,
-rows use an 89x67 picture inside the box; on desktop, and on the phone without ?staging, nothing changes.
+"""18 Dec live (WV18): phone Watching = v3: card picture full width on top inside the box, title max 2 lines, rows 129x97.
+Live and staging the same; desktop unchanged. Previous best: commit 9b04609.
 Run: python3 tests/rt17.py"""
 import http.server, os, socketserver, threading
 from playwright.sync_api import sync_playwright
@@ -19,21 +18,24 @@ M = """(function(){var c=document.querySelector('.nowc'),i=c&&c.querySelector('.
  return {im:b(i),pg:b(g),go:b(p),row:b(r),card:b(c)}})()"""
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path=CHROME)
-    def run(vp, q):
+    def run(vp, q, title=False):
         pg = br.new_page(viewport=vp); pg.route("**/api.trakt.tv/**", lambda r: r.abort())
         pg.goto(f"http://127.0.0.1:{PORT}/index.html{q}"); pg.wait_for_timeout(1800)
         w = pg.query_selector('#whopick button')
         if w: w.click(); pg.wait_for_timeout(1200)
-        m = pg.evaluate(M); pg.close(); return m
-    s = run({"width": 390, "height": 844}, "?staging")
-    rec("T1 phone staging: card picture is 149x112", s["im"] and s["im"][2:4] == [149, 112], s["im"])
-    rec("T2 phone staging: picture sits inside the box (14px in from the card's left)", s["im"] and s["card"] and s["im"][0] - s["card"][0] == 14, (s["im"], s["card"]))
-    rec("T3 phone staging: progress starts 14px under the picture", s["pg"] and s["pg"][1] - s["im"][4] == 14, (s["im"], s["pg"]))
-    rec("T4 phone staging: Play is full width under the progress", s["go"] and s["go"][1] > s["pg"][1] and s["go"][2] >= s["card"][2] - 30, (s["go"], s["card"]))
-    rec("T5 phone staging: row picture is 89x67", s["row"] and s["row"][2:4] == [89, 67], s["row"])
-    l = run({"width": 390, "height": 844}, "")
-    rec("T6 phone live: card unchanged (picture full width on top)", l["im"] and l["im"][2] > 300, l["im"])
-    d = run({"width": 1280, "height": 900}, "?staging")
-    rec("T7 desktop staging: card unchanged (big picture)", d["im"] and d["im"][2] > 300, d["im"])
+        if title: pg.evaluate("var b=document.querySelector('.nowc .bd>b');b.textContent='Managing People - Communication and Team Building in a Long Session'"); pg.wait_for_timeout(200)
+        m = pg.evaluate(M)
+        if title: m["tl"] = pg.evaluate("(()=>{var b=document.querySelector('.nowc .bd>b');return [b.scrollHeight,b.clientHeight,parseFloat(getComputedStyle(b).lineHeight)||26]})()")
+        pg.close(); return m
+    for lab, q in (("live", ""), ("staging", "?staging")):
+        s = run({"width": 390, "height": 844}, q)
+        rec(f"T1 phone {lab}: card picture full width on top, 16:9", s["im"] and s["im"][2] == s["go"][2] and abs(s["im"][3] - round(s["im"][2] * 9 / 16)) <= 1, s["im"])
+        rec(f"T2 phone {lab}: picture 14px in from the card's left, same edge as Play", s["im"] and s["im"][0] - s["card"][0] == 14 and s["im"][0] == s["go"][0], (s["im"], s["card"]))
+        rec(f"T3 phone {lab}: Play is under the progress", s["go"][1] > s["pg"][1], (s["go"], s["pg"]))
+        rec(f"T4 phone {lab}: row picture is 129x97", s["row"] and s["row"][2:4] == [129, 97], s["row"])
+        t = run({"width": 390, "height": 844}, q, title=True)
+        rec(f"T5 phone {lab}: a long card title stops at 2 lines", t["tl"][0] > t["tl"][1] and t["tl"][1] <= 2 * t["tl"][2] + 2, t["tl"])
+    d = run({"width": 1280, "height": 900}, "")
+    rec("T7 desktop live: card unchanged (big picture)", d["im"] and d["im"][2] > 300, d["im"])
     br.close()
 print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)

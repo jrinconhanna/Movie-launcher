@@ -29,8 +29,8 @@ with sync_playwright() as p:
         if size == "phone":
             for i, n in enumerate(["Now", "Outline", "Glow", "Bigger", "BiggerOutline", "BigTitleOutline", "BigTitleGlow"]): pg.click(f"#nwsw button >> nth={i}"); pg.wait_for_timeout(100); pg.screenshot(path=f"/tmp/nw_{n}.png", clip={"x": 0, "y": 0, "width": 390, "height": 560})
         pg.click("#nwsw button >> nth=0"); rec(f"N4 [{size}] Picked = big title + outline", lab() == "Picked" and "214, 60, 60" in sh(), sh())
-        pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_selector(".p2list"); rec(f"N5 [{size}] plain staging: no switcher; card has the 26px title and the amber TOC outline (V3.6)", not pg.evaluate("document.getElementById('nwsw')") and "245, 185, 66" in sh() and pg.evaluate("getComputedStyle(document.querySelector('.nowc b')).fontSize") == "26px", sh())
-        pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_selector(".p2list"); rec(f"N10 [{size}] live: 26px title + amber TOC outline (V3.6)", "245, 185, 66" in sh() and pg.evaluate("getComputedStyle(document.querySelector('.nowc b')).fontSize") == "26px")
+        pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_selector(".p2list"); rec(f"N5 [{size}] plain staging: no switcher; card has the 26px title and the amber TOC outline (V3.6)", not pg.evaluate("document.getElementById('nwsw')") and "245, 185, 66" in sh() and pg.evaluate("getComputedStyle(document.querySelector('.nowc b')).fontSize") == ("22px" if size == "phone" else "26px"), sh())
+        pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_selector(".p2list"); rec(f"N10 [{size}] live: amber TOC outline (V3.6); title 22px on the phone since 18 Dec (WV18), 26px on desktop", "245, 185, 66" in sh() and pg.evaluate("getComputedStyle(document.querySelector('.nowc b')).fontSize") == ("22px" if size == "phone" else "26px"))
         rec(f"N6 [{size}] no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed")
