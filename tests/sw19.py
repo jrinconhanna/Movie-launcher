@@ -28,6 +28,8 @@ with sync_playwright() as p:
             rec("S2 staging: a half circle after each label, left then right, no dots", len(sl) == 1 and sl[0]["hc"] == ["l8", "r8"] and sl[0]["dots"] == 0, sl)
             rec("S3 staging: no separate Movies row", not any(r["k"] == ["Movies"] for r in rows if "sw19" not in r["cls"]), rows)
             g = pg.evaluate("(()=>{var pg=document.querySelector('.p2slot.sw19 .p2pg');pg.scrollLeft=pg.clientWidth;return [pg.scrollWidth>pg.clientWidth*1.9, getComputedStyle(pg).scrollSnapType]})()")
+            hs = pg.evaluate("(()=>{var a=[...document.querySelectorAll('.p2list>.p2r:not(.p2empty)')].map(e=>Math.round(e.getBoundingClientRect().height)),s=document.querySelector('.p2slot.sw19');return [a,Math.round(s.getBoundingClientRect().height)]})()")
+            rec("S8 staging: the slot is as tall as a normal row (no empty space under it)", hs[0] and abs(hs[1] - max(hs[0])) <= 4, hs)
             rec("S4 staging: the slot swipes sideways (two pages, snap)", g[0] and "x" in g[1], g)
             hc = pg.evaluate("(()=>{var h=document.querySelector('.p2slot.sw19 .p2r .m'),c=getComputedStyle(h,'::after');return [c.width,c.borderTopColor]})()")
             rec("S5 staging: half circle looks like Radio's (8px, #4a4a4f edge)", hc == ["8px", "rgb(74, 74, 79)"], hc)
