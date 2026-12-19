@@ -31,15 +31,17 @@ with K.sync_playwright() as p:
             rec("S2 [staging] paused, played again at 09:00: counts as fun", f2 >= 3, f2)
             pg.reload(); pg.wait_for_timeout(2500); pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1500)
             pg.evaluate("document.querySelector('#rdf .rhfire').click()"); pg.wait_for_timeout(400)
-            L = pg.evaluate("(()=>{var p=document.querySelector('#rhweek .pl18');if(!p)return null;return {dev:[...p.querySelectorAll('.pl18d span')].map(e=>e.textContent),rows:[...p.querySelectorAll('.pl18r')].map(e=>[e.dataset.k,e.textContent])}})()")
-            rec("L1 [staging] 🔥 popup shows the play log", L is not None, L)
-            rec("L2 [staging] a free night row and a Chill row for Kill Tony", bool(L) and any(k == 'n' and 'Kill Tony' in t and 'night, free' in t for k, t in L['rows']) and any(k == 'f' and 'Kill Tony' in t and 'Chill' in t for k, t in L['rows']), L)
-            rec("L3 [staging] per-device row: This device first", bool(L) and L['dev'][:1] == ['This device'], L)
+            # 20 Dec (PH20): the log leaves the popup but is still recorded on the phone
+            pop = pg.evaluate("(()=>{var p=document.getElementById('rhweek');return p?{log:!!p.querySelector('.pl18'),rows:[...p.querySelectorAll('.ptr span')].map(e=>e.textContent)}:null})()")
+            rec("L1 [staging] 🔥 popup: only Tech, Tech-Chill, Chill; no play log (20 Dec)", bool(pop) and not pop['log'] and pop['rows'] == ['Tech', 'Tech-Chill', 'Chill'], pop)
+            lg = pg.evaluate("JSON.stringify(window.__playlog ? window.__playlog() : null)")
+            rec("L2 [staging] the hidden log still holds the Kill Tony plays", bool(lg) and 'null' != lg and len(__import__('json').loads(lg)) >= 2, lg)
         else:
             rec("S3 [live] unchanged: past 08:00 without a pause counts as fun", f1 >= 3, f1)
             pg.reload(); pg.wait_for_timeout(2500); pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1500)
             pg.evaluate("document.querySelector('#rdf .rhfire').click()"); pg.wait_for_timeout(400)
-            rec("L4 [live] the play log shows in the popup (PL18 live 18 Dec 15:38)", pg.evaluate("!!document.querySelector('#rhweek .pl18')"))
+            PH = "var PH20 = true" in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "index.html")).read()
+            rec("L4 [live] play log in the popup only until PH20 goes live", pg.evaluate("!!document.querySelector('#rhweek .pl18')") == (not PH))
         rec(f"E1 [{lab}] no page errors", not errs, errs); pg.close()
         # lock: 🔥 already at −45; started 07:xx, it keeps playing past 08:00 until paused
         pg, errs = start(b, q, seed=LOCK); pg.evaluate("window.__fakeHour=9"); pg.wait_for_timeout(4000); on = pg.evaluate("!" + A + ".paused")
