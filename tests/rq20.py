@@ -1,5 +1,6 @@
 # layer: e2e
 # V3-Fix small fix (20 Dec, Javier): Radio rows below the hero: label/text top-aligned with the cover, ▶ stays centred.
+# 20 Dec 00:17 (mockup v1.3 option 3): 14px above and below each row's content; a swipe pair resizes to the row you are on.
 # Live follows the RQ20 flag, so going live is one switch with no test repairs.
 import os, sys, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +21,15 @@ with K.sync_playwright() as p:
         if on: rec(nm + ": label top = cover top on every row", all(abs(r["dt"]) <= 1 for r in rows), rows)
         else: rec(nm + ": rows still centred (flag off)", any(abs(r["dt"]) > 1 for r in rows), rows)
         rec(nm + ": ▶ centred in the row", all(abs(r["pc"]) <= 1 for r in rows), rows)
+        if on:
+            g = pg.evaluate("""(()=>{return [...document.querySelectorAll('#rdf .rhslot')].filter(b=>!b.closest('.rhrcar')||b.getBoundingClientRect().left>=0&&b.getBoundingClientRect().left<200).map(b=>{var r=b.getBoundingClientRect(),c=b.firstElementChild.getBoundingClientRect(),t=b.children[1].getBoundingClientRect(),bw=parseFloat(getComputedStyle(b).borderTopWidth);return {id:b.dataset.show,top:Math.round(c.top-r.top-bw),bot:Math.round(r.bottom-bw-Math.max(c.bottom,t.bottom))}})})()""")
+            rec(nm + ": 14px above and below each row's content", len(g) > 0 and all(x["top"] == 14 and abs(x["bot"] - 14) <= 1 for x in g), g)
+            fitc = "(()=>{var c=document.querySelector('#rdf .rhrcar'),pg=c.querySelector('.rhpg'),n=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth)),k=pg.children[n];return {car:Math.round(c.getBoundingClientRect().height),row:Math.round(k.getBoundingClientRect().height+pg.offsetTop),n:n,h:[...pg.children].map(x=>Math.round(x.getBoundingClientRect().height))}})()"
+            f0 = pg.evaluate(fitc)
+            rec(nm + ": a swipe pair is as tall as the row showing", abs(f0["car"] - f0["row"]) <= 1, f0)
+            pg.evaluate("(()=>{var pg=document.querySelector('#rdf .rhrcar .rhpg');pg.scrollLeft=pg.children[1].offsetLeft-pg.children[0].offsetLeft})()"); pg.wait_for_timeout(400)
+            f1 = pg.evaluate(fitc)
+            rec(nm + ": swiped to the other show, the pair resizes to it", f1["n"] == 1 and abs(f1["car"] - f1["row"]) <= 1, f1)
         if q == "?staging": pg.screenshot(path="/tmp/rq20.png")
         rec(nm + ": no page errors", not errs, errs); pg.close()
     b.close()
