@@ -52,7 +52,8 @@ with sync_playwright() as p:
         if on:
             pg, errs = go(b, q, lp="v:t:1a6cdf0dcdfd")
             c = pg.evaluate(C); d = pg.evaluate(S)
-            rec(nm + ": playlist played last: the card opens on the playlist, Tech still left", bool(c) and c["ids"] == tp and c["n"] == 1, c)
+            TD = q == "?staging" or "var TD20 = true" in open(os.path.join(ROOT, "index.html")).read()
+            rec(nm + (": playlist played last: the card still opens on TOC, Tech left (20 Dec, Bugs · 3)" if TD else ": playlist played last: the card opens on the playlist, Tech still left"), bool(c) and c["ids"] == tp and c["n"] == (0 if TD else 1), c)
             rec(nm + ": playlist played last: no separate Tech row", not any(r["id"] == tp[0] for r in d["rows"]), d["rows"])
             if q == "?staging": pg.screenshot(path="/tmp/tp20b.png")
             rec(nm + ": playlist played last: no page errors", not errs, errs); pg.close()
