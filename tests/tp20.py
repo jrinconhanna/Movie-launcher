@@ -41,8 +41,21 @@ with sync_playwright() as p:
         pg.close()
         pg, errs = go(b, q)
         d = pg.evaluate(S)
-        rec(nm + ": Tech on top: the playlist still shows as a row (top card swipe is piece 2)", any(r["id"] == "f:Playlists/Hamel Husein (Evals)" for r in d["rows"]), d["rows"])
+        C = """(()=>{var c=document.querySelector('#grid .nwcar .p2pg');if(!c)return null;var K=[...c.children];var n=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));return {ids:K.map(x=>x.dataset.id),hc:K.map(x=>x.classList.contains('hcl')?'l':x.classList.contains('hcr')?'r':''),n:n}})()"""
+        c = pg.evaluate(C)
+        if on:
+            rec(nm + ": Tech on top: the card swipes Tech → playlist, Tech left, ◐ halves", bool(c) and c["ids"] == tp and c["hc"] == ["l", "r"] and c["n"] == 0, c)
+            rec(nm + ": Tech on top: no separate Playlist row", not any(r["id"] == tp[1] for r in d["rows"]), d["rows"])
+        else:
+            rec(nm + ": Tech on top: the playlist stays a row (flag off)", any(r["id"] == tp[1] for r in d["rows"]), d["rows"])
         rec(nm + ": Tech on top: no page errors", not errs, errs); pg.close()
+        if on:
+            pg, errs = go(b, q, lp="v:t:1a6cdf0dcdfd")
+            c = pg.evaluate(C); d = pg.evaluate(S)
+            rec(nm + ": playlist played last: the card opens on the playlist, Tech still left", bool(c) and c["ids"] == tp and c["n"] == 1, c)
+            rec(nm + ": playlist played last: no separate Tech row", not any(r["id"] == tp[0] for r in d["rows"]), d["rows"])
+            if q == "?staging": pg.screenshot(path="/tmp/tp20b.png")
+            rec(nm + ": playlist played last: no page errors", not errs, errs); pg.close()
     pg, errs = go(b, "?staging", who="chrissi")
     d = pg.evaluate(S)
     rec("staging: Chrissi (no Tech): the playlist shows on its own (card or plain row), no Tech pair", ("Hamel" in d["hero"] or any(r["id"] == "f:Playlists/Hamel Husein (Evals)" and r["hc"] == "" for r in d["rows"])) and not any("f:Playlists/Hamel Husein (Evals)" in x for x in d["pairs"]), d)
