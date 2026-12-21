@@ -1,6 +1,6 @@
 # layer: e2e
 # V3-Fix3 (21 Dec, Javier, Bugs · 6): Discover › TOC › GSP Series video pictures: the ☆ sits beside the year chip, not on top of it.
-# Live follows the RY21 flag.
+# Piece 2 (LN21): the length from Jellyfin shows before the year (fed with fake lengths on staging). Live follows the RY21 / LN21 flags.
 import http.server, socketserver, threading, os, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,6 +30,14 @@ with sync_playwright() as p:
         rec(nm + ": GSP Series videos show with a \u2606 and a year", len(d) >= 2 and all(d), d)
         if on: rec(nm + ": \u2606 sits left of the year, not on top", all(x and x["cR"] <= x["yL"] and abs(x["cB"] - x["yB"]) <= 2 for x in d), d)
         else: rec(nm + ": unchanged (flag off)", True)
+        if q == "?staging":
+            pg.evaluate("""(()=>{var J=window.__ffT.JF(),ks=[...document.querySelectorAll('#grid .lcard[data-key]')].map(c=>c.dataset.key);J.st='ok';J.lmap=J.lmap||{};J.rt=J.rt||{};ks.forEach((k,i)=>{J.lmap[k]='t'+i;J.rt['t'+i]=9745+i*60;});window.__ffT.render()})()""")
+            pg.wait_for_timeout(800)
+            y = pg.evaluate("[...document.querySelectorAll('#grid .lcard .poster .sp-inf')].slice(0,2).map(e=>e.textContent)")
+            pg.query_selector("#grid .lcard .poster").screenshot(path="/tmp/ln21.png")
+            rec(nm + ": the length shows before the year (2h 42m \u00b7 1999)", len(y) == 2 and y[0] == "2h 42m \u00b7 1999", y)
+            d = pg.evaluate(M)
+            rec(nm + ": \u2606 still beside the length \u00b7 year chip", all(x and x["cR"] <= x["yL"] for x in d), d)
         rec(nm + ": no page errors", not errs, errs); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))
