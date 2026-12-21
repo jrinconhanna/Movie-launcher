@@ -196,7 +196,7 @@ html.embed,html.embed body{overflow-x:clip;max-width:100%;overscroll-behavior-x:
   <div class="btns"><button class="share" id="save">Save</button><button id="cancel">Cancel</button></div>
 </div></div>
 <script>
-  const EMBED = /[?&]embed\b/.test(location.search); if (EMBED) document.documentElement.classList.add("embed"); const TF21 = false; if (EMBED && (TF21 || /[?&]staging\b/.test(location.search))) document.documentElement.classList.add("tf21"); /* V3-Fix3 (staging 21 Dec, Javier, Bugs · 5): on the iPhone the Atlas Games page rested scrolled past its top bar; the bar is now pinned (fixed) with room kept under it; flip TF21 to true on Javier's go */
+  const EMBED = /[?&]embed\b/.test(location.search); if (EMBED) document.documentElement.classList.add("embed"); const TF21 = true; /* live 21 Dec 10:5x on Javier's go */ if (EMBED && (TF21 || /[?&]staging\b/.test(location.search))) document.documentElement.classList.add("tf21"); /* V3-Fix3 (staging 21 Dec, Javier, Bugs · 5): on the iPhone the Atlas Games page rested scrolled past its top bar; the bar is now pinned (fixed) with room kept under it; flip TF21 to true on Javier's go */
   if (EMBED) { const c = document.getElementById("close"); c.hidden = false; c.onclick = () => { try { window.parent.inspClose(); } catch (e) { location.href = "./"; } }; }
   function $id(i){return document.getElementById(i);}
   const STG = /[?&](staging|inspire)\b/.test(location.search); /* 12 Dec live: the launcher opens Inspire with &inspire */ /* staging 12 Dec: Inspire tab with 2 chips */
