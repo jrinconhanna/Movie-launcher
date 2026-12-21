@@ -31,7 +31,8 @@ with K.sync_playwright() as p:
     rec("P2 [staging] once the audio arrives it plays from the place (a few seconds before 40 s)", 30 <= ct <= 42, ct)
     pg.evaluate(A + ".pause()"); pg.close()
     # P3: the place from Whatbox arrives late (after the tap): jump to it
-    pg, errs2 = K.go(b, "?staging", seed=None, fresh=True); pg.wait_for_timeout(800)
+    # (already in Now: 21 Dec, playing one that is not in Now asks Whatbox at the tap, so its place would come at once)
+    pg, errs2 = K.go(b, "?staging", seed={"sl": {"rogan": {"now": ["rogan-1"], "back": [], "at": 5}}}, fresh=True); pg.wait_for_timeout(800)
     openshow(pg, "rogan"); K.ST["s"]["p"]["rogan-1"] = {"t": 45, "at": NOW}
     tap(pg, "rogan-1"); pg.wait_for_timeout(2500)
     c0 = pg.evaluate(A + ".currentTime")
