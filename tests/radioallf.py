@@ -19,7 +19,7 @@ with K.sync_playwright() as p:
     rec("A1 [staging] All: filter icon beside search, off; all 3 episodes; All 3", pg.evaluate("!!document.querySelector('#rdf .rfaf') && !document.querySelector('#rdf .rfaf').classList.contains('on')") and pg.evaluate(ROWS) == ["killtony-0", "killtony-1", "killtony-2"] and pg.evaluate("document.querySelector('#rdf .rfall').textContent") == "All 3", pg.evaluate(ROWS))
     pg.evaluate("document.querySelector('#rdf .rfaf').click()"); pg.wait_for_timeout(200)
     m = pg.evaluate("[...document.querySelectorAll('#rdf .rfafm button')].map(b=>b.textContent+'|'+b.getAttribute('aria-checked'))")
-    rec("A2 [staging] tap it: All 3 (ticked) / Unplayed 2", m == ["All 3|true", "Unplayed 2|false"], m)
+    rec("A2 [staging] tap it: All 3 (ticked) / Unplayed 2 / Starred 0 (21 Dec)", m == ["All 3|true", "Unplayed 2|false", "Starred 0|false"], m)
     st = pg.evaluate("(()=>{var m=document.querySelector('#rdf .rfafm'),b=m.querySelector('button'),c=getComputedStyle(m),d=getComputedStyle(b),e=getComputedStyle(b.querySelector('span'));return [c.backgroundColor,c.borderRadius,d.fontSize,e.fontSize,e.fontWeight,b.getBoundingClientRect().height>=44]})()")
     rec("A2b [staging] popup looks like This week (13 Dec 12:06): #1c1c20, 14px corners, 15px rows, counts semibold, 44px rows", st == ["rgb(28, 28, 32)", "14px", "15px", "15px", "600", True], st)
     pg.evaluate("document.querySelector('#rdf .rfafm [data-af=unplayed]').click()"); pg.wait_for_timeout(200)
