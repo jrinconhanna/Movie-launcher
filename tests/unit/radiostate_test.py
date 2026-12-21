@@ -15,7 +15,7 @@ ok("S2 unplaying an episode later wins too", m["played"]["e3"]["on"] is False, m
 ok("S3 order doesn't matter (merge a,b == merge b,a)", state.merge(b, a) == m)
 junk = {"p": {"x": {"t": "lots", "at": 1}, "y": {"t": -5, "at": 1}, "z": {"t": 3, "at": 2, "evil": 1}}, "played": {"w": {"on": "yes", "at": 1}}, "other": 1}
 c = state.clean(junk)
-ok("S4 anything off-shape is dropped (bad numbers, extra fields)", c == {"p": {"z": {"t": 3.0, "at": 2}}, "played": {}, "lists": {"now": [], "back": [], "at": 0}, "pts": {}, "sl": {}}, c)
+ok("S4 anything off-shape is dropped (bad numbers, extra fields)", c == {"p": {"z": {"t": 3.0, "at": 2}}, "played": {}, "lists": {"now": [], "back": [], "at": 0}, "pts": {}, "sl": {}, "star": {}}, c)
 d = tempfile.mkdtemp()
 state.save(d, "user-A", a); state.save(d, "user-B", b)
 ok("S5 each person has their own file; mine isn't touched by hers", state.load(d, "user-A")["p"]["e1"]["t"] == 100 and state.load(d, "user-B")["p"]["e1"]["t"] == 200)
