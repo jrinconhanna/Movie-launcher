@@ -786,7 +786,7 @@ html.rt17 .rhslot .rhsp{width:26px!important;flex:0 0 26px!important} /* 18 Dec 
   function rdZero() { var z = null; try { z = JSON.parse(localStorage.getItem('firezero') || 'null'); } catch (e) {} if (!z) { z = FL.rdDaySecs(rdSt, rdToday()); try { localStorage.setItem('firezero', JSON.stringify(z)); } catch (e) {} } return z; } /* 8 Dec 13:30: this device's starting line, set once */
   var RR12 = true; /* live 12 Dec 01:3x on Javier's go. 12 Dec 01:2x (Javier): 🔥 and minutes fresh from 12 Dec until Monday's own reset; staging until the go */
   function rdFrom() { return (STAGE || RR12) ? '2026-12-12' : null; }
-  var LN21 = false; /* V3-Fix3 (staging 21 Dec 11:1x, Javier, Bugs · 6): Discover › folder video pictures show the length before the year (from Jellyfin); flip LN21 to true on Javier's go */
+  var LN21 = true; /* live 21 Dec 11:1x on Javier's go */ /* V3-Fix3 (staging 21 Dec 11:1x, Javier, Bugs · 6): Discover › folder video pictures show the length before the year (from Jellyfin); flip LN21 to true on Javier's go */
   var RY21 = true; /* live 21 Dec 11:1x on Javier's go */ /* V3-Fix3 (staging 21 Dec 11:0x, Javier, Bugs · 6): Discover › folder video pictures: ☆ beside the year, not on top of it; flip RY21 to true on Javier's go */
   var SF21 = true; /* live 21 Dec 10:5x on Javier's go */ /* V3-Fix3 (staging 21 Dec 08:0x, Javier): the Settings fold shows only on Watching (home), not on Next or Discover; flip SF21 to true on Javier's go */
   var NO21 = true; /* live 21 Dec 10:5x on Javier's go */ /* V3-Fix3 (staging 21 Dec 08:0x, Javier): Next drops the empty Other chip (nothing in the library lands there); flip NO21 to true on Javier's go */
