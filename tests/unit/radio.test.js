@@ -127,3 +127,12 @@ test('TC1-5 Tech-Chill earns 1 a minute, merges and carries through the starting
   assert.equal(L.rdFireWk(st, '2026-12-14', { day: '2026-12-14', g: 0, f: 0, gf: 600 }, '2026-12-01'), 20 - 5);
   assert.equal(L.rdDaySecs(st, '2026-12-14').gf, 600);
 });
+
+// 21 Dec (Javier): stars mark favourite episodes; newest save per episode wins, states without stars still merge
+test('ST star an episode, unstar it, merge with another device', () => {
+  const a = L.rdSetStar(null, 'x', true, 5), b = L.rdSetStar(L.rdSetStar(null, 'x', false, 7), 'y', true, 3);
+  assert.equal(L.rdStarred(a, 'x'), true); assert.equal(L.rdStarred(b, 'x'), false); assert.equal(L.rdStarred(null, 'x'), false);
+  const m = L.rdMerge(a, b); assert.equal(L.rdStarred(m, 'x'), false); assert.equal(L.rdStarred(m, 'y'), true);
+  const old = L.rdEmpty(); delete old.star; assert.equal(L.rdStarred(L.rdMerge(a, old), 'x'), true);
+  assert.equal(L.rdLabel(m, 'x', String), ''); assert.deepEqual(m.lists.now, []);
+});

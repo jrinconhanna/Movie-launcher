@@ -4,13 +4,14 @@
 #         "lists": {"now": [episode ids], "back": [episode ids], "at": ms},   (V1.3: Now box and Backlog)
 #         "pts": {device: {"YYYY-MM-DD": {"g": seconds, "f": seconds, "gf": seconds}}},   (V1.4: listening minutes for the fire balance)
 #         "sl": {show id: {"now": [...], "back": [...], "at": ms}}}   (V2.3: each other show's Now box and Backlog; newest change per show wins)
+#         "star": {episode id: {"on": true/false, "at": ms}}   (21 Dec: my favourite episodes; newest save per episode wins)
 # pts: each device only ever adds to its own counts, so merging takes the bigger number per device and day.
 # Two devices can save in any order: for each episode the newest save (largest "at") wins; for the lists, the newest change wins.
 import threading, json, os, re
 
 
 def empty():
-    return {"p": {}, "played": {}, "lists": {"now": [], "back": [], "at": 0}, "pts": {}, "sl": {}}
+    return {"p": {}, "played": {}, "lists": {"now": [], "back": [], "at": 0}, "pts": {}, "sl": {}, "star": {}}
 
 
 def clean_lists(l):
@@ -34,9 +35,10 @@ def clean(s):
     for k, v in (s.get("p") or {}).items():
         if isinstance(v, dict) and isinstance(v.get("t"), (int, float)) and isinstance(v.get("at"), (int, float)) and v["t"] >= 0:
             out["p"][str(k)[:300]] = {"t": round(float(v["t"]), 1), "at": int(v["at"])}
-    for k, v in (s.get("played") or {}).items():
-        if isinstance(v, dict) and isinstance(v.get("on"), bool) and isinstance(v.get("at"), (int, float)):
-            out["played"][str(k)[:300]] = {"on": v["on"], "at": int(v["at"])}
+    for part in ("played", "star"):
+        for k, v in (s.get(part) or {}).items():
+            if isinstance(v, dict) and isinstance(v.get("on"), bool) and isinstance(v.get("at"), (int, float)):
+                out[part][str(k)[:300]] = {"on": v["on"], "at": int(v["at"])}
     out["lists"] = clean_lists(s.get("lists"))
     sl = s.get("sl")
     if isinstance(sl, dict):
@@ -58,7 +60,7 @@ def merge(a, b):
     """Both states into one; per episode the newer save wins."""
     a, b = clean(a), clean(b)
     out = empty()
-    for part in ("p", "played"):
+    for part in ("p", "played", "star"):
         for k in set(a[part]) | set(b[part]):
             x, y = a[part].get(k), b[part].get(k)
             out[part][k] = x if y is None or (x is not None and x["at"] >= y["at"]) else y

@@ -94,5 +94,11 @@ ok("S24 odd show names are dropped", state.clean({"sl": {"../x": {"now": ["a"], 
 # 12 Dec (Javier): Tech-Chill seconds (gf) survive clean() and merge (bigger wins); states without gf stay as they were
 _m = state.merge({"pts": {"m": {"2026-12-14": {"g": 60, "f": 30, "gf": 120}}}}, {"pts": {"m": {"2026-12-14": {"g": 90, "f": 10}}}})["pts"]["m"]["2026-12-14"]
 ok("TC6 merge keeps Tech-Chill (gf), bigger count wins", _m == {"g": 90, "f": 30, "gf": 120}, _m)
+# 21 Dec (Javier): stars (favourites) are kept; newest save per episode wins; a device on an old copy of the app that knows no stars never drops them
+_m = state.merge({"star": {"a": {"on": True, "at": 5}, "b": {"on": True, "at": 9}}}, {"star": {"a": {"on": False, "at": 7}, "c": {"on": True, "at": 1}}})["star"]
+ok("ST1 stars merge, newest save per episode wins", _m == {"a": {"on": False, "at": 7}, "b": {"on": True, "at": 9}, "c": {"on": True, "at": 1}}, _m)
+_d2 = tempfile.mkdtemp(); state.save(_d2, "uid-star", {"star": {"a": {"on": True, "at": 5}}}); state.save(_d2, "uid-star", {"p": {"a": {"t": 9, "at": 6}}})
+_g = state.load(_d2, "uid-star"); ok("ST2 a save without stars (old copy of the app) keeps them", _g["star"] == {"a": {"on": True, "at": 5}} and _g["p"]["a"]["t"] == 9, _g)
+ok("ST3 odd stars are dropped", state.clean({"star": {"a": True, "b": {"on": "yes", "at": 1}, "c": {"on": True}}})["star"] == {})
 print("%d of %d passed" % (sum(R), len(R))); sys.exit(0 if all(R) else 1)
 
