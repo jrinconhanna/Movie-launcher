@@ -1,6 +1,6 @@
 # layer: e2e
 # Radio home, star from the top card (staging 21 Dec 22:07, Javier): tap the title: the card opens with the description and ☆ (no ✕), tap again
-# closes; ★ before the date on the card and the rows; a tap on a row still opens the show. Live unchanged until the go.
+# closes; ★ before the date on the card and the rows; 22:17: the rows open the same way; a tap on the picture opens the show. Live unchanged until the go.
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import radiofounders_kit as K
@@ -21,7 +21,16 @@ with K.sync_playwright() as p:
     if os.environ.get("SHOT"): pg.screenshot(path=os.environ["SHOT"] + "8.png")
     tap(pg, ".rhtt"); rec("H4 [staging] tap again: closed, ★ stays", pg.locator("#rdf .rhmore").count() == 0 and pg.locator(H + ".rfstm").count() == 1)
     pg.locator(H + ".rhtt").focus(); pg.keyboard.press("Enter"); pg.wait_for_timeout(300); rec("H5 [staging] Enter opens it on the Mac", pg.locator(H + ".rhstar").count() == 1)
-    pg.locator("#rdf .rhslot[data-show=rogan] .rhslt").click(); pg.wait_for_timeout(400); rec("H6 [staging] a tap on a row still opens the show", pg.evaluate("document.querySelector('#rdf .rfcard h1').textContent") == "The Joe Rogan Experience")
+    RW = "#rdf .rhslot[data-show=rogan] "; ROW = "document.querySelector('#rdf .rhslot[data-show=rogan]')"
+    pg.locator(RW + ".rhslt").click(); pg.wait_for_timeout(500); g = pg.evaluate("(()=>{var r=" + ROW + ",b=r.getBoundingClientRect(),s=r.querySelector('.rhstar').getBoundingClientRect();return [s.bottom<=b.bottom+1,s.width,s.height,document.querySelectorAll('#rdf .rhstar').length,document.querySelector('#rdf .rfscroll').scrollWidth<=390]})()")
+    rec("H6 [staging] a row's title opens it in place with ☆, the other one closes; still on Radio home", g == [True, 36, 44, 1, True] and pg.locator("#rdf .rfcard").count() == 0, g)
+    pg.locator(RW + ".rhstar").click(); pg.wait_for_timeout(2500); rec("H6b [staging] ☆ in a row works, the row stays open", K.ST["s"]["star"]["rogan-0"]["on"] is False and pg.locator(RW + ".rhstar[aria-pressed=false]").count() == 1 and pg.locator(RW + ".rfstm").count() == 0, K.ST["s"]["star"])
+    if os.environ.get("SHOT"): pg.screenshot(path=os.environ["SHOT"] + "10.png")
+    pg.locator(RW + ".rhslt").click(); pg.wait_for_timeout(500); rec("H6c [staging] tap again: closed", pg.locator("#rdf .rhstar").count() == 0)
+    X = "document.querySelector('#rdf .rhslot[data-show=lenny]').closest('.rhpg')"; pg.evaluate(X + ".scrollLeft=9999"); pg.wait_for_timeout(700); pg.locator("#rdf .rhslot[data-show=lenny] .rhslt").click(); pg.wait_for_timeout(700)
+    w = pg.evaluate("(()=>{var r=document.querySelector('#rdf .rhslot[data-show=lenny]'),b=r.getBoundingClientRect(),c=r.closest('.rhrcar').getBoundingClientRect();return [b.left>=0&&b.right<=391,!!r.querySelector('.rhstar'),b.bottom<=c.bottom+1]})()")
+    rec("H6d [staging] swiped to Lenny: his row opens, stays on Lenny, and isn't cut", w == [True, True, True], w)
+    pg.locator(RW + ".rhpic").click(); pg.wait_for_timeout(400); rec("H6e [staging] a tap on the picture opens the show", pg.evaluate("document.querySelector('#rdf .rfcard h1').textContent") == "The Joe Rogan Experience")
     rec("H7 [staging] no page errors", not errs, errs); pg.close()
     A = K.STAR[0][0]; pg, errs = K.go(b, "?staging", seed={"lists": {"now": [A], "back": [], "at": 5}}); tap(pg, ".rhtt"); txt = pg.locator(H + ".rhmore").inner_text(); pg.screenshot(path=os.environ.get("SHOT", "/tmp/x") + "9.png"); tap(pg, ".rhstar", 2500); rec("H8 [staging] Founders on top works the same, with its description", "About #403" in txt and K.ST["s"]["star"].get(A, {}).get("on") is True and not errs, K.ST["s"]["star"]); pg.close()
     pg, errs = K.go(b, "", seed=SEED, top="businesswars"); pg.locator(H + "h1").click(); pg.wait_for_timeout(400); rec("H9 [live] " + ("live has it too" if LIVE else "live unchanged: the title does nothing, no ★"), (pg.locator("#rdf .rhstar").count() == 1) == LIVE and (pg.locator("#rdf .rfstm").count() > 0) == LIVE); pg.close()
