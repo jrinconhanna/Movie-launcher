@@ -44,9 +44,11 @@ def state_route(r):
     if q.headers.get("x-emby-token") != "tok-J": return r.fulfill(status=401, body="{}")
     if q.method == "PUT": ST["puts"].append(json.loads(q.post_data)); ST["s"] = RS.merge(ST["s"], json.loads(q.post_data))
     r.fulfill(status=200, content_type="application/json", body=json.dumps(ST["s"]))
-def go(b, q="?staging", seed=None, fresh=False, top=None):
+def go(b, q="?staging", seed=None, fresh=False, top=None, empty=False):
     if seed is not None: ST["s"] = RS.merge(RS.empty(), seed)
     else: ST["s"] = RS.empty()
+    if not empty:  # 21 Dec: a show with nothing in Now shows "Add an episode" on home, so each show starts with its newest in Now (empty=True: nothing in Now)
+        for sid in SHOWS: ST["s"]["sl"].setdefault(sid, {"now": [sid + "-0"], "back": [], "at": 1})
     pg = b.new_page(viewport={"width": 390, "height": 844}, has_touch=True); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("**/jellyfin.test/**", lambda r: r.abort())
     pg.route("**/radio.comfypigeon.box.ca/state", state_route)

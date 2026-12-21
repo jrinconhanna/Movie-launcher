@@ -11,7 +11,7 @@ def rec(n, ok, d=""): ok = bool(ok); R.append(ok); print(("PASS " if ok else "FA
 C = "[...document.querySelectorAll('#rdf .rhslot')].map(b=>({show:b.dataset.show,lab:b.querySelector('div:nth-child(2) > div').textContent,t:b.querySelector('.rhslt').textContent,sub:b.querySelector('.rhslt').nextElementSibling.textContent,img:(b.querySelector('img')||{}).src||''}))"
 with K.sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
-    pg, errs = K.go(b, "?staging", seed=K.SEED); pg.wait_for_timeout(800)
+    pg, errs = K.go(b, "?staging", seed={**(K.SEED or {}), "sl": {"lenny": {"now": [], "back": [], "at": 5}}}); pg.wait_for_timeout(800)
     c = pg.evaluate(C)
     rec("V1 [staging] Founders on top swipes with Lenny; rows: Tech-Chill (Business Wars, All-In), Chill (Joe Rogan, Kill Tony) (13 Dec)", [x["show"] for x in c] == ["businesswars", "allin", "rogan", "killtony"] and [x["lab"] for x in c] == ["TECH-CHILL · BUSINESS WARS", "TECH-CHILL · ALL-IN", "CHILL · JOE ROGAN", "CHILL · KILL TONY"], c)
     rec("V2 [staging] each slot shows its cover and newest episode", all(x["img"].endswith("/%s.jpg" % x["show"]) for x in c) and c[0]["t"] == "Business Wars episode 3" and c[3]["t"] == "Kill Tony episode 3", c)

@@ -50,7 +50,7 @@ with K.sync_playwright() as p:
     rec("H16 the TV button goes back to Watching", pg.evaluate("document.getElementById('rdf').hidden"))
     rec("H17 no page errors (staging)", not errs, errs); pg.close()
     pg, errs = K.go(b, "?staging", seed={"lists": {"now": [], "back": [], "at": 5}}, fresh=True)
-    rec("H18 nothing in Now: the hero says so and opens Founders", "Nothing in Now" in pg.evaluate("document.querySelector('#rdf .rhcover').textContent"))
+    rec("H18 nothing in Now: the top card says Add an episode (21 Dec) and opens Founders", "Add an episode" in pg.evaluate("document.querySelector('#rdf .rhcover').textContent"))
     pg.close(); pg, errs = K.go(b, "?staging", seed=K.SEED, fresh=True)
     pg.evaluate("document.querySelector('#rdf .rhvideo').click()"); pg.wait_for_timeout(500)
     rec("H6 the video button opens the top episode's video (8 Dec V1-Fix1; it has one in the kit; before: Video is coming soon)", pg.evaluate("(()=>{var o=document.getElementById('rdvid');return !!o && !o.classList.contains('off')})()"))
