@@ -1,4 +1,5 @@
 # layer: e2e
+# 22 Dec: the border may be the solid #806227 (RB22, same yellow, solid so the corners keep their thickness)
 # V3-Fix3 (21 Dec, Javier, Triage Bugs · 4): in the Tech <-> playlist swipe row the TOC card is its own box, like the single TOC row
 # (yellow border + tint edge to edge), no box inside a box, no sliver of the next card. Live follows the TB21 flag.
 import http.server, socketserver, threading, os, json, time
@@ -25,7 +26,7 @@ with sync_playwright() as p:
         rec(nm + ": the Tech \u2194 playlist row is there", bool(d), d)
         if d and on:
             rec(nm + ": TOC card fills the box edge to edge", abs(d["dl"]) <= 2 and abs(d["dr"]) <= 2 and d["tw"] == d["pw"], d)
-            rec(nm + ": TOC card has the yellow border and tint", "245, 185, 66" in d["bc"] and d["bw"] in ("1.5px", "1px") and "245, 185, 66" in d["bg"], d)
+            rec(nm + ": TOC card has the yellow border and tint", ("245, 185, 66" in d["bc"] or d["bc"] == "rgb(128, 98, 39)") and d["bw"] in ("1.5px", "1px") and "245, 185, 66" in d["bg"], d)
             rec(nm + ": no sliver of the playlist card at rest", d["next"] is None or d["next"] >= d["sr"], d)
             pg.query_selector('#grid .p2slot.sw19 .p2r.top').scroll_into_view_if_needed(); pg.wait_for_timeout(200)
             if q == "?staging": pg.screenshot(path="/tmp/tb21.png")
