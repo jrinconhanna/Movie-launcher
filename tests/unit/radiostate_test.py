@@ -100,5 +100,9 @@ ok("ST1 stars merge, newest save per episode wins", _m == {"a": {"on": False, "a
 _d2 = tempfile.mkdtemp(); state.save(_d2, "uid-star", {"star": {"a": {"on": True, "at": 5}}}); state.save(_d2, "uid-star", {"p": {"a": {"t": 9, "at": 6}}})
 _g = state.load(_d2, "uid-star"); ok("ST2 a save without stars (old copy of the app) keeps them", _g["star"] == {"a": {"on": True, "at": 5}} and _g["p"]["a"]["t"] == 9, _g)
 ok("ST3 odd stars are dropped", state.clean({"star": {"a": True, "b": {"on": "yes", "at": 1}, "c": {"on": True}}})["star"] == {})
+# 22 Dec (Javier, Radio V1-F Plus 1): Tech video seconds (tv) are kept, merged like the others, and dropped when odd
+_m = state.merge({"pts": {"m": {"2026-12-22": {"g": 60, "f": 0, "tv": 300}}}}, {"pts": {"m": {"2026-12-22": {"g": 90, "f": 0, "tv": 200}}}})["pts"]["m"]["2026-12-22"]
+ok("TV1 merge keeps Tech video seconds, bigger count wins", _m == {"g": 90, "f": 0, "tv": 300}, _m)
+ok("TV2 clean keeps tv, drops it when out of range", state.clean({"pts": {"m": {"2026-12-22": {"g": 1, "f": 0, "tv": 50}, "2026-12-23": {"g": 1, "f": 0, "tv": 99999}}}})["pts"] == {"m": {"2026-12-22": {"g": 1, "f": 0, "tv": 50}}})
 print("%d of %d passed" % (sum(R), len(R))); sys.exit(0 if all(R) else 1)
 

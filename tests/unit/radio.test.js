@@ -136,3 +136,17 @@ test('ST star an episode, unstar it, merge with another device', () => {
   const old = L.rdEmpty(); delete old.star; assert.equal(L.rdStarred(L.rdMerge(a, old), 'x'), true);
   assert.equal(L.rdLabel(m, 'x', String), ''); assert.deepEqual(m.lists.now, []);
 });
+
+test('TV22: Tech videos (not Playlists) earn 1 🔥 a minute from 22 Dec, only when switched on', () => {
+  let s = L.rdEmpty(); s = L.rdPtsAdd(s, 'a', '2026-12-22', 'tv', 600); s = L.rdPtsAdd(s, 'b', '2026-12-22', 'tv', 120); s = L.rdPtsAdd(s, 'a', '2026-12-21', 'tv', 6000);
+  L.rdSetTv(false); assert.equal(L.rdFireWk(s, '2026-12-22'), 0);
+  L.rdSetTv(true); assert.equal(L.rdTvWk(s, '2026-12-22'), 12); assert.equal(L.rdFireWk(s, '2026-12-22'), 12); // 21 Dec not counted
+  s = L.rdPtsAdd(s, 'a', '2026-12-22', 'f', 300); assert.equal(L.rdFireWk(s, '2026-12-22'), 7);
+  assert.equal(L.rdTvWk(s, '2026-12-28'), 0); // new week starts at 0
+  const z = L.rdDaySecs(s, '2026-12-22'); assert.equal(z.tv, 720); assert.equal(L.rdTvWk(s, '2026-12-22', z), 0);
+  const m = L.rdMerge(s, L.rdPtsAdd(L.rdEmpty(), 'a', '2026-12-22', 'tv', 900)); assert.equal(m.pts.a['2026-12-22'].tv, 900); assert.equal(m.pts.b['2026-12-22'].tv, 120);
+  assert.equal(L.rdMerge(L.rdPtsAdd(L.rdEmpty(), 'a', '2026-12-22', 'g', 60), null).pts.a['2026-12-22'].tv, undefined);
+  assert.equal(L.ptTech({ kind: 'learn', v: { category: 'TOC' } }), true); assert.equal(L.ptTech({ kind: 'learn', v: { category: 'Playlists' } }), false);
+  assert.equal(L.ptTech({ kind: 'movie' }), false); assert.equal(L.ptTech(null), false);
+  L.rdSetTv(false);
+});
