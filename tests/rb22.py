@@ -21,7 +21,7 @@ with sync_playwright() as p:
         pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(2500)
         xy = pg.evaluate("(()=>{const r=document.querySelector('.p2r[data-id=\"i:tv|Rick and Morty\"] .p2v').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()"); pg.mouse.click(xy[0], xy[1]); pg.wait_for_timeout(700); pg.keyboard.press("Escape"); pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(400)
         bc = pg.evaluate("(()=>{var r=document.querySelector('.p2list>.p2r.top');return r?getComputedStyle(r).borderTopColor:null})()"); nm = q or "live"
-        rec(nm + ": TOC row outline " + ("solid #806227" if on else "45% yellow (flag off)"), bc == ("rgb(128, 98, 39)" if on else "rgba(245, 185, 66, 0.45)"), bc)
+        rec(nm + ": TOC row outline " + ("solid #7c6331" if on else "45% yellow (flag off)"), bc == ("rgb(124, 99, 49)" if on else "rgba(245, 185, 66, 0.45)"), bc)
         if q: pg.locator('.p2list>.p2r.top').screenshot(path="/tmp/rb22.png")
         rec(nm + ": no page errors", not errs, errs); pg.close()
     b.close()
