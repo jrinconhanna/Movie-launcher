@@ -31,6 +31,8 @@ with sync_playwright() as p:
         px = lambda x, y: im.getpixel((int(x), int(y)))
         side = px(r["x"] - 6, r["y"] + r["h"] / 2); below = px(r["x"] + r["w"] / 2, r["y"] + r["h"] + 14)
         warm = lambda c: c[0] - c[2] > 8
+        edge = [px(r["x"] - 4, r["y"] + r["h"] + 25), px(r["x"] - 4, r["y"] + r["h"] + 29)]
+        if on: rec(nm + ": glow fades out below, no straight edge at the bottom corners", sum(edge[0]) - sum(edge[1]) < 12, edge)
         rec(nm + ": glow " + ("shows past the card's side and bottom (no box)" if on else "flag off"), (warm(side) and warm(below)) if on else True, [side, below])
         hit = pg.evaluate("""(()=>{var c=document.querySelector('#grid .nwcar'),n=c.nextElementSibling;while(n&&n.getBoundingClientRect().height<20)n=n.nextElementSibling;var b=n.getBoundingClientRect(),e=document.elementFromPoint(b.left+40,b.top+4),h=document.elementFromPoint(370,document.querySelector('.nowlbl.nwtl').getBoundingClientRect().top+20);return [n.contains(e)||(n.className+' | '+(e&&e.className)+' | '+Math.round(b.top)+'x'+Math.round(b.height)),!c.contains(h)]})()""")
         rec(nm + ": taps on the row below and on the top bar still reach them", hit == [True, True], hit)
