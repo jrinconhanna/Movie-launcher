@@ -1,5 +1,5 @@
 # layer: e2e
-# 22 Dec (Javier: "the corners below the hero on TOC look thinner"): the TOC row's outline is a solid colour, so the curves keep their thickness.
+# 22 Dec (Javier: "the corners below the hero on TOC look thinner"): the TOC row's outline is 2px (was 1.5px) so the curves have more body (23 Dec; a solid colour first made no visible difference).
 # Same look on the straight sides. Live follows the RB22 flag.
 import http.server, socketserver, threading, os, json, time
 from playwright.sync_api import sync_playwright
@@ -20,8 +20,8 @@ with sync_playwright() as p:
         pg.add_init_script("localStorage.setItem('ff-profile','javier');localStorage.setItem('proto2',%s);" % json.dumps(json.dumps(L)))
         pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(2500)
         xy = pg.evaluate("(()=>{const r=document.querySelector('.p2r[data-id=\"i:tv|Rick and Morty\"] .p2v').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()"); pg.mouse.click(xy[0], xy[1]); pg.wait_for_timeout(700); pg.keyboard.press("Escape"); pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(400)
-        bc = pg.evaluate("(()=>{var r=document.querySelector('.p2list>.p2r.top');return r?getComputedStyle(r).borderTopColor:null})()"); nm = q or "live"
-        rec(nm + ": TOC row outline " + ("solid #7c6331" if on else "45% yellow (flag off)"), bc == ("rgb(124, 99, 49)" if on else "rgba(245, 185, 66, 0.45)"), bc)
+        bc = pg.evaluate("(()=>{var r=document.querySelector('.p2list>.p2r.top');return r?getComputedStyle(r).borderTopWidth+'|'+getComputedStyle(r).borderTopColor:null})()"); nm = q or "live"
+        rec(nm + ": TOC row outline " + ("2px" if on else "1.5px (flag off)") + ", same 45% yellow", bc.endswith("|rgba(245, 185, 66, 0.45)") and (bc.startswith("2px") if on else not bc.startswith("2px")), bc)
         if q: pg.locator('.p2list>.p2r.top').screenshot(path="/tmp/rb22.png")
         rec(nm + ": no page errors", not errs, errs); pg.close()
     b.close()
