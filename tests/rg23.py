@@ -42,6 +42,9 @@ with sync_playwright() as p:
         g = lambda: pg.evaluate("(()=>{var s=document.querySelector('.p2list>.p2slot.sw19');return s?getComputedStyle(s).boxShadow:null})()")
         nm = (q or "live") + " swipe row"; g0 = g()
         rec(nm + ": " + ("glow round the TOC card like the mockup" if on else "no glow (flag off)"), (g0 is not None and "24px 2px" in g0) if on else (g0 in (None, "none")), g0)
+        pg.evaluate("(()=>{var c=document.querySelectorAll('.p2list>.p2slot.sw19>.p2pg>.p2r')[1];if(c)c.querySelector('.t').textContent='Apple Special Event (G3)'})()"); pg.wait_for_timeout(300)  # his playlist title is one line
+        hs = pg.evaluate("[...document.querySelectorAll('.p2list>.p2slot.sw19>.p2pg>.p2r')].map(e=>Math.round(e.getBoundingClientRect().height))")
+        if on: rec(nm + ": both cards the same height, the shorter one grows (SH23)", len(hs) == 2 and hs[0] == hs[1], hs)
         if on:
             pg.evaluate("(()=>{var p=document.querySelector('.p2list>.p2slot.sw19>.p2pg');p.scrollLeft=p.scrollWidth})()"); pg.wait_for_timeout(500); g1 = g()
             pg.evaluate("(()=>{var p=document.querySelector('.p2list>.p2slot.sw19>.p2pg');p.scrollLeft=0})()"); pg.wait_for_timeout(500); g2 = g()
