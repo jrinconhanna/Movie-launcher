@@ -32,7 +32,8 @@ with sync_playwright() as p:
         rec(nm + ": Next has no TOC row look, so nothing changes there", nx[1] == [], nx)
         rec(nm + ": no page errors", not errs, errs); pg.close()
     # 23 Dec 22:24: his real setup, TOC row inside the Tech <-> playlist swipe row
-    for q, on in (("?staging", True), ("", ON)):
+    PAUSED = "var HM23P = STAGE" in open(os.path.join(ROOT, "index.html")).read()  # 23 Dec 23:48: the swipe row's glow is off on staging until HM23 is proven on the iPhone
+    for q, on in (("?staging", not PAUSED), ("", ON)):
         L2 = json.loads(json.dumps(L)); L2["lists"]["Playlists"] = ["f:Playlists/Hamel Husein (Evals)"]
         pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=3, has_touch=True); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{P}/") else r.abort())

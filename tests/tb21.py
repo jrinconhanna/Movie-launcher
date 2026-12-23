@@ -25,7 +25,7 @@ with sync_playwright() as p:
         d = pg.evaluate(M); nm = q or "live"
         rec(nm + ": the Tech \u2194 playlist row is there", bool(d), d)
         if d and on:
-            rec(nm + ": TOC card fills the box edge to edge", abs(d["dl"]) <= 2 and abs(d["dr"]) <= 2 and d["tw"] == d["pw"], d)
+            rec(nm + ": TOC card fills the box edge to edge", (d["dl"] == 14 and d["dr"] == 14 and d["tw"] == d["pw"] - 28) if (nm != "live" or "var HM23 = true" in open("index.html").read()) else (abs(d["dl"]) <= 2 and abs(d["dr"]) <= 2 and d["tw"] == d["pw"]), d)  # 23 Dec HM23: the frame runs to the screen edge, the card sits 14px inside it, same place on screen as before
             rec(nm + ": TOC card has the yellow border and tint", ("245, 185, 66" in d["bc"] or False) and d["bw"] in ("1.5px", "1px", "2px") and "245, 185, 66" in d["bg"], d)
             rec(nm + ": no sliver of the playlist card at rest", d["next"] is None or d["next"] >= d["sr"], d)
             pg.query_selector('#grid .p2slot.sw19 .p2r.top').scroll_into_view_if_needed(); pg.wait_for_timeout(200)
