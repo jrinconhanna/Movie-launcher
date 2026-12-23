@@ -8,7 +8,7 @@ def rec(n, ok, d=""): R.append(bool(ok)); print(("PASS " if ok else "FAIL ") + n
 SEED = {"sl": {"lenny": {"now": ["lenny-1", "lenny-2", "lenny-0"], "back": [], "at": 5}}, "played": {"lenny-1": {"on": True, "at": 6}}, "lists": {"now": [K.STAR[1][0], K.STAR[0][0]], "back": [], "at": 5}}
 Y = "rgb(245, 185, 66)"; W = "rgb(242, 241, 238)"
 S = """(sel)=>{const c=document.querySelector('#rdf '+sel),g=getComputedStyle;if(!c)return null;const s=g(c),q=(x)=>{const e=c.querySelector(x);return e?g(e):null},r=x=>{const b=x.getBoundingClientRect();return [b.left,b.top,b.width,b.height].map(v=>Math.round(v))};const gl=[...document.querySelectorAll('#rdf .lt24g')].filter(e=>!e.hidden);
-return {b:s.borderTopWidth+' '+s.borderTopColor,bg:s.backgroundColor,t:(q('.rhslt')||q('h1')).color,n:(q('.rhplc')||q('.rhcount')).color,d:[...(c.querySelector('.rhpl>div')||c.querySelector('.rhcount').previousElementSibling).children].map(e=>g(e).backgroundColor),box:r(c),glow:gl.map(e=>[r(e),g(e).boxShadow]),w:document.querySelector('#rdf .rfscroll').scrollWidth,hd:g(document.querySelector('#rdf .rhhdr')).backgroundColor}}"""
+return {sh:s.boxShadow,b:s.borderTopWidth+' '+s.borderTopColor,bg:s.backgroundColor,t:(q('.rhslt')||q('h1')).color,n:(q('.rhplc')||q('.rhcount')).color,d:[...(c.querySelector('.rhpl>div')||c.querySelector('.rhcount').previousElementSibling).children].map(e=>g(e).backgroundColor),box:r(c),glow:gl.map(e=>[r(e),g(e).boxShadow]),w:document.querySelector('#rdf .rfscroll').scrollWidth,hd:g(document.querySelector('#rdf .rhhdr')).backgroundColor}}"""
 def slide(pg, car, i): pg.evaluate("([c,i])=>{const g=document.querySelector('#rdf '+c+' .rhpg');g.scrollLeft=i?g.children[1].offsetLeft-g.children[0].offsetLeft:0}", [car, i]); pg.wait_for_timeout(500)
 near = lambda a, b: all(abs(x - y) <= 1 for x, y in zip(a, b))
 with K.sync_playwright() as p:
@@ -30,9 +30,9 @@ with K.sync_playwright() as p:
         pg, errs = K.go(b, q, seed=SEED, top="lenny"); pg.wait_for_timeout(500); h = pg.evaluate(S, ".rhhero[data-show=lenny]")
         if on:
             rec(nm + ": Lenny on top has TOC's yellow outline, olive card, white title, dashes and count", h["b"].endswith("rgba(245, 185, 66, 0.85)") and h["bg"] == "rgb(71, 64, 47)" and h["t"] == W and h["n"] == W and h["d"] == [W, "rgba(242, 241, 238, 0.22)", "rgba(242, 241, 238, 0.22)"], h)
-            rec(nm + ": the wide glow exactly round the card, and not cut by the title line", len(h["glow"]) == 1 and near(h["glow"][0][0], h["box"]) and "44px 4px" in h["glow"][0][1] and h["hd"] == "rgba(0, 0, 0, 0)" and h["w"] <= 390, h)
+            rec(nm + ": the wide glow is on the card itself (MS24, like Movies), and not cut by the title line", h["glow"] == [] and "44px 4px" in h["sh"] and h["hd"] == "rgba(0, 0, 0, 0)" and h["w"] <= 390, h)
             pg.screenshot(path="/tmp/lt_top.png"); slide(pg, ".rhcar", 1); f = pg.evaluate(S, ".rhhero[data-show=founders]")
-            rec(nm + ": swiped to Founders: no glow, normal card", f["glow"] == [] and f["bg"] == "rgb(58, 58, 62)", f)
+            rec(nm + ": swiped to Founders: no glow, normal card", f["glow"] == [] and f["sh"] == "none" and f["bg"] == "rgb(58, 58, 62)", f)
         else: rec(nm + ": flag off, Lenny's card as before", h["bg"] == "rgb(58, 58, 62)" and h["glow"] == [], h)
         rec(nm + ": no page errors (top)", not errs, errs); pg.close()
     b.close()
