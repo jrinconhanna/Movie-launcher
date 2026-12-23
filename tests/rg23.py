@@ -31,5 +31,21 @@ with sync_playwright() as p:
         nx = pg.evaluate("[document.querySelector('#top button[aria-selected=true]')?.textContent.trim().slice(0,12), [...document.querySelectorAll('.p2r.top')].filter(e=>e.offsetParent).map(e=>e.parentElement.className+' '+getComputedStyle(e.querySelector('.t')).color)]")
         rec(nm + ": Next has no TOC row look, so nothing changes there", nx[1] == [], nx)
         rec(nm + ": no page errors", not errs, errs); pg.close()
+    # 23 Dec 22:24: his real setup, TOC row inside the Tech <-> playlist swipe row
+    for q, on in (("?staging", True), ("", ON)):
+        L2 = json.loads(json.dumps(L)); L2["lists"]["Playlists"] = ["f:Playlists/Hamel Husein (Evals)"]
+        pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=3, has_touch=True); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{P}/") else r.abort())
+        pg.add_init_script("localStorage.setItem('ff-profile','javier');localStorage.setItem('proto2',%s);" % json.dumps(json.dumps(L2)))
+        pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(2500)
+        xy = pg.evaluate("(()=>{const r=document.querySelector('.p2r[data-id=\"i:tv|Rick and Morty\"] .p2v').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()"); pg.mouse.click(xy[0], xy[1]); pg.wait_for_timeout(700); pg.keyboard.press("Escape"); pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(400)
+        g = lambda: pg.evaluate("(()=>{var s=document.querySelector('.p2list>.p2slot.sw19');return s?getComputedStyle(s).boxShadow:null})()")
+        nm = (q or "live") + " swipe row"; g0 = g()
+        rec(nm + ": " + ("glow round the TOC card like the mockup" if on else "no glow (flag off)"), (g0 is not None and "24px 2px" in g0) if on else (g0 in (None, "none")), g0)
+        if on:
+            pg.evaluate("(()=>{var p=document.querySelector('.p2list>.p2slot.sw19>.p2pg');p.scrollLeft=p.scrollWidth})()"); pg.wait_for_timeout(500); g1 = g()
+            pg.evaluate("(()=>{var p=document.querySelector('.p2list>.p2slot.sw19>.p2pg');p.scrollLeft=0})()"); pg.wait_for_timeout(500); g2 = g()
+            rec(nm + ": glow goes on the playlist card and comes back on TOC", g1 == "none" and "24px 2px" in (g2 or ""), [g1, g2])
+        rec(nm + ": no page errors", not errs, errs); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))
