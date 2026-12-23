@@ -103,6 +103,8 @@ ok("ST3 odd stars are dropped", state.clean({"star": {"a": True, "b": {"on": "ye
 # 22 Dec (Javier, Radio V1-F Plus 1): Tech video seconds (tv) are kept, merged like the others, and dropped when odd
 _m = state.merge({"pts": {"m": {"2026-12-22": {"g": 60, "f": 0, "tv": 300}}}}, {"pts": {"m": {"2026-12-22": {"g": 90, "f": 0, "tv": 200}}}})["pts"]["m"]["2026-12-22"]
 ok("TV1 merge keeps Tech video seconds, bigger count wins", _m == {"g": 90, "f": 0, "tv": 300}, _m)
+_f = state.merge({"pts": {"m": {"2026-12-28": {"g": 90, "f": 0, "fo": 30}}}}, {"pts": {"m": {"2026-12-28": {"g": 60, "f": 0, "fo": 45}}}})["pts"]["m"]["2026-12-28"]
+ok("FO1 merge keeps Founders seconds, bigger count wins", _f == {"g": 90, "f": 0, "fo": 45}, _f)
 ok("TV2 clean keeps tv, drops it when out of range", state.clean({"pts": {"m": {"2026-12-22": {"g": 1, "f": 0, "tv": 50}, "2026-12-23": {"g": 1, "f": 0, "tv": 99999}}}})["pts"] == {"m": {"2026-12-22": {"g": 1, "f": 0, "tv": 50}}})
 print("%d of %d passed" % (sum(R), len(R))); sys.exit(0 if all(R) else 1)
 
