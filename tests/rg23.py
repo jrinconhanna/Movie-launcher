@@ -21,12 +21,12 @@ with sync_playwright() as p:
         pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(2500)
         xy = pg.evaluate("(()=>{const r=document.querySelector('.p2r[data-id=\"i:tv|Rick and Morty\"] .p2v').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()"); pg.mouse.click(xy[0], xy[1]); pg.wait_for_timeout(700); pg.keyboard.press("Escape"); pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(400)
         d = pg.evaluate("(()=>{var r=document.querySelector('.p2list>.p2r.top');if(!r)return null;var g=getComputedStyle;return {sh:g(r).boxShadow,t:g(r.querySelector('.t')).color,c:g(r.querySelector('.p2cp')).color,pv:g(r.querySelector('.p2v')).boxShadow}})()"); nm = q or "live"
-        if on: rec(nm + ": row glow, white title and count, no picture outline", bool(d) and "24px 2px" in d["sh"] and d["t"] == "rgb(242, 241, 238)" and d["c"] == "rgb(242, 241, 238)" and d["pv"] == "none", d)
+        if on: rec(nm + ": row glow, yellow title and count, no picture outline", bool(d) and "24px 2px" in d["sh"] and d["t"] == "rgb(245, 185, 66)" and d["c"] == "rgb(245, 185, 66)" and d["pv"] == "none", d)
         else: rec(nm + ": flag off, yellow title and picture outline as before", bool(d) and d["t"] == "rgb(245, 185, 66)" and d["pv"] != "none", d)
         if q:
             from PIL import Image, ImageChops; import io
-            a = Image.open(io.BytesIO(pg.screenshot(type="jpeg", quality=88))).convert("RGB").crop((0, 1300, 1170, 1900)); m = Image.open("/home/claude/mock6/o2n.jpg").convert("RGB").crop((0, 1300, 1170, 1900)) if os.path.exists("/home/claude/mock6/o2n.jpg") else None
-            if m: rec(nm + ": same pixels as the mockup's pick (v1.2 option 2, outline off)", max(x[1] for x in ImageChops.difference(a, m).getextrema()) <= 24)
+            a = Image.open(io.BytesIO(pg.screenshot(type="jpeg", quality=88))).convert("RGB").crop((0, 1300, 1170, 1900)); m = Image.open("/home/claude/mock6/o1n.jpg").convert("RGB").crop((0, 1300, 1170, 1900)) if os.path.exists("/home/claude/mock6/o1n.jpg") else None
+            if m: rec(nm + ": same pixels as the mockup's pick (v1.2 option 1, outline off)", max(x[1] for x in ImageChops.difference(a, m).getextrema()) <= 24)
         pg.evaluate("(()=>{var b=[...document.querySelectorAll('#top button[role=tab]')].find(e=>/Next/.test(e.textContent));if(b)b.click()})()"); pg.wait_for_timeout(1000)
         nx = pg.evaluate("[document.querySelector('#top button[aria-selected=true]')?.textContent.trim().slice(0,12), [...document.querySelectorAll('.p2r.top')].filter(e=>e.offsetParent).map(e=>e.parentElement.className+' '+getComputedStyle(e.querySelector('.t')).color)]")
         rec(nm + ": Next has no TOC row look, so nothing changes there", nx[1] == [], nx)
