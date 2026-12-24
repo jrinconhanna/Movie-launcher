@@ -36,7 +36,7 @@ with K.sync_playwright() as p:
     x = watch(pg, {"g": 7800}, {}); rec("N2 no Tech last week, 130 min: full, not more", x and x["tb"]["w"] == 100 and x["tb"]["l"] is None, x)
     x = watch(pg, {"g": 180}, {"g": 180}); rec("N3 with a last week it runs towards that, with the white line", x and abs(x["tb"]["w"] - 83.3) < .1 and x["tb"]["l"] == 83.3, x); watch(pg, {"g": 600}, {})
     pg.evaluate("document.querySelector('#ptpop .ptx').click()"); rec("B9 ✕ closes it", pg.locator("#ptpop").count() == 0)
-    x = radio(pg); rec("B10 Radio: 🔥 earned, last week from its own minutes, the same box", x and x["e"].startswith("🔥 earned") and x["hr"] and x["rows"] == ["Tech 60 min", "Tech videos 0 min", "Tech-Chill 0 min", "Chill 20 min"] and not x["tb"]["ok"], x)
+    x = radio(pg); rec("B10 Radio: 🔥 earned, last week from its own minutes, the same box", x and x["e"].startswith("🔥 earned") and x["hr"] and x["rows"] == ["Tech videos 0 min", "Tech 60 min", "Tech-Chill 0 min", "Chill 20 min"] and not x["tb"]["ok"], x)
     rec("B11 Radio: 120 earned, half way to last week's 240", x and x["e"] == "🔥 earned120" and abs(x["eb"]["w"] / x["eb"]["l"] - .5) < .01, x)
     rec("B12 Radio: inside the screen, nothing cut", x and x["l"] >= 12 and x["r"] <= x["w"] - 11 and not x["over"], x); pg.screenshot(path="/tmp/wb_r1.png")
     pg2, e2 = K.go(b, "?staging", seed=seed({"g": 180}, {"f": 600}), fresh=True); pg2.evaluate(Z); x = radio(pg2); rec("N5 Radio: 3 min of Tech, none last week: 5%, no white line", x and x["tb"]["w"] == 5 and x["tb"]["l"] is None, x); pg2.screenshot(path="/tmp/nl_r.png"); pg2.close()

@@ -33,7 +33,7 @@ with K.sync_playwright() as p:
             pg.evaluate("document.querySelector('#rdf .rhfire').click()"); pg.wait_for_timeout(400)
             # 20 Dec (PH20): the log leaves the popup but is still recorded on the phone
             pop = pg.evaluate("(()=>{var p=document.getElementById('rhweek');return p?{log:!!p.querySelector('.pl18'),rows:[...p.querySelectorAll('.ptr span')].map(e=>e.textContent)}:null})()")
-            rec("L1 [staging] 🔥 popup: only Tech, Tech-Chill, Chill; no play log (20 Dec)", bool(pop) and not pop['log'] and pop['rows'] == ['Tech', 'Tech videos', 'Tech-Chill', 'Chill'], pop)  # 24 Dec: Tech videos (TV22)
+            rec("L1 [staging] 🔥 popup: only Tech, Tech-Chill, Chill; no play log (20 Dec)", bool(pop) and not pop['log'] and pop['rows'] == ['Tech videos', 'Tech', 'Tech-Chill', 'Chill'], pop)  # 24 Dec: Tech videos (TV22)
             lg = pg.evaluate("JSON.stringify(window.__playlog ? window.__playlog() : null)")
             rec("L2 [staging] the hidden log still holds the Kill Tony plays", bool(lg) and 'null' != lg and len(__import__('json').loads(lg)) >= 2, lg)
         else:

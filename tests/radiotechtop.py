@@ -56,7 +56,7 @@ with K.sync_playwright() as p:
     rec("R22 [staging] Business Wars counts as Tech-Chill (gf), not Tech", pts["gf"] >= 2 and pts["g"] < 4, pts)
     pg.evaluate("document.querySelector('#rdf .rhfire').click()"); pg.wait_for_timeout(400)
     wk = pg.evaluate("[...document.querySelectorAll('#rhweek .ptp > .ptr span')].map(e=>e.textContent)")
-    rec("R23 [staging] the 🔥 This week popup rows are Tech · Tech videos · Tech-Chill · Chill", wk == ["Tech", "Tech videos", "Tech-Chill", "Chill"], wk)
+    rec("R23 [staging] the 🔥 This week popup rows are Tech videos · Tech · Tech-Chill · Chill", wk == ["Tech videos", "Tech", "Tech-Chill", "Chill"], wk)
     pg.evaluate("document.getElementById('rhweek') && document.getElementById('rhweek').remove()")
     pg.evaluate("document.querySelector('#rdf .rhslot[data-show=rogan] .rhsp').click()"); pg.wait_for_timeout(2500)
     a = pg.evaluate(ST)
