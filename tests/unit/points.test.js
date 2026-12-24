@@ -121,3 +121,8 @@ test('U22 Undo takes the video and its bonus off on every device; finishing it a
   const m = BC(b), i = BC(b); L.bnEnd(m, 'P', 'a', BI, false, 50, '2026-12-24'); L.bnEnd(i, 'P', 'b', BI, false, 50, '2026-12-24'); L.ptMergeInto(i, BC(m));
   assert.equal(L.bnEnd(i, 'P', 'c', BI, false, 50, '2026-12-24').paid, true); assert.equal(L.bnWk(i, D), 100);
 });
+test('U23 the bonus for 🔥 leaves out the Playlists category, first round and replays', () => {
+  const log = {}, e = (p, b) => L.bnEnd(log, p, 'x', ['x'], true, b, '2026-12-24');
+  e('TOC/GSP Series', 128); e('Steve Jobs', 7); e('Playlists/Backlog/Ryan Serhant', 6); e('Playlists/Backlog/Ryan Serhant', 6);
+  assert.equal(L.bnWk(log, BD('2026-12-24')), 147); assert.equal(L.bnWk(log, BD('2026-12-24'), true), 135); assert.equal(L.bnWk(log, BD('2026-12-29'), true), 0);
+});
