@@ -161,3 +161,17 @@ test('RT24: from Mon 28 Dec Lenny earns 2, Founders and Tech videos 1, Tech-Chil
   assert.equal(L.rdDaySecs(mk('2026-12-28'), '2026-12-28').fo, 1200); assert.equal(L.rdWeekMins(mk('2026-12-28'), '2026-12-28').g, 60); // the popup still shows all Tech minutes
   L.rdSetTier(false); L.rdSetTv(false);
 });
+
+test('WB24: earned leaves the fun ones out, last week is its own total at its own rates, the bar keeps last week in place', () => {
+  let s = L.rdEmpty(); s = L.rdPtsAdd(s, 'a', '2026-12-30', 'g', 3600); s = L.rdPtsAdd(s, 'a', '2026-12-30', 'fo', 1200); s = L.rdPtsAdd(s, 'a', '2026-12-30', 'f', 1800); s = L.rdPtsAdd(s, 'a', '2026-12-30', 'tv', 600);
+  s = L.rdPtsAdd(s, 'a', '2026-12-26', 'g', 3600); s = L.rdPtsAdd(s, 'a', '2026-12-26', 'fo', 3600); s = L.rdPtsAdd(s, 'a', '2026-12-26', 'f', 600);
+  L.rdSetTv(true); L.rdSetTier(true);
+  assert.equal(L.rdEarnWk(s, '2026-12-30'), 2 * 40 + 20 + 10); assert.equal(L.rdFireWk(s, '2026-12-30'), 110 - 30);
+  assert.equal(L.wkBack('2026-12-30'), '2026-12-23'); assert.equal(L.wkBack('2027-01-03'), '2026-12-27');
+  assert.equal(L.rdEarnWk(s, L.wkBack('2026-12-30')), 120); // the whole last week, Founders still 2 then
+  assert.equal(L.rdEarnWk(s, L.wkBack('2026-12-28')), 120); // the same total from Monday on
+  L.rdSetTier(false); L.rdSetTv(false);
+  assert.deepEqual(L.wkBar(0, 120), { w: 0, l: 83.3, ok: false }); assert.deepEqual(L.wkBar(60, 120), { w: 41.7, l: 83.3, ok: false });
+  assert.equal(L.wkBar(120, 120).ok, false); assert.equal(L.wkBar(121, 120).ok, true); assert.equal(L.wkBar(240, 120).l, 50);
+  assert.deepEqual(L.wkBar(30, 0), { w: 100, l: null, ok: false }); assert.deepEqual(L.wkBar(0, 0), { w: 0, l: null, ok: false });
+});

@@ -20,7 +20,7 @@ with K.sync_playwright() as p:
             same = rb and mb and all(rb[k] == mb[k] for k in ("bg", "rad", "pad", "tf", "rf", "line", "x"))
             rec("W1 [staging] Radio's popup has Watching's box: colour, corners, padding, title and row size, lined rows, ✕", same, [rb, mb])
             rec("W2 [staging] rows are Tech, Tech videos (24 Dec), Tech-Chill, Chill, minutes on the right", rb and [r.rsplit(" ", 2)[0] for r in rb["rows"]] == ["Tech", "Tech videos", "Tech-Chill", "Chill"] and all(r.endswith(" min") for r in rb["rows"]), rb)
-            rec("W3 [staging] no explaining sentence", rb and "earns" not in rb["txt"] and "🔥" not in rb["txt"], rb and rb["txt"])
+            rec("W3 [staging] no explaining sentence", rb and "earns" not in rb["txt"] and "🔥" not in rb["txt"].replace("\U0001F525 earned", ""), rb and rb["txt"])
             rec("W4 [staging] it opens right under the 🔥 chip, inside the screen", rb and 0 <= rb["top"] - ch["b"] <= 12 and rb["left"] >= 12 and rb["right"] <= pg.viewport_size["width"] - 12, [rb, ch])
             pg.evaluate("document.querySelector('#ptpop').click()")
             pg.evaluate("document.getElementById('rdf').hidden=false;document.querySelector('#rdf .rhfire').click()"); pg.wait_for_timeout(300)
