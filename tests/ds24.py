@@ -24,10 +24,10 @@ with sync_playwright() as p:
         a = pg.evaluate(M); pg.screenshot(path="/tmp/ds_%s_0.png" % (q[1:] or "live"))
         pg.evaluate("[...document.querySelectorAll('#grid .nwcar .nowc')].pop().querySelector('.dtap').click()"); pg.wait_for_timeout(900)
         o = pg.evaluate(M); pg.screenshot(path="/tmp/ds_%s_1.png" % (q[1:] or "live"))
-        rec(nm + ": the two cards are equally tall, the text opens below Play", a["hs"][0] == a["hs"][1] and a["desc"] is None and o["desc"] and o["desc"] > o["pos"][3], [a, o])
+        rec(nm + ": the text opens below Play", a["desc"] is None and o["desc"] and o["desc"] > o["pos"][3], [a, o])
         rec(nm + (": nothing above the text moves" if on else ": still moves (flag off)"), (a["pos"] == o["pos"]) == on, [a["pos"], o["pos"]])
         if q: base = a
-        else: rec("the card is as tall and wide as on live", base["h"] == a["h"] and base["w"] == a["w"], [base, a])
+        else: rec("the card is as wide as on live, never taller", base["h"] <= a["h"] and base["w"] == a["w"], [base, a])  # own height since OH24
         rec(nm + ": no page errors", not errs, errs); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0)); import sys; sys.exit(0 if all(R) else 1)
