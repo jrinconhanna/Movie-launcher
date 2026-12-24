@@ -9,7 +9,7 @@ W = "(()=>{var p=document.getElementById('rhweek');return p?[...p.querySelectorA
 with K.sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     for q, on in (("?staging", True), ("", ON)):
-        nm = (q or "live") + ": "; pg, errs = K.go(b, q, seed={"pts": {"mac": {datetime.date.today().isoformat(): {"g": 600, "f": 300, "gf": 0, "tv": 720}}}}); pg.wait_for_timeout(700)
+        nm = (q or "live") + ": "; pg, errs = K.go(b, q, seed={"pts": {"mac": {datetime.date.today().isoformat(): {"g": 600, "f": 300, "gf": 0, "tv": 720}}}}, line0=True); pg.wait_for_timeout(700)
         fire = pg.evaluate("document.querySelector('#rdf .rhfire').textContent.trim()"); pg.evaluate("document.querySelector('#rdf .rhfire').click()"); pg.wait_for_timeout(300); w = pg.evaluate(W)
         rec(nm + ("Tech videos 12 min, " + ("first" if q or TO else "after Tech (until TO24 goes live)") if on else "flag off, no Tech videos line"), w == ((["Tech videos 12 min", "Tech 10 min"] if q or TO else ["Tech 10 min", "Tech videos 12 min"]) + ["Tech-Chill 0 min", "Chill 5 min"] if on else ["Tech 10 min", "Tech-Chill 0 min", "Chill 5 min"]), w)
         rec(nm + "🔥 = 2 x 10 - 5" + (" + 12" if on else ""), fire.endswith(" 27" if on else " 15"), fire)
