@@ -46,6 +46,7 @@ with sync_playwright() as p:
     except Exception: pass
     nx = pg.evaluate("(()=>{var a=[].map.call(document.querySelectorAll('.p2list .p2n[data-id]'),function(e){return e.classList.contains('pllk')});return a})()")
     rec("P7 [staging] Next: movies grey + 🔒", len(nx) > 0 and all(nx), nx)
+    (lambda q: q.first.click() if q.count() and q.first.is_visible() else None)(pg.locator(".p2par button:text-is('Tech')"))  # PC24 (24 Dec): on the phone the Tech chip sits under its parent
     pg.click(".p2chips button:has-text('Tech')"); pg.wait_for_timeout(800)
     nt = pg.evaluate("[].map.call(document.querySelectorAll('.p2list .p2n[data-id]'),function(e){return e.classList.contains('pllk')})")
     rec("P8 [staging] Next: Tech stays open", len(nt) > 0 and not any(nt), nt)
