@@ -35,9 +35,12 @@ def jf(r):
 LIVE = "var AV24 = true;" in open(ROOT + "/index.html", encoding="utf-8").read()
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
 LAY = """()=>{var r=s=>{var e=[...document.querySelectorAll(s)].find(x=>x.offsetWidth);return e?[e.offsetWidth,e.offsetHeight]:null};return {card:r('#grid .nwcar .nowc'),im:r('#grid .nowc .im'),row:r('.p2list .p2r'),b:[document.body.clientWidth],cls:document.documentElement.classList.contains('av24'),vp:document.querySelector('meta[name=viewport]').content,y:Math.round(document.documentElement.classList.contains('av24')?document.body.scrollTop:scrollY)}}"""
+INS = {0: {"top": 50, "bottom": 34, "left": 0, "right": 0}, 90: {"top": 0, "bottom": 21, "left": 50, "right": 50}}  # the iPhone's own margins (his recording 13:45)
+def insets(cd, o):
+    i = INS[0 if o == 0 else 90]; cd.send("Emulation.setSafeAreaInsetsOverride", {"insets": dict(i, topMax=i["top"], bottomMax=i["bottom"], leftMax=i["left"], rightMax=i["right"])})
 def turn(pg, cd, o):
     w, h = (375, 812) if o == 0 else (812, 375); pg.evaluate("o=>{window.__or=o}", o)
-    cd.send("Emulation.setDeviceMetricsOverride", {"width": w, "height": h, "deviceScaleFactor": 1, "mobile": True, "screenWidth": 375, "screenHeight": 812}); pg.evaluate("window.dispatchEvent(new Event('orientationchange'))"); pg.wait_for_timeout(900)
+    insets(cd, o); cd.send("Emulation.setDeviceMetricsOverride", {"width": w, "height": h, "deviceScaleFactor": 1, "mobile": True, "screenWidth": 375, "screenHeight": 812}); pg.evaluate("window.dispatchEvent(new Event('orientationchange'))"); pg.wait_for_timeout(900)
 def shot(cd): import base64; return Image.open(io.BytesIO(base64.b64decode(cd.send("Page.captureScreenshot", {"format": "png"})["data"]))).convert("RGB")
 def diff(a, b): d = ImageChops.difference(a.resize(b.size), b).convert("L"); return sum(i * n for i, n in enumerate(d.histogram())) / (b.size[0] * b.size[1])
 with sync_playwright() as p:
@@ -60,6 +63,8 @@ with sync_playwright() as p:
             else: rec(f"{nm}: A1 sideways {o}: unchanged", not s["cls"] and s["vp"] == a["vp"], s)
             turn(pg, cd, 0); u = pg.evaluate(LAY); rec(f"{nm}: A3 upright again: everything as before", u["cls"] is False and u["vp"] == a["vp"] and all(u[k] == a[k] for k in ("card", "im", "row")) and (not on or abs(u["y"] - a["y"]) <= 1) and pg.evaluate("document.documentElement.style.transform+document.documentElement.style.width") == "", [a, u])
         if on:
+            turn(pg, cd, 90); insets(cd, 0); cd.send("Emulation.setDeviceMetricsOverride", {"width": 375, "height": 812, "deviceScaleFactor": 1, "mobile": True, "screenWidth": 375, "screenHeight": 812}); pg.wait_for_timeout(500)
+            M = shot(cd); M.save("/tmp/av_mid.png"); print("  mid", pg.evaluate("[innerWidth,innerHeight,visualViewport.scale]")); mid = pg.evaluate("document.documentElement.classList.contains('av24')"); W = lambda im: im.resize((375, 812)).crop((0, 330, 375, 812)); rec(f"{nm}: A8 the moment of turning back, before the script runs: already upright and full size", mid and diff(W(M), W(A)) < 9, [mid, diff(W(M), W(A))]); turn(pg, cd, 0)
             turn(pg, cd, 90); pg.evaluate("document.body.scrollTop=200"); pg.wait_for_timeout(200)
             bar = pg.evaluate("(()=>{var t=[...document.querySelectorAll('*')].find(x=>getComputedStyle(x).position==='fixed'&&x.offsetWidth>300&&x.offsetHeight>40&&/Watching/.test(x.textContent)&&/Discover/.test(x.textContent));if(!t)return null;var r=t.getBoundingClientRect(),v=visualViewport;return {left:Math.round(r.left),right:Math.round(r.right),iw:innerWidth,top:Math.round(r.top),h:Math.round(r.height),ih:innerHeight,s:document.body.scrollTop}})()")
             rec(f"{nm}: A4 sideways the list scrolls and the tab bar stays at the phone's bottom edge", bool(bar) and bar["s"] > 100 and abs(bar["right"] - bar["iw"]) <= 2, bar)
