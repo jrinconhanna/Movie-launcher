@@ -22,7 +22,7 @@ with sync_playwright() as p:
         r = pg.evaluate("(()=>{var F=window.FFLogic,s=F.rdPtsAdd(F.rdEmpty(),'x','2026-12-22','tv',600);return [F.rdFireWk(s,'2026-12-22'),F.ptTech({kind:'learn',v:{category:'TOC'}}),F.ptTech({kind:'learn',v:{category:'Playlists'}}),document.querySelector('script[src^=\"logic.js\"]').getAttribute('src')]})()")
         rec(nm + ": 10 min of Tech video = " + ("10 🔥" if on else "0 🔥 (flag off)"), r[0] == (10 if on else 0), r)
         rec(nm + ": TOC counts as Tech, Playlists don't", r[1] is True and r[2] is False, r)
-        rec(nm + ": page loads the new logic.js", r[3] == "logic.js?v=20261224a", r)
+        rec(nm + ": page loads the new logic.js", r[3] == "logic.js?v=20261224b", r)
         rec(nm + ": no page errors", not errs, errs); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))

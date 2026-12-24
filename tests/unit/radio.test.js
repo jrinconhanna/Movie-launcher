@@ -151,10 +151,10 @@ test('TV22: Tech videos (not Playlists) earn 1 🔥 a minute from 22 Dec, only w
   L.rdSetTv(false);
 });
 
-test('RT24: from Mon 28 Dec Lenny and Tech videos earn 2, Founders 1, Tech-Chill half; before that and when off nothing changes', () => {
+test('RT24: from Mon 28 Dec Lenny earns 2, Founders and Tech videos 1, Tech-Chill half; before that and when off nothing changes', () => {
   const mk = d => { let s = L.rdEmpty(); s = L.rdPtsAdd(s, 'a', d, 'g', 3600); s = L.rdPtsAdd(s, 'a', d, 'fo', 1200); s = L.rdPtsAdd(s, 'b', d, 'gf', 2700); s = L.rdPtsAdd(s, 'b', d, 'f', 600); return L.rdPtsAdd(s, 'a', d, 'tv', 300); };
   L.rdSetTv(true); L.rdSetTier(false); assert.equal(L.rdFireWk(mk('2026-12-28'), '2026-12-28'), 120 + 45 - 10 + 5); // off: as before
-  L.rdSetTier(true); assert.equal(L.rdFireWk(mk('2026-12-28'), '2026-12-30'), 2 * 40 + 20 + 22 - 10 + 10); // 40 min Lenny, 20 Founders, 45 Business Wars, 10 fun, 5 Tech video
+  L.rdSetTier(true); assert.equal(L.rdFireWk(mk('2026-12-28'), '2026-12-30'), 2 * 40 + 20 + 22 - 10 + 5); // 40 min Lenny, 20 Founders, 45 Business Wars, 10 fun, 5 Tech video (1x)
   assert.equal(L.rdFireWk(mk('2026-12-24'), '2026-12-27'), 120 + 45 - 10 + 5); // this week keeps the old rules
   assert.equal(L.rdFireWk(mk('2026-12-27'), '2026-12-28'), 0); // new week from 0
   const m = L.rdMerge(mk('2026-12-28'), L.rdPtsAdd(L.rdEmpty(), 'a', '2026-12-28', 'fo', 1500)); assert.equal(m.pts.a['2026-12-28'].fo, 1500); assert.equal(m.pts.b['2026-12-28'].fo, undefined);
