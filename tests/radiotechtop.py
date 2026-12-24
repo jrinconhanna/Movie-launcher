@@ -81,7 +81,7 @@ with K.sync_playwright() as p:
     rec("R28 [staging] lock-screen back and forward jump 10 s, like the icons (13 Dec)", lk == [30, 40], lk); pg.close()
     pg, errs = K.go(b, "", seed=SEED); pg.wait_for_timeout(1000)
     a = pg.evaluate(ST)
-    rec("R15 [live] label on top since 13 Dec 01:1x (TECH · FOUNDERS)", pg.evaluate("document.querySelector('#rdf .rhhero h1').previousElementSibling.textContent") == "TECH · FOUNDERS", pg.evaluate("document.querySelector('#rdf .rhhero h1').previousElementSibling.textContent"))
+    rec("R15 [live] label on top since 13 Dec 01:1x (TECH · FOUNDERS)", pg.evaluate("document.querySelector('#rdf .rhhero:not(.off) h1').previousElementSibling.textContent") == "TECH · FOUNDERS", pg.evaluate("document.querySelector('#rdf .rhhero:not(.off) h1').previousElementSibling.textContent"))
     rec("R10 [live] since 13 Dec 01:1x: Founders and Lenny swipe on top; Tech-Chill and Chill rows; Kill Tony shows CHILL", a["car"] and a["heroes"] == (["lenny", "founders"] if "var LF24 = true" in open(os.path.join(K.ROOT, "index.html")).read() else ["founders", "lenny"]) and a["rrow"] == ["businesswars", "allin", "rogan", "killtony"] and pg.evaluate("document.querySelector('#rdf .rhslot[data-show=killtony]').textContent.indexOf('CHILL')>=0"), a)
     rec("R11 [live] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)
