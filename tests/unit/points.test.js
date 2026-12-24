@@ -93,3 +93,22 @@ test('ptBalWk: only this week counts, fun costs 1 a minute', () => {
   assert.equal(L.ptBalWk({ a: { '2026-12-14': { g: 60, gf: 60 } } }, true, new Date('2026-12-14T09:00:00')), 3);
   assert.equal(L.ptBalWk({ a: { '2026-12-08': { g: 600 } } }, true, new Date('2026-12-14T09:00:00')), 0);
 });
+test('U20 finish bonus: 10% of the minutes, once, in the week it was paid, and the minutes stay as they were', () => {
+  const log = { d1: { '2026-12-24': { g: 600 } } }, D = d => new Date(d + 'T12:00:00');
+  assert.equal(L.bnPts(1278 * 60), 128);
+  assert.equal(L.bnPay(log, 'TOC/GSP Series', 128, '2026-12-24'), true);
+  assert.equal(L.bnPay(log, 'TOC/GSP Series', 128, '2026-12-29'), false);
+  assert.equal(L.bnPay(log, 'TOC/Empty', 0, '2026-12-24'), false);
+  assert.equal(L.bnWk(log, D('2026-12-27')), 128);
+  assert.equal(L.bnWk(log, D('2026-12-28')), 0);
+  assert.equal(L.ptBalWk(log, true, D('2026-12-24')), 20);
+  assert.deepEqual(L.ptWeek(log, D('2026-12-24')), { g: 10, gf: 0, f: 0 });
+});
+test('U21 finish bonus: Undo takes it off on every device, and finishing again pays again', () => {
+  const a = {}, D = new Date('2026-12-24T12:00:00'), cp = x => JSON.parse(JSON.stringify(x));
+  L.bnPay(a, 'P', 50, '2026-12-24'); const b = {}; L.ptMergeInto(b, cp(a)); assert.equal(L.bnWk(b, D), 50);
+  L.bnUndo(a, 'P'); assert.equal(L.bnWk(a, D), 0);
+  assert.equal(L.ptMergeInto(a, cp(b)), true); assert.equal(L.bnWk(a, D), 0);
+  L.ptMergeInto(b, cp(a)); assert.equal(L.bnWk(b, D), 0); assert.equal(L.ptMergeInto(b, cp(a)), false);
+  assert.equal(L.bnPay(b, 'P', 50, '2026-12-24'), true); assert.equal(L.bnWk(b, D), 50);
+});
