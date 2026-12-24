@@ -52,6 +52,11 @@ with sync_playwright() as p:
         rec(nm + ": no page errors", not errs, errs); pg.close()
     pg, errs = start("?staging", ids[:-1]); ok = play(pg, False); rec("closing the last video before the end pays nothing", ok and bal(pg) == 260, bal(pg)); pg.close()
     pg, errs = start("?staging", ids[:-2]); ok = play(pg); rec("one video still to go: nothing", ok and bal(pg) == 260, bal(pg)); pg.close()
-    pg, errs = start("?staging", ids, ids[-1]); ok = play(pg); rec("a playlist that was already finished pays nothing on a replay", ok and bal(pg) == 260, bal(pg)); pg.close()
+    pg, errs = start("?staging", ids, ids[-1]); ok = play(pg); rec("a watched playlist: replaying only the last video pays no bonus", ok and bal(pg) == 260, bal(pg))
+    def again(i):
+        pg.evaluate("(i)=>{var s=JSON.parse(localStorage.proto2);s.pin={'f:TOC/GSP Series':i};localStorage.proto2=JSON.stringify(s)}", i); pg.reload(); pg.wait_for_timeout(2500); return play(pg)
+    oks = [again(i) for i in ids[:-2]]; m = bal(pg); ok = again(ids[-2]); x = pg.evaluate("(" + BOX + ")()")
+    rec("7 of 8 replayed: still no bonus", all(oks) and m == 260, (oks, m)); rec("all 8 replayed: +128 again", ok and bal(pg) == 388 and x["n"] == "260 +128", (bal(pg), x))
+    rec("replay: no page errors", not errs, errs); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0)); sys.exit(0 if all(R) else 1)

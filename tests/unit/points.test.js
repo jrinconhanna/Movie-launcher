@@ -93,22 +93,31 @@ test('ptBalWk: only this week counts, fun costs 1 a minute', () => {
   assert.equal(L.ptBalWk({ a: { '2026-12-14': { g: 60, gf: 60 } } }, true, new Date('2026-12-14T09:00:00')), 3);
   assert.equal(L.ptBalWk({ a: { '2026-12-08': { g: 600 } } }, true, new Date('2026-12-14T09:00:00')), 0);
 });
-test('U20 finish bonus: 10% of the minutes, once, in the week it was paid, and the minutes stay as they were', () => {
-  const log = { d1: { '2026-12-24': { g: 600 } } }, D = d => new Date(d + 'T12:00:00');
+const BD = d => new Date(d + 'T12:00:00'), BC = x => JSON.parse(JSON.stringify(x)), BI = ['a', 'b', 'c'];
+test('U20 finish bonus: 10%, in the week the last unwatched video ends; the minutes stay as they were', () => {
+  const log = { d1: { '2026-12-24': { g: 600 } } };
   assert.equal(L.bnPts(1278 * 60), 128);
-  assert.equal(L.bnPay(log, 'TOC/GSP Series', 128, '2026-12-24'), true);
-  assert.equal(L.bnPay(log, 'TOC/GSP Series', 128, '2026-12-29'), false);
-  assert.equal(L.bnPay(log, 'TOC/Empty', 0, '2026-12-24'), false);
-  assert.equal(L.bnWk(log, D('2026-12-27')), 128);
-  assert.equal(L.bnWk(log, D('2026-12-28')), 0);
-  assert.equal(L.ptBalWk(log, true, D('2026-12-24')), 20);
-  assert.deepEqual(L.ptWeek(log, D('2026-12-24')), { g: 10, gf: 0, f: 0 });
+  assert.equal(L.bnEnd(log, 'P', 'b', BI, false, 50, '2026-12-23').paid, false);
+  assert.equal(L.bnEnd(log, 'P', 'c', BI, true, 50, '2026-12-24').paid, true);
+  assert.equal(L.bnWk(log, BD('2026-12-27')), 50); assert.equal(L.bnWk(log, BD('2026-12-28')), 0);
+  assert.equal(L.ptBalWk(log, true, BD('2026-12-24')), 20);
+  assert.deepEqual(L.ptWeek(log, BD('2026-12-24')), { g: 10, gf: 0, f: 0 });
 });
-test('U21 finish bonus: Undo takes it off on every device, and finishing again pays again', () => {
-  const a = {}, D = new Date('2026-12-24T12:00:00'), cp = x => JSON.parse(JSON.stringify(x));
-  L.bnPay(a, 'P', 50, '2026-12-24'); const b = {}; L.ptMergeInto(b, cp(a)); assert.equal(L.bnWk(b, D), 50);
-  L.bnUndo(a, 'P'); assert.equal(L.bnWk(a, D), 0);
-  assert.equal(L.ptMergeInto(a, cp(b)), true); assert.equal(L.bnWk(a, D), 0);
-  L.ptMergeInto(b, cp(a)); assert.equal(L.bnWk(b, D), 0); assert.equal(L.ptMergeInto(b, cp(a)), false);
-  assert.equal(L.bnPay(b, 'P', 50, '2026-12-24'), true); assert.equal(L.bnWk(b, D), 50);
+test('U21 a replay pays again only when the whole playlist is done, in any order, over weeks; the same video twice counts once', () => {
+  const log = {}, end = (id, day) => L.bnEnd(log, 'P', id, BI, false, 50, day).paid;
+  L.bnEnd(log, 'P', 'c', BI, true, 50, '2026-12-24');
+  assert.deepEqual([end('c', '2026-12-24'), end('c', '2026-12-24'), end('a', '2026-12-25')], [false, false, false]);
+  assert.equal(end('b', '2026-12-29'), true); assert.equal(L.bnRound(log, 'P'), 3);
+  assert.equal(L.bnWk(log, BD('2026-12-24')), 50); assert.equal(L.bnWk(log, BD('2026-12-29')), 50);
+  assert.equal(end('a', '2026-12-30'), false);
+  const one = {}; ['x', 'x', 'x'].forEach(i => L.bnEnd(one, 'One', i, ['x'], false, 6, '2026-12-24')); assert.equal(L.bnWk(one, BD('2026-12-24')), 18);
+});
+test('U22 Undo takes the video and its bonus off on every device; finishing it again pays again; a round can be shared by two devices', () => {
+  const a = {}, D = BD('2026-12-24'); let u = L.bnEnd(a, 'P', 'c', BI, true, 50, '2026-12-24');
+  const b = {}; L.ptMergeInto(b, BC(a)); assert.equal(L.bnWk(b, D), 50);
+  L.bnUndo(a, u); assert.equal(L.bnWk(a, D), 0); assert.equal(L.ptMergeInto(a, BC(b)), true); assert.equal(L.bnWk(a, D), 0);
+  L.ptMergeInto(b, BC(a)); assert.equal(L.bnWk(b, D), 0); assert.equal(L.ptMergeInto(b, BC(a)), false);
+  L.bnEnd(b, 'P', 'c', BI, true, 50, '2026-12-24'); assert.equal(L.bnWk(b, D), 50);
+  const m = BC(b), i = BC(b); L.bnEnd(m, 'P', 'a', BI, false, 50, '2026-12-24'); L.bnEnd(i, 'P', 'b', BI, false, 50, '2026-12-24'); L.ptMergeInto(i, BC(m));
+  assert.equal(L.bnEnd(i, 'P', 'c', BI, false, 50, '2026-12-24').paid, true); assert.equal(L.bnWk(i, D), 100);
 });
