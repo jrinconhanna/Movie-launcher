@@ -244,7 +244,7 @@ def tmdb_match(it, token):
                     "title": r.get("title") or r.get("name"),
                     "date": r.get("release_date") or r.get("first_air_date") or "",
                     "poster": r.get("poster_path"),
-                    "overview": (r.get("overview") or "")[:400]}
+                    "overview": r.get("overview") or ""}
         if it["group"] == "Series":
             break  # TV series folders are never movies
     return None
@@ -252,6 +252,21 @@ def tmdb_match(it, token):
 
 PREFIX_RE = re.compile(r"^(G4|PBS|BBC|HM|K&G|NFL|NBA|ESPN|HBO|CNN|SI)\b[\s:-]*", re.I)
 NOISE_RE = re.compile(r"\[[^\]]*\]|\([^)]*\)|\b(all parts|full|\d+ hour|documentary|doc|vose|subtitulado.*|op-doc)\b|[^\w\s'&.,!-]", re.I)
+
+
+def full_overviews(cache, token):
+    """24 Dec: descriptions used to be cut at 400 characters ("housed in the bod"). Fetch those once more, whole; if TMDB fails, keep the old text and try again next build."""
+    for m in cache.values():
+        if not m or m.get("full") or len(m.get("overview") or "") != 400:
+            continue
+        try:
+            r = tmdb_get(f"/{m['kind']}/{m['tmdb']}", {}, token)
+        except Exception:
+            continue
+        if (r.get("overview") or "").strip():
+            m["overview"] = r["overview"]
+            m["full"] = True
+        time.sleep(0.05)
 
 
 def clean_variants(name):
@@ -343,7 +358,7 @@ def main():
             r = tmdb_get(f"/{ov['kind']}/{ov['tmdb']}", {}, token)
             ov.update({"title": r.get("title") or r.get("name") or key,
                        "date": r.get("release_date") or r.get("first_air_date") or "",
-                       "poster": r.get("poster_path"), "overview": (r.get("overview") or "")[:400]})
+                       "poster": r.get("poster_path"), "overview": r.get("overview") or ""})
 
     looked_up = 0
     for key, it in items.items():
@@ -354,6 +369,7 @@ def main():
             looked_up += 1
     # forget cached matches for files that are gone
     cache = {k: v for k, v in cache.items() if k in items}
+    full_overviews(cache, token)
     save("matches.json", cache)
     print(f"{len(items)} titles, {looked_up} looked up on TMDB")
 
