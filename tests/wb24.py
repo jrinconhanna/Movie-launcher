@@ -23,7 +23,7 @@ with K.sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     pg, errs = K.go(b, "?staging", seed=seed({"g": 3600, "f": 1200}, {"g": 7200, "f": 600}), fresh=True); pg.evaluate(Z)
     x = watch(pg, {"g": 7140, "gf": 1200, "f": 5760}, {"g": 10920, "gf": 1800, "f": 9000})
-    rec("B1 Watching: ⚡ earned 258 on top (119 × 2 + 20), the fun ones not taken off", x and x["e"] == "⚡ earned258", x)
+    rec("B1 Watching: ⚡ earned 248 on top (119 × 2 + 20 × ½, the rate since 25 Dec), the fun ones not taken off", x and x["e"] == "⚡ earned248", x)
     rec("B2 a separator, then Tech 119, Tech-Chill 20, Chill 96", x and x["hr"] and x["rows"] == ["Tech 119 min", "Tech-Chill 20 min", "Chill 96 min"], x)
     rec("B3 behind last week (394): amber, the white line ahead of the bar, no trophy", x and not x["eb"]["ok"] and x["eb"]["c"] == "rgb(245, 185, 66)" and x["eb"]["w"] < x["eb"]["l"] and x["t"] == "This week", x)
     rec("B4 the Tech bar has its own line (182 min last week)", x and not x["tb"]["ok"] and abs(x["tb"]["w"] / x["tb"]["l"] - 119 / 182) < .01, x)
