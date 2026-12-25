@@ -13653,13 +13653,13 @@
     "s": 1,
     "sn": 22,
     "still": "/AeYSFHE2bfMAcfeTAqZZC4d4pHh.jpg",
-    "sw": 6
+    "sw": 4
    },
    "order": "000",
    "overview": "An unassuming mystery writer turned sleuth uses her professional insight to help solve real-life homicide cases.",
    "poster": "/3UxBFG4fiuZ0P9n2sCrjXh64Avy.jpg",
    "progress": [
-    6,
+    4,
     22
    ],
    "status": "progress",
@@ -13675,19 +13675,19 @@
    "key": "tv|Rick and Morty",
    "kind": "tv",
    "next_ep": {
-    "e": 3,
-    "name": "Bethic Twinstinct",
-    "rt": 22,
+    "e": 5,
+    "name": "Final DeSmithation",
+    "rt": 23,
     "s": 6,
     "sn": 10,
-    "still": "/8ZCNAxkDo67GtcBJBDIERdywnar.jpg",
-    "sw": 2
+    "still": "/ziMNDO6UMjDAbUV2zbV5TxgH537.jpg",
+    "sw": 4
    },
    "order": "000",
    "overview": "Follows a sociopathic genius scientist who drags his inherently timid grandson on adventures across the universe.",
    "poster": "/owhkU6KRqdXoUQpjV8uyZGPtX58.jpg",
    "progress": [
-    6,
+    8,
     50
    ],
    "status": "progress",
@@ -28979,5 +28979,5 @@
    "year": 1959
   }
  ],
- "updated": "2026-12-25T14:50Z"
+ "updated": "2026-12-25T20:36Z"
 }
