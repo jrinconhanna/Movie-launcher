@@ -1221,7 +1221,7 @@ html.rt17 .rhslot .rhsp{width:26px!important;flex:0 0 26px!important} /* 18 Dec 
   var paused = ls('paused', {});  // key -> % watched
   function isStarted(it) { return it.kind === 'movie' && paused[it.key] != null && !isWatched(it); }
   var lastPlay = ls('lastplay', null); // ?next mini player: the last thing tapped to play in the launcher {k: 'i:<sid>' | 'v:<video id>', at}, synced via Trakt
-  var SP25 = false, stay25 = false; /* staging 25 Dec 17:05 (Javier's go): after closing a playlist video the top card stays on it instead of jumping to TOC; when the app opens fresh, TOC first as decided 20 Dec (TD20). Flip SP25 to true on Javier's go */
+  var SP25 = true, stay25 = false; /* live 25 Dec on Javier's go 17:32 */ /* staging 25 Dec 17:05 (Javier's go): after closing a playlist video the top card stays on it instead of jumping to TOC; when the app opens fresh, TOC first as decided 20 Dec (TD20). Flip SP25 to true on Javier's go */
   function notePlay(k) { if (!B2) return; stay25 = true; var it0 = k.indexOf('i:') === 0 ? bySid(k.slice(2)) : null; lastPlay = { k: k, at: Date.now(), w: it0 && isWatched(it0) ? 1 : 0 }; /* w: already watched when tapped (a rewatch), so only a new mark hides it */ lsSet('lastplay', lastPlay); if (NEXT && top === 'Watching') { render(); window.scrollTo(0, 0); } else renderMini(); }
   function miniItem() { if (!lastPlay || Date.now() - lastPlay.at > 7 * 864e5) return null; var k = lastPlay.k, i;
     if (k.indexOf('i:') === 0) { var it = bySid(k.slice(2)); return it && (lastPlay.w || !isWatched(it)) ? { it: it } : null; }
