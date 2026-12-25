@@ -149,3 +149,7 @@ test('U27 small playlist: a play that wasn’t in the one that paid still counts
   assert.equal(L.pkPts(log, P, PK(['a', 50, 1], ['b', 50, 1], ['c', 50])), 10); end(log, 'c', PK(['a', 50, 1], ['c', 50, 1]), true); assert.equal(L.bnWk(log, D), 15); assert.equal(L.bnWk(log, D, true), 0);
   const b = {}; L.ptMergeInto(b, BC(log)); L.ptMergeInto(b, BC(log)); assert.equal(L.bnWk(b, D), 15); assert.equal(L.pkPts(b, P, PK(['a', 50, 1])), 0);
 });
+test('U28 the bonus for 🔥 can leave out Steve Jobs too, folders and small playlists; ⚡ keeps it', () => {
+  const log = {}, D = BD('2026-12-25'); L.bnEnd(log, 'Steve Jobs/Other', 'x', ['x'], true, 7, '2026-12-25'); L.pkEnd(log, 'Steve Jobs/Other', 'x', PK(['x', 50, 1]), true, '2026-12-25'); L.bnEnd(log, 'TOC/GSP Series', 'y', ['y'], true, 128, '2026-12-25');
+  assert.equal(L.bnWk(log, D), 140); assert.equal(L.bnWk(log, D, true), 140); assert.equal(L.bnWk(log, D, 2), 128);
+});

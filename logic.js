@@ -53,8 +53,8 @@
     if (pts > 0 && (first || vs.every(function (v) { return bnOdd(B[v.id]); }))) { var D = L[bnKey(p, r)] = L[bnKey(p, r)] || {}, k = day || ptDay(), e = D[k] = D[k] || {}; e.b = pts; e.n = (+e.n || 0) + 1; u.paid = true;
       Object.keys(B).forEach(function (x) { if (!bnOdd(B[x]) || vs.some(function (v) { return v.id === x; })) return; var N = L['br:' + p + '#' + (r + 1)] = L['br:' + p + '#' + (r + 1)] || {}, o = N[x] = N[x] || {}; if (!bnOdd(o)) o.n = (+o.n || 0) + 1; }); }
     return u; }
-  /* tech = only the playlists whose minutes earn 🔥 too, so not the Playlists category (24 Dec 21:45, FB24) */
-  function bnWk(L, d, tech) { var r = ptWeekRange(d), t = 0; Object.keys(L || {}).forEach(function (dv) { if (dv.indexOf('bn:') !== 0 || (tech && /^bn:Playlists(\/|#|$)/.test(dv))) return; Object.keys(L[dv]).forEach(function (k) { var o = L[dv][k]; if (k >= r[0] && k <= r[1] && (+o.n || 0) % 2 === 1) t += +o.b || 0; }); }); return t; }
+  /* tech = only the playlists whose minutes earn 🔥 too, so not the Playlists category (24 Dec 21:45, FB24); 2 = and not Steve Jobs either (25 Dec 12:45) */
+  function bnWk(L, d, tech) { var r = ptWeekRange(d), t = 0; Object.keys(L || {}).forEach(function (dv) { if (dv.indexOf('bn:') !== 0 || (tech && /^bn:Playlists(\/|#|$)/.test(dv)) || (tech === 2 && /^bn:Steve Jobs(\/|#|$)/.test(dv))) return; Object.keys(L[dv]).forEach(function (k) { var o = L[dv][k]; if (k >= r[0] && k <= r[1] && (+o.n || 0) % 2 === 1) t += +o.b || 0; }); }); return t; }
   /* how much of a stretch of playback counts: media time moved forward by dt while wall time moved by rw (seconds); skips, rewinds and gaps count 0 */
   function ptCount(dt, rw) { return dt > 0 && dt <= 3 && dt <= rw + 0.5 ? dt : 0; }
   /* Profiles (V4.2 piece 1, 4 Dec): each person gets their own space on the device. Javier keeps the existing, unlabelled space

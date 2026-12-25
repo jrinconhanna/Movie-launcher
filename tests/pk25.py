@@ -32,7 +32,7 @@ with sync_playwright() as p:
         if pl: kv["pmlists"] = json.dumps(pl)
         pg.add_init_script("if(!sessionStorage.s){sessionStorage.s=1;var k=%s;for(var i in k)localStorage.setItem(i,k[i])}window.__go=function(u){window.__went=u}" % json.dumps(kv)); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3000); return c, pg, errs
     bal = lambda pg: pg.evaluate("window.__pt.bal()"); txt = lambda pg, s=CARD: pg.locator(s).first.inner_text()
-    fire = lambda pg: pg.evaluate("window.FFLogic.bnWk(window.__pt.log(),new Date(),true)")
+    fire = lambda pg: pg.evaluate("window.__pt.fire()")
     gift = lambda pg, s=CARD: pg.evaluate("s=>{const g=document.querySelector(s+' .gf25');return g?+g.dataset.b:null}", s)
     def play(pg, end=True):
         pg.evaluate("s=>document.querySelector(s+' .go36').click()", CARD); pg.wait_for_timeout(700); ok = pg.locator("#plov video").count() == 1
@@ -55,11 +55,13 @@ with sync_playwright() as p:
         pg.evaluate("s=>document.querySelector(s+' .go36').click()", CARD); pg.wait_for_timeout(400); rec(nm + ": Pick more opens Manage playlist, nothing plays", pg.locator("#pmf").count() == 1 and pg.locator("#plov").count() == 0)
         pg.locator(".pmclr").click(); pg.locator("#rfclr .y").click(); pg.wait_for_timeout(200); back(pg); x = txt(pg); rec(nm + ": Clear: the folder is back, 5/20, its own gift", "5/%d" % N in x and T[2] in x and gift(pg) == 25, (x, gift(pg)))
         manage(pg); pg.locator(".pmback .pmadd").nth(7).click(); pg.locator(".pmback .pmadd").nth(9).click(); pg.wait_for_timeout(200); back(pg); x = txt(pg); rec(nm + ": next small playlist with a used-up video: 1/2, the gift counts only the new one (+2)", "1/2" in x and T[10] in x and gift(pg) == 2, (x, gift(pg)))
-        play(pg); rec(nm + ": it pays too: 6, and Radio gets the same in 🔥", bal(pg) == 6 and fire(pg) == 6, (bal(pg), fire(pg))); rec(nm + ": no page errors", not errs, errs); c.close()
+        play(pg); rec(nm + ": it pays too: 6; Radio gets no 🔥 for Steve Jobs (Javier 12:45)", bal(pg) == 6 and fire(pg) == 0, (bal(pg), fire(pg))); rec(nm + ": no page errors", not errs, errs); c.close()
     c, pg, errs = start("?staging", done=[i for i in range(N) if i not in S]); play(pg); play(pg); play(pg); rec("the picks were also the folder's last ones: both bonuses, 4 + 25", bal(pg) == 29, bal(pg)); e = pop(pg)
     pg.locator("#endpop .epft button").click(); pg.wait_for_timeout(400); rec("Undo takes both off", bal(pg) == 0 and not errs, (bal(pg), errs)); c.close()
     c, pg, errs = start("?staging"); play(pg, False); rec("closing before the end counts nothing", "0/3" in txt(pg) and bal(pg) == 0, txt(pg)); manage(pg); pg.locator(".pmnow .pmdn").nth(0).click(); pg.wait_for_timeout(150); back(pg); x = txt(pg); rec("one taken out: 0/2, gift +2", "0/2" in x and T[8] in x and gift(pg) == 2, (x, gift(pg)))
     pg.evaluate("document.querySelector('#toast .undo').click()"); pg.wait_for_timeout(300); rec("Undo on Watching brings it back", "0/3" in txt(pg) and gift(pg) == 4 and not errs, (txt(pg), errs)); c.close()
+    TV = "['TOC','Lean','Reforge','Steve Jobs','Playlists'].map(c=>window.__pt.tech({kind:'learn',v:{category:c}}))"
+    for q, jobs in (("?staging", False), ("", not LIVE)): c, pg, errs = start(q); x = pg.evaluate(TV); rec((q or "live") + ": minutes that earn 🔥: Tech" + (" and Steve Jobs until the go" if jobs else " only, not Steve Jobs or Playlists"), x == [True, True, True, jobs, False], x); c.close()
     c, pg, errs = start("?staging", now=None); rec("nothing picked: as today, 2/20", "2/%d" % N in txt(pg) and T[2] in txt(pg) and gift(pg) == 25, txt(pg)); c.close()
     c, pg, errs = start("?staging"); xy = pg.evaluate("d=>{const v=[...document.querySelectorAll('.p2r')].find(x=>x.dataset.id===d).querySelector('.p2v'),r=v.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}", DOC[0]); pg.mouse.click(*xy); pg.wait_for_timeout(900); pg.evaluate("()=>{const x=document.querySelector('#plov .plx');if(x)x.click()}"); pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(700)
     r = pg.evaluate("s=>{const w=[...document.querySelectorAll(s)].find(x=>x.getBoundingClientRect().width);return w?w.innerText:null}", ROW); g = pg.evaluate("s=>{const w=[...document.querySelectorAll(s)].find(x=>x.getBoundingClientRect().width),g=w&&w.querySelector('.gf25');return g?+g.dataset.b:null}", ROW); pg.screenshot(path="/tmp/pk3.png"); rec("the row below the top card shows my picks too: 0/3, +4", r and "0/3" in r and T[7] in r and g == 4, (r, g)); c.close()
