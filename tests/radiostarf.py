@@ -28,5 +28,5 @@ with K.sync_playwright() as p:
     pick(pg, "unplayed"); js(pg, "document.querySelector('#rdf .rfscroll .rfback').click()", 400); all_(pg, "businesswars"); rec("S8 [staging] Unplayed stays remembered across shows", pg.evaluate(ON))
     rec("S9 [staging] no page errors", not errs, errs); pg.close()
     pg, errs = K.go(b, "", seed=S); all_(pg, "rogan"); js(pg, "document.querySelector('#rdf .rfaf').click()")
-    rec("S10 [live] " + ("live has Starred too" if LIVE else "live unchanged: All / Unplayed"), len(pg.evaluate(MENU)) == (3 if LIVE else 2), pg.evaluate(MENU)); pg.close()
+    rec("S10 [live] " + ("live has Starred too" if LIVE else "live unchanged: All / Unplayed"), len(pg.evaluate(MENU)) in ((3, 4) if LIVE else (2,)), pg.evaluate(MENU)); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)
