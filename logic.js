@@ -16,11 +16,11 @@
   var PTLK = -40;
   function ptLock(was, bal) { if (typeof bal !== 'number' || isNaN(bal)) return !!was; if (bal <= PTLK) return true; if (bal >= 0) return false; return !!was; }
   function ptLocked(it, locked) { return !!locked && ptGrp(it) === 'f'; }
-  /* 25 Dec 12:54 (Javier, PR25): from Monday 28 Dec, like the new 🔥 rates, Tech keeps 2 a minute, Playlists (Steve Jobs too) earn 1 and Business docs half; the weeks before keep theirs */
-  var PT_TIER_FROM = '2026-12-28', ptTierOn = false;
+  /* 25 Dec 12:54 (Javier, PR25): from 25 Dec (12:57: from today, not Monday), day by day, Tech keeps 2 a minute, Playlists (Steve Jobs too) earn 1 and Business docs half; the days before keep theirs */
+  var PT_TIER_FROM = '2026-12-25', ptTierOn = false;
   function ptSetTier(on) { ptTierOn = !!on; }
   function ptPl(L, from, to) { var n = 0; Object.keys(L || {}).forEach(function (dv) { Object.keys(L[dv] || {}).forEach(function (k) { if (k >= from && k <= to) n += Math.min(+(L[dv][k] || {}).pl || 0, +(L[dv][k] || {}).g || 0); }); }); return n; }
-  function ptBalWk(L, spend, d) { var r = ptWeekRange(d), o = ptSum(L, r[0] < PT0 ? PT0 : r[0], r[1]), nw = ptTierOn && r[0] >= PT_TIER_FROM, x = 2 * o.g - (nw ? ptPl(L, r[0], r[1]) : 0) + (nw ? .5 : 1) * o.gf - (spend ? o.f : 0), n = Math.trunc(x / 60); return n === 0 ? 0 : n; }
+  function ptBalWk(L, spend, d) { var r = ptWeekRange(d), o = ptSum(L, r[0] < PT0 ? PT0 : r[0], r[1]), lo = r[0] < PT_TIER_FROM ? PT_TIER_FROM : r[0], x = 2 * o.g + o.gf - (ptTierOn && lo <= r[1] ? ptPl(L, lo, r[1]) + ptSum(L, lo, r[1]).gf / 2 : 0) - (spend ? o.f : 0), n = Math.trunc(x / 60); return n === 0 ? 0 : n; }
   function ptBal(L, spend) { var o = ptSum(L, PT0), x = 2 * o.g + o.gf - (spend ? o.f : 0), n = Math.trunc(x / 60); return n === 0 ? 0 : n; }
   /* this week, Monday to Sunday, around the given day */
   function ptWeekRange(d) { d = d || new Date(); var m = new Date(d); m.setDate(d.getDate() - ((d.getDay() + 6) % 7)); var e = new Date(m); e.setDate(m.getDate() + 6); return [ptDay(m), ptDay(e)]; }

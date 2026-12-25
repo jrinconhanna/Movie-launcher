@@ -1,5 +1,5 @@
 # layer: e2e
-# PR25 (staging 25 Dec 12:54, Javier): from Monday 28 Dec Tech videos earn 2 ⚡ a minute, Playlists and Steve Jobs 1, Business docs half, fun takes 1; this week keeps the old rates. Live follows the PR25 flag.
+# PR25 (staging 25 Dec 12:54, Javier): from 25 Dec Tech videos earn 2 ⚡ a minute, Playlists and Steve Jobs 1, Business docs half, fun takes 1; the days before keep the old rates. Live follows the PR25 flag.
 import http.server, socketserver, threading, os, json, time, sys
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -17,7 +17,7 @@ RUN = """it=>{var n=window.__pt,b=n.bal(),v=new EventTarget(),t=0,w=0,o=performa
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     for q, on in (("?staging", True), ("", LIVE)):
-        for day, new in (("2026-12-29T12:00:00+01:00", on), ("2026-12-25T12:00:00+01:00", False)):
+        for day, new in (("2026-12-29T12:00:00+01:00", on), ("2026-12-25T13:00:00+01:00", on), ("2026-12-24T12:00:00+01:00", False)):
             c = b.new_context(viewport={"width": 390, "height": 844}); pg = c.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.clock.install(time=day)
             pg.route("**/*", lambda r: r.continue_() if f":{P}/" in r.request.url else r.abort()); pg.add_init_script("localStorage.setItem('ff-profile','javier')"); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.clock.run_for(3000); pg.wait_for_function("window.__pt")
             x = {k: pg.evaluate(RUN, v) for k, v in IT.items()}; want = {"Tech": 200, "Alan Mulally": 100 if new else 200, "Steve Jobs": 100 if new else 200, "Business doc": 50 if new else 100, "film": -100}

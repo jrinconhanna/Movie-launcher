@@ -153,10 +153,11 @@ test('U28 the bonus for 🔥 can leave out Steve Jobs too, folders and small pla
   const log = {}, D = BD('2026-12-25'); L.bnEnd(log, 'Steve Jobs/Other', 'x', ['x'], true, 7, '2026-12-25'); L.pkEnd(log, 'Steve Jobs/Other', 'x', PK(['x', 50, 1]), true, '2026-12-25'); L.bnEnd(log, 'TOC/GSP Series', 'y', ['y'], true, 128, '2026-12-25');
   assert.equal(L.bnWk(log, D), 140); assert.equal(L.bnWk(log, D, true), 140); assert.equal(L.bnWk(log, D, 2), 128);
 });
-test('U29 from Mon 28 Dec Tech earns 2 ⚡, Playlists 1, Business docs half; before that, and when off, nothing changes; playlist minutes survive two devices', () => {
+test('U29 from 25 Dec Tech earns 2 ⚡, Playlists 1, Business docs half; before that, and when off, nothing changes; playlist minutes survive two devices', () => {
   const mk = day => { const l = {}; L.ptAddTo(l, 'x', 'g', 60 * 60, day); L.ptAddTo(l, 'x', 'pl', 20 * 60, day); L.ptAddTo(l, 'x', 'gf', 30 * 60, day); L.ptAddTo(l, 'x', 'f', 10 * 60, day); return l; }; // 40 min Tech, 20 Playlists, 30 Business docs, 10 fun
   const a = mk('2026-12-28'), D = BD('2026-12-30'), F = BD('2026-12-26'); L.ptSetTier(false); assert.equal(L.ptBalWk(a, true, D), 140);
-  L.ptSetTier(true); assert.equal(L.ptBalWk(a, true, D), 80 + 20 + 15 - 10); assert.equal(L.ptBalWk(a, false, D), 115); assert.equal(L.ptBalWk(mk('2026-12-25'), true, F), 140);
+  L.ptSetTier(true); assert.equal(L.ptBalWk(a, true, D), 80 + 20 + 15 - 10); assert.equal(L.ptBalWk(a, false, D), 115); assert.equal(L.ptBalWk(mk('2026-12-25'), true, F), 105); assert.equal(L.ptBalWk(mk('2026-12-24'), true, F), 140);
+  const w = mk('2026-12-24'); L.ptMergeInto(w, mk('2026-12-25')); assert.equal(L.ptBalWk(w, true, F), 245); // one week, both rates
   const b = {}; assert.equal(L.ptMergeInto(b, BC(a)), false); assert.equal(L.ptBalWk(b, true, D), 105); const old = BC(a); delete old.x['2026-12-28'].pl; assert.equal(L.ptMergeInto(b, old), true); assert.equal(L.ptBalWk(b, true, D), 105);
   assert.deepEqual(L.ptWeek(a, D), { g: 60, gf: 30, f: 10 }); L.ptSetTier(false);
 });
