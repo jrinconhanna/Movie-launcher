@@ -87,8 +87,8 @@ with sync_playwright() as p:
     pg.evaluate("window.__pt.pop()"); pg.evaluate("document.querySelector('#ptpop .ptx').click()")
     rec("P20 \u2715 closes it", pg.locator("#ptpop").count() == 0)
     rd = pg.evaluate("(()=>{var x=document.querySelector('.nowlbl.nwtl .rdc'),c=document.querySelector('.nowc');if(!x)return null;var r=x.getBoundingClientRect(),cr=c.getBoundingClientRect(),g=getComputedStyle(x);return [x.textContent,Math.round(r.right-cr.right),g.color,g.backgroundColor,!!x.querySelector('svg'),Math.round(r.width),Math.round(r.height),x.getAttribute('aria-label')]})()")
-    rec("P28 Radio button at the right end of the Now watching line, level with the card: round line icon 36 x 26 on staging (mockup v1.54)", rd and rd[4] and rd[5] == 36 and rd[6] == 26 and rd[7] == "Radio" and abs(rd[1]) <= 1 and rd[3] == "rgb(28, 28, 30)", rd)
-    pg.locator(".nowlbl.nwtl .rdc").click(); pg.wait_for_timeout(300)
+    rec("P28 Radio button at the right end of the Now watching line, level with the card: round icon 36 x 26 on staging (mockup v1.54); 26 Dec: the three dots on staging", rd and rd[4] and rd[5] == 36 and rd[6] == 26 and rd[7] == "More places" and abs(rd[1]) <= 1 and rd[3] == "rgb(28, 28, 30)", rd)
+    pg.locator(".nowlbl.nwtl .rdc").click(); pg.locator("#lbm [data-go=radio]").click(); pg.wait_for_timeout(300)  # 26 Dec: Radio sits in the three-dots menu on staging
     rec("P29 staging: tapping Radio opens Radio (the Founders screen since V1.3), not the week", pg.evaluate("(()=>{var o=document.getElementById('rdf')||document.getElementById('rdtest');return !!o&&!o.hidden})()") and pg.locator("#ptpop").count() == 0) # live still says coming soon: radiotest.py R14
     rec("P9 no page errors", not errs, errs); pg.close()
     pg, errs = page(b, q="?play", extra="localStorage.setItem('ptlog', JSON.stringify({dX:{'%s':{g:300}}}));" % TODAY)  # live weekly since 8 Dec 23:48: seed inside this week

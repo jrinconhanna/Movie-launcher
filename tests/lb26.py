@@ -1,0 +1,55 @@
+# layer: e2e
+# Books, first test (staging 26 Dec): the three dots on Watching (hold, slide, let go; or tap, tap) open Radio or Library; Library has Reading and Read.
+# Live keeps its Radio button and has none of it; Chrissi has none of it.
+import os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import radiofounders_kit as K
+R = []; T0 = time.time()
+def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
+OPEN = "(id=>{var o=document.getElementById(id);return !!o&&!o.hidden})"
+def home(b, q="?staging", day=None):
+    pg, errs = K.go(b, q, seed=K.SEED); (day and pg.clock.set_fixed_time(day)); pg.evaluate("(()=>{var o=document.getElementById('rdf');if(o)o.hidden=true})()"); pg.wait_for_timeout(300); return pg, errs
+def dots(pg, sel=".nowlbl .rdc"): x = pg.locator(sel).bounding_box(); return x["x"] + x["width"] / 2, x["y"] + x["height"] / 2
+def slide(pg, to, sel=".nowlbl .rdc"):
+    x, y = dots(pg, sel); pg.mouse.move(x, y); pg.mouse.down(); m = pg.locator("#lbm [data-go=%s]" % to).bounding_box()
+    pg.mouse.move(m["x"] + 60, m["y"] + 30, steps=5); on = pg.evaluate("[...document.querySelectorAll('#lbm .on')].map(b=>b.dataset.go).join()"); pg.mouse.up(); pg.wait_for_timeout(300); return on
+with K.sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
+    pg, errs = home(b); pg.evaluate("window.scrollTo(0,40)"); y0 = pg.evaluate("window.scrollY")
+    on = slide(pg, "lib"); rec("L1 hold, slide to Library, let go: it lights up and Library opens", on == "lib" and pg.evaluate(OPEN + "('lbf')") and pg.locator("#lbm").count() == 0, on)
+    t = pg.locator("#lbf .lbs").inner_text(); g = pg.evaluate("(()=>{var a=document.querySelector('#lbf .lbc a');return [a.textContent,a.href,a.target,document.querySelectorAll('#lbf .lbbar i').length,document.querySelectorAll('#lbf .lbbar i.a').length,document.querySelectorAll('#lbf .lbbar i.d').length]})()")
+    rec("L2 Reading: the book, 7½ hours left, 0/11 with chapter 1 marked, Explore Chapter 1 opens the guide in a new tab, points chip", "NOW READING" in t.upper() and "7½ hours left" in t and "0/11" in t and "\U0001F680 0" in t and g == ["Explore Chapter 1", "https://claude.ai/artifact/ADWFg7JMX6FcNcSsxSf8fG", "_blank", 11, 1, 0], [t, g])
+    rec("L3 the covers load", pg.evaluate("[...document.querySelectorAll('#lbf img')].every(i=>i.complete&&i.naturalWidth>100)"))
+    pg.locator("#lbf nav [data-tab=read]").click(); t = pg.locator("#lbf .lbs").inner_text(); im = pg.locator("#lbf img"); pg.wait_for_timeout(300)
+    rec("L4 Read: Critical Chain, 25/25, all pieces filled", "Critical Chain" in t and "25/25" in t and pg.locator("#lbf .lbbar i.d").count() == 25 and pg.evaluate("document.querySelector('#lbf img').naturalWidth>100"), t)
+    names = None; x, y = dots(pg, "#lbf .lbx"); pg.mouse.click(x, y); names = pg.locator("#lbm button").all_inner_texts()
+    rec("L5 in Library a tap keeps the menu open, with Watching and Radio", names == ["Watching", "Radio"], names)
+    pg.locator("#lbm [data-go=watch]").click(); pg.wait_for_timeout(200)
+    rec("L6 Watching: Library closes and the page is where it was, not frozen", not pg.evaluate(OPEN + "('lbf')") and pg.evaluate("window.scrollY") == y0 and not pg.evaluate("document.body.classList.contains('rflock')"), [y0, pg.evaluate("window.scrollY")])
+    x, y = dots(pg); pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(60, 600, steps=4); pg.mouse.up()
+    rec("L7 let go anywhere else: the menu closes, nothing opens", pg.locator("#lbm").count() == 0 and not pg.evaluate(OPEN + "('lbf')") and not pg.evaluate(OPEN + "('rdf')"))
+    slide(pg, "lib"); slide(pg, "radio", "#lbf .lbx"); pg.wait_for_timeout(800)
+    rec("L8 from Library to Radio: Radio home opens, Library is gone, the page behind stays frozen", pg.evaluate(OPEN + "('rdf')") and not pg.evaluate(OPEN + "('lbf')") and "NOW LISTENING" in pg.locator("#rdf").inner_text().upper() and pg.evaluate("document.body.classList.contains('rflock')"))
+    pg.locator("#rdf .rhtv").click(); pg.wait_for_timeout(300)
+    rec("L9 Radio's TV button still goes back to Watching", not pg.evaluate(OPEN + "('rdf')") and not pg.evaluate("document.body.classList.contains('rflock')"))
+    on = slide(pg, "radio"); rec("L10 slide to Radio opens Radio", on == "radio" and pg.evaluate(OPEN + "('rdf')"), on)
+    w = pg.evaluate("document.documentElement.scrollWidth"); rec("L11 nothing wider than the phone, no page errors", w <= 390 and not errs, [w, errs]); pg.close()
+    for day, want in (("2026-12-26T00:30:00", True), ("2026-12-28T23:30:00", True), ("2026-12-29T00:30:00", False)):
+        pg, errs = home(b, day=day); slide(pg, "lib"); t = pg.locator("#lbf .lbs").inner_text()
+        rec("L16 the 3-day rule on %s: %s" % (day[:10], "shown, by 28 Dec" if want else "gone"), ("Finish Chapter 1 by 28 Dec to earn points" in t) == want and not errs, t); pg.close()
+    # a real finger: touch events, not the mouse
+    cx = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    class B:  # the kit opens pages from a browser; this one opens them from a touch context
+        def new_page(s, **k): return cx.new_page()
+    pg, errs = home(B()); cdp = cx.new_cdp_session(pg); x, y = dots(pg); T = lambda ty, *a: cdp.send("Input.dispatchTouchEvent", {"type": ty, "touchPoints": [{"x": a[0], "y": a[1]}] if a else []})
+    T("touchStart", x, y); pg.wait_for_timeout(700); m = pg.locator("#lbm [data-go=lib]").bounding_box()
+    for k in range(1, 6): T("touchMove", x + (m["x"] + 60 - x) * k / 5, y + (m["y"] + 30 - y) * k / 5)
+    on = pg.evaluate("[...document.querySelectorAll('#lbm .on')].map(b=>b.dataset.go).join()"); T("touchEnd"); pg.wait_for_timeout(400)
+    rec("L12 with a finger: hold, slide, let go opens Library", on == "lib" and pg.evaluate(OPEN + "('lbf')"), on)
+    x, y = dots(pg, "#lbf .lbx"); pg.touchscreen.tap(x, y); pg.wait_for_timeout(500); n = pg.locator("#lbm").count(); m = pg.locator("#lbm [data-go=watch]").bounding_box() if n else {"x": 0, "y": 0}; pg.touchscreen.tap(m["x"] + 60, m["y"] + 30); pg.wait_for_timeout(500)
+    rec("L13 with a finger: tap, then tap Watching", n == 1 and not pg.evaluate(OPEN + "('lbf')") and not pg.evaluate(OPEN + "('rdf')") and pg.locator("#lbm").count() == 0 and not errs, [n, errs]); cx.close()
+    pg, errs = home(b, ""); lab = pg.evaluate("document.querySelector('.nowlbl .rdc').getAttribute('aria-label')"); pg.locator(".nowlbl .rdc").click(); pg.wait_for_timeout(800)
+    rec("L14 live: the Radio button as today, one tap opens Radio, no dots, no Library", lab == "Radio" and pg.evaluate(OPEN + "('rdf')") and pg.locator("#lbm").count() == 0 and "lbf .lbs" not in pg.evaluate("document.head.innerHTML") and not errs, [lab, errs]); pg.close()
+    pg = b.new_page(viewport={"width": 390, "height": 844}); pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith("http://127.0.0.1:%d/" % K.P) else r.abort()); pg.add_init_script("localStorage.setItem('ff-profile','chrissi')"); pg.goto("http://127.0.0.1:%d/index.html?staging" % K.P); pg.wait_for_timeout(2500)
+    rec("L15 Chrissi on staging: no dots, no Library", pg.locator(".rdc, .lbd").count() == 0 and pg.evaluate("window.FFProfile") == "chrissi"); pg.close(); b.close()
+print("%d/%d in %.0fs" % (sum(R), len(R), time.time() - T0)); sys.exit(0 if all(R) else 1)
