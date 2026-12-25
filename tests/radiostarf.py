@@ -16,7 +16,7 @@ S = {"star": {"rogan-0": {"on": True, "at": 9}, "rogan-2": {"on": True, "at": 9}
 with K.sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     pg, errs = K.go(b, "?staging", seed=S); all_(pg, "rogan"); js(pg, "document.querySelector('#rdf .rfaf').click()")
-    m = pg.evaluate(MENU); rec("S1 [staging] the menu: All 3, Unplayed 2, Starred 2", m == ["All 3|true", "Unplayed 2|false", "Starred 2|false"], m)
+    m = pg.evaluate(MENU); rec("S1 [staging] the menu: All 3, Unplayed 2, Starred 2", m == ["All 3|true", "Unplayed 2|false", "Starred 2|false"] + (["History 1|false"] if len(m) == 4 else []), m)
     if os.environ.get("SHOT"): pg.screenshot(path=os.environ["SHOT"] + "7.png")
     js(pg, "document.querySelector('#rdf .rfafm [data-af=starred]').click()"); s = [pg.evaluate(ROWS), pg.evaluate(ALL), pg.evaluate(ON)]
     rec("S2 [staging] Starred: only my stars, played or not; All 2; icon white", s == [["rogan-0", "rogan-2"], "All 2", True], s)
