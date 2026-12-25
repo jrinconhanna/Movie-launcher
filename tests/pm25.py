@@ -1,5 +1,5 @@
 # layer: e2e
-# PM25 (staging 25 Dec 09:26, Javier; My own playlist mockup v1.3, piece 1; one page since v1.5, 09:48): hold a playlist on Watching -> Manage playlist -> its own page: Now and Backlog (the rest of the playlist, in its own order). Watching still plays the folder in order. Live follows the PM25 flag.
+# PM25 (staging 25 Dec 09:26, Javier; My own playlist mockup v1.3, piece 1; one page since v1.5, 09:48): hold a playlist on Watching -> Manage playlist -> its own page: Now and Backlog (the rest of the playlist, in its own order). Watching playing the picks and the bonus: tests/pk25.py. Live follows the PM25 flag.
 import http.server, socketserver, threading, os, json, time, sys
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -36,7 +36,7 @@ with sync_playwright() as p:
     pg.locator("#toast .undo").tap(); pg.wait_for_timeout(200); rec("Undo brings it back to the same place in Now", pg.evaluate(ST)["now"] == [T[1], T[3], T[0]])
     pg.locator(".pmnow .pmdn").nth(0).tap(); pg.wait_for_timeout(150); pg.locator(".pmnow .pmdn").nth(0).tap(); pg.wait_for_timeout(150); pg.locator(".pmback .pmadd").nth(0).tap(); pg.wait_for_timeout(200); x = pg.evaluate(ST); rec("↓ then ↑ again changes the order", x["now"] == T[:2] and x["back"] == T[2:], x)
     pg.locator(".pmback .pmtt").nth(0).tap(); pg.wait_for_timeout(200); o = pg.locator(".pmds").count(); pg.locator(".pmback .pmtt").nth(0).tap(); pg.wait_for_timeout(200); rec("tapping a title shows and hides the description", o == 1 and pg.locator(".pmds").count() == 0)
-    pg.locator(".pmbk").tap(); pg.wait_for_timeout(300); rec("back on Watching, which hasn't changed", pg.locator("#pmf").count() == 0 and pg.inner_text(".nowc") == hero0 and pg.evaluate("getComputedStyle(document.body).position") == "static")
+    pg.locator(".pmbk").tap(); pg.wait_for_timeout(300); rec("back on Watching, which now shows my picks", pg.locator("#pmf").count() == 0 and "0/2" in pg.inner_text(".nowc") and T[0] in pg.inner_text(".nowc") and pg.evaluate("getComputedStyle(document.body).position") == "static")
     pg.reload(); pg.wait_for_timeout(2500); hold(c, pg, ".nowc"); pg.locator("#p2menu button", has_text="Manage playlist").tap(); pg.wait_for_timeout(400); x = pg.evaluate(ST); rec("after reopening the app my picks are there", x["now"] == T[:2] and x["back"] == T[2:], x)
     pg.locator(".pmclr").tap(); pg.wait_for_timeout(200); q = pg.inner_text("#rfclr"); pg.locator("#rfclr .no").tap(); k = pg.evaluate(ST)["now"]; pg.locator(".pmclr").tap(); pg.locator("#rfclr .y").tap(); pg.wait_for_timeout(200); x = pg.evaluate(ST); rec("Clear asks first, then sends all of Now back to Backlog", "2 of 2 videos aren" in q and "back to Backlog" in q and k == T[:2] and x["now"] == [] and x["back"] == T, (q, x))
     pg.locator("#top button", has_text="Next").tap(); pg.wait_for_timeout(400); rec("a tap on the bottom menu leaves the page", pg.locator("#pmf").count() == 0); rec("no page errors", not errs, errs); c.close()

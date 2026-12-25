@@ -126,3 +126,26 @@ test('U23 the bonus for 🔥 leaves out the Playlists category, first round and 
   e('TOC/GSP Series', 128); e('Steve Jobs', 7); e('Playlists/Backlog/Ryan Serhant', 6); e('Playlists/Backlog/Ryan Serhant', 6);
   assert.equal(L.bnWk(log, BD('2026-12-24')), 147); assert.equal(L.bnWk(log, BD('2026-12-24'), true), 135); assert.equal(L.bnWk(log, BD('2026-12-29'), true), 0);
 });
+const PK = (...a) => a.map(([id, m, d]) => ({ id, s: m * 60, d: !!d }));
+test('U25 my small playlist pays 10% of its minutes when every pick is finished; each finished play counts for one small playlist; the folder pays on top', () => {
+  const log = {}, D = BD('2026-12-25'), day = '2026-12-25', end = (id, vs, first) => L.pkEnd(log, 'P', id, vs, first, day);
+  assert.equal(L.pkPts(log, 'P', PK(['a', 89], ['b', 27], ['c', 88])), 20);
+  assert.equal(end('a', PK(['a', 89, 1], ['b', 27], ['c', 88])).paid, false); assert.equal(L.pkPts(log, 'P', PK(['a', 89, 1], ['b', 27], ['c', 88])), 20);
+  assert.equal(end('b', PK(['a', 89, 1], ['b', 27, 1], ['c', 88])).paid, false);
+  assert.equal(end('c', PK(['a', 89, 1], ['b', 27, 1], ['c', 88, 1]), true).paid, true); assert.equal(L.bnWk(log, D), 20);
+  assert.equal(L.pkPts(log, 'P', PK(['a', 89, 1], ['d', 40])), 4);                                    // a was used up: only d pays
+  assert.equal(end('d', PK(['a', 89, 1], ['d', 40, 1]), true).paid, true); assert.equal(L.bnWk(log, D), 24);
+  L.bnEnd(log, 'P', 'd', ['a', 'b', 'c', 'd'], true, 24, day); assert.equal(L.bnWk(log, D), 48);     // the whole folder, on top
+});
+test('U26 small playlist: a full replay pays again, half a replay pays nothing; Undo takes it off; a video watched before I picked it adds nothing', () => {
+  const log = {}, D = BD('2026-12-25'), day = '2026-12-25', S = PK(['a', 60, 1], ['b', 60, 1]), end = (id, vs, first) => L.pkEnd(log, 'P', id, vs, first, day);
+  assert.equal(L.pkPts(log, 'P', PK(['a', 60, 1], ['b', 60])), 6);
+  let u = end('b', S, true); assert.equal(L.bnWk(log, D), 6); L.bnUndo(log, u); assert.equal(L.bnWk(log, D), 0); end('b', S, true); assert.equal(L.bnWk(log, D), 6);
+  end('a', S); assert.equal(L.bnWk(log, D), 6); end('b', S); assert.equal(L.bnWk(log, D), 18);
+});
+test('U27 small playlist: a play that wasn’t in the one that paid still counts for the next; Playlists folders pay no 🔥; it survives two devices', () => {
+  const log = {}, day = '2026-12-25', D = BD(day), P = 'Playlists/Coaching', end = (l, id, vs, first) => L.pkEnd(l, P, id, vs, first, day);
+  end(log, 'a', PK(['a', 50, 1], ['b', 50])); end(log, 'b', PK(['b', 50, 1]), true); assert.equal(L.bnWk(log, D), 5);
+  assert.equal(L.pkPts(log, P, PK(['a', 50, 1], ['b', 50, 1], ['c', 50])), 10); end(log, 'c', PK(['a', 50, 1], ['c', 50, 1]), true); assert.equal(L.bnWk(log, D), 15); assert.equal(L.bnWk(log, D, true), 0);
+  const b = {}; L.ptMergeInto(b, BC(log)); L.ptMergeInto(b, BC(log)); assert.equal(L.bnWk(b, D), 15); assert.equal(L.pkPts(b, P, PK(['a', 50, 1])), 0);
+});
