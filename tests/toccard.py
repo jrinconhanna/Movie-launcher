@@ -27,7 +27,7 @@ with sync_playwright() as p:
         rec(f"C3 [{size}] Amber title only: count stays grey", R0["Title"]["title"] == A and R0["Title"]["cnt"] != A, R0["Title"])
         rec(f"C4 [{size}] Amber outline instead of red", "245, 185, 66" in R0["Outline"]["sh"] and "214, 60, 60" not in R0["Outline"]["sh"], R0["Outline"])
         gap = pg.evaluate("(()=>{const c=document.querySelector('.nowc'),l=document.querySelector('.nwcar+.nowlbl,.nowc+.nowlbl');if(!l)return ['none',0];return [l.className, Math.round(l.getBoundingClientRect().top-c.getBoundingClientRect().bottom)]})()")
-        rec(f"C6 [{size}] V3.6: card \u2192 line 26 (Javier's pick 3 Dec; was 14-22 in V3.4)", gap[0] == "nowlbl" and 24 <= gap[1] <= 28, gap)
+        rec(f"C6 [{size}] V3.6: card \u2192 line 22, like Radio (Javier's pick 26 Dec, GP26; was 26)", gap[0] == "nowlbl" and 21 <= gap[1] <= 23, gap)
         pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_selector(".nowc.istoc"); pg.wait_for_timeout(300); ps = lk()
         rec(f"C7 [{size}] plain staging: no bar, amber outline (V3.6), white title + count (WT22, 24 Dec)", ps["bar"] == "none" and "245, 185, 66" in ps["sh"] and ps["title"] == W and ps["cnt"] == W, ps)
         pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_selector(".nowc.istoc"); pg.wait_for_timeout(300)
