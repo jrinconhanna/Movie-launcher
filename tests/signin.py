@@ -42,6 +42,16 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(4000); pg.evaluate("document.querySelectorAll('#foot details').forEach(d=>d.open=true)"); so = pg.locator("#foot a, #foot button", has_text="Sign out of Jellyfin"); so.count() and so.first.click(); pg.wait_for_timeout(500)
     rec("S7 Sign out removes the key and shows the form", not pg.evaluate("localStorage.getItem('jf_s')") and pg.locator("#foot form.jfin").count() == 1)
     rec("S8 no page errors", not errs, errs); pg.close()
+    LIVE = "var SO26 = true" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    for q, on in (("?staging", True), ("", LIVE)):  # 26 Dec (SO26): on the phone the link sits on the Settings line, next to Jellyfin ✓
+        pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf)
+        pg.add_init_script("if(!sessionStorage.s){sessionStorage.s=1;localStorage.setItem('jf_s', JSON.stringify({srv:'https://jf.test',token:'t',uid:'u1',name:'javi'}))}")
+        pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(4000); pg.evaluate("document.querySelector('#foot > details.set18').open=true"); pg.wait_for_timeout(1700)
+        if os.environ.get("SHOT") and on: pg.evaluate("window.scrollTo(0,1e6)"); pg.wait_for_timeout(400); pg.screenshot(path=os.environ["SHOT"])
+        ft = pg.text_content("#foot") or ""; nm = q or "live"
+        rec(f"S14 [{nm}] Settings line: " + ("Jellyfin ✓ · Sign out of Jellyfin · Credits, inside the screen" if on else "unchanged until the go"), (("Jellyfin ✓ · Sign out of Jellyfin · " in ft) == on) and pg.evaluate("document.documentElement.scrollWidth") <= 390, ft[:220])
+        rec(f"S15 [{nm}] no page errors", not errs, errs); pg.close()
     pg = b.new_page(viewport={"width": 1280, "height": 900}); pg.route("**/api.trakt.tv/**", lambda r: r.abort())
     pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_timeout(3500)
     rec("S9 live, signed out: the sign-in form shows there too", pg.locator("form.jfin").count() == 1); pg.close()
