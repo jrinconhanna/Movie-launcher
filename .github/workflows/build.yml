@@ -47,5 +47,4 @@ jobs:
           git add covers/t eps 2>/dev/null || true
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Update library"
-          git pull --rebase origin main
           git push
