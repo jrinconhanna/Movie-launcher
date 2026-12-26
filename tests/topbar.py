@@ -33,7 +33,7 @@ with sync_playwright() as p:
     ok('T11 Radio: a hairline under the header once scrolled, like Watching', '42, 42, 45' in hs['sh'], hs)
     ok('T12 no page errors on Radio', not re_, re_); rp.close()
     ok('T2 lined up with the Radio header: same title size and spacing, same left edge, round button at the same right edge (height: see T9, the test page has an extra line above Watching that the phone hides)', rh and a['fs'] == rh['fs'] and a['ls'] == rh['ls'] and abs(a['tx'] - rh['tx']) <= 1 and abs(a['rr'] - rh['rr']) <= 1, [a, rh])
-    pg.close(); pg, e = page(b, "?staging")
+    pg.close(); pg, e = page(b, "?staging"); pg.set_viewport_size({"width": 390, "height": 480})  # 18 Dec: the page got shorter, a lower window still scrolls
     pg.mouse.wheel(0, 900); pg.wait_for_timeout(500)
     s = pg.evaluate(BAR); y = pg.evaluate("window.scrollY")
     ok('T3 after scrolling down the bar is still at the top of the screen', s and y > 300 and s['top'] == 0, [y, s])

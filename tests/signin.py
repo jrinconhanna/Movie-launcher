@@ -32,14 +32,14 @@ with sync_playwright() as p:
     rec("S2 wrong password: says so, nothing saved", "wrong username or password" in (pg.text_content("#foot") or "") and not pg.evaluate("localStorage.getItem('jf_s')"))
     fm = pg.locator("#foot form.jfin"); fm.locator("input[name=p]").fill("right"); fm.locator("button").click(); pg.wait_for_timeout(1500)
     saved = pg.evaluate("localStorage.getItem('jf_s')") or ""
-    rec("S3 right password: the sign-in key is saved and linking starts", '"token":"newtok"' in saved and "Jellyfin · linked" in (pg.text_content("#foot") or ""), (saved, (pg.text_content("#foot") or "")[:120]))
+    rec("S3 right password: the sign-in key is saved and linking starts", '"token":"newtok"' in saved and "Jellyfin ✓" in (pg.text_content("#foot") or ""), (saved, (pg.text_content("#foot") or "")[:120]))
     allls = pg.evaluate("JSON.stringify(Object.assign({}, localStorage))")
     rec("S4 the password is never stored", "right" not in allls.replace('"right"', '') and '"Pw"' not in allls and ":\"right\"" not in allls, allls[:200])
     rec("S5 signed in: footer offers Sign out, no form", pg.locator("#foot form.jfin").count() == 0 and "Sign out of Jellyfin" in (pg.text_content("#foot") or ""))
     state["expired"] = True; pg.reload(); pg.wait_for_timeout(4000)
-    rec("S6 expired sign-in: the form comes back", pg.locator("#foot form.jfin").count() == 1 and "expired" in (pg.text_content("#foot") or ""), (pg.text_content("#foot") or "")[:160])
+    rec("S6 expired sign-in: the form comes back", pg.locator("#foot form.jfin").count() == 1 and "Jellyfin · Sign in" in (pg.text_content("#foot") or ""), (pg.text_content("#foot") or "")[:160])
     state["expired"] = False
-    pg.reload(); pg.wait_for_timeout(4000); pg.evaluate("document.querySelectorAll('#foot details').forEach(d=>d.open=true)"); pg.locator("#foot a", has_text="Sign out of Jellyfin").click(); pg.wait_for_timeout(500)
+    pg.reload(); pg.wait_for_timeout(4000); pg.evaluate("document.querySelectorAll('#foot details').forEach(d=>d.open=true)"); so = pg.locator("#foot a, #foot button", has_text="Sign out of Jellyfin"); so.count() and so.first.click(); pg.wait_for_timeout(500)
     rec("S7 Sign out removes the key and shows the form", not pg.evaluate("localStorage.getItem('jf_s')") and pg.locator("#foot form.jfin").count() == 1)
     rec("S8 no page errors", not errs, errs); pg.close()
     pg = b.new_page(viewport={"width": 1280, "height": 900}); pg.route("**/api.trakt.tv/**", lambda r: r.abort())

@@ -44,10 +44,10 @@ with sync_playwright() as p:
         pg.route("**/radio.comfypigeon.box.ca/state", state_route)
         pg.route("**/radio.comfypigeon.box.ca/founders.json", lambda r: r.fulfill(status=200, content_type="application/json", body=LIST))
         pg.route("**/audio.test/**", audio_route)
-        pg.add_init_script("localStorage.setItem('ff-profile','javier');localStorage.setItem('jf_s', JSON.stringify({srv:'https://jellyfin.test',token:'tok-J',name:'javier'}));")
+        pg.add_init_script("localStorage.setItem('ff-profile','javier');localStorage.setItem('radiotop','\"founders\"');localStorage.setItem('jf_s', JSON.stringify({srv:'https://jellyfin.test',token:'tok-J',name:'javier'}));")
         pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(2500)
         pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1800)
-        if q == "?staging": pg.evaluate("document.querySelector('#rdf .rhcover').click()"); pg.wait_for_timeout(400)  # V1.4: Radio home first; its cover opens Founders
+        if q == "?staging": pg.evaluate("document.querySelector('#rdf .rhhero:not(.off) .rhcover').click()"); pg.wait_for_timeout(400)  # V1.4: Radio home first; its cover opens Founders
         return pg, errs
     pg, errs = go()
     rec("F1 staging: Radio opens the Founders screen (not the test sheet)", pg.evaluate("!!document.getElementById('rdf') && !document.getElementById('rdf').hidden && !document.getElementById('rdtest') && document.querySelector('#rdf h1').textContent==='Founders'"))
@@ -67,7 +67,7 @@ with sync_playwright() as p:
       setTimeout(()=>{window.dispatchEvent(new PointerEvent('pointermove',Object.assign({clientX:tx,clientY:ty},o)));window.dispatchEvent(new PointerEvent('pointerup',Object.assign({clientX:tx,clientY:ty},o)));setTimeout(res,300)},ty===null?50:450)})"""
     bl = pg.locator("#rfbacklist").bounding_box()
     pg.evaluate(TOUCH, ["#rfnowbox .rfrow", 3, 200, bl["y"] + bl["height"] - 6]); pg.wait_for_timeout(500)
-    rec("F8 press and hold with a finger, drag: Ellison from Now into Backlog (dropped on Murphy: before him)", pg.evaluate(NOWT) == ["497d58c6", "a190e8b0", "aef7de2c"] and pg.evaluate(BACKT) == ["529f4e80", "27066cd2", "cbf381ac"], [pg.evaluate(NOWT), pg.evaluate(BACKT)])
+    rec("F8 press and hold with a finger, drag: Ellison from Now into Backlog (dropped at the bottom edge: last, DB25 since 25 Dec)", pg.evaluate(NOWT) == ["497d58c6", "a190e8b0", "aef7de2c"] and pg.evaluate(BACKT) == ["529f4e80", "cbf381ac", "27066cd2"], [pg.evaluate(NOWT), pg.evaluate(BACKT)])
     n0 = pg.evaluate(NOWT)
     pg.evaluate("""(()=>{var el=document.querySelector('#rfnowbox .rfrow'),r=el.getBoundingClientRect(),o={bubbles:true,pointerType:'touch',pointerId:8,clientX:r.left+150,clientY:r.top+20};el.dispatchEvent(new PointerEvent('pointerdown',o));window.dispatchEvent(new PointerEvent('pointermove',Object.assign({},o,{clientY:r.top+80})));window.dispatchEvent(new PointerEvent('pointerup',Object.assign({},o,{clientY:r.top+80})))})()"""); pg.wait_for_timeout(300)
     rec("F9 a quick finger swipe scrolls; nothing moves", pg.evaluate(NOWT) == n0)
@@ -108,9 +108,11 @@ with sync_playwright() as p:
     rec("F17 → in All adds it to the end of Backlog", pg.evaluate(BACKT)[-1] == EPS[10]["id"][:8], pg.evaluate(BACKT))
     # 6 Dec (Javier): opening a description keeps the row still (like Movies)
     pg.locator("#rdf .rfall").click(); pg.wait_for_timeout(400)
-    POS = "(()=>{var r=document.querySelectorAll('#rffeed .rfrow')[5],t=r.getBoundingClientRect().top;return [(r.querySelector('.rfplay').getBoundingClientRect().top-t)|0,(r.querySelector('.rfq').getBoundingClientRect().top-t)|0,(r.querySelector('.rftt div').getBoundingClientRect().top-t)|0,r.querySelector('.rftt div').getBoundingClientRect().height|0]})()"
+    POS = "(()=>{var r=document.querySelectorAll('#rffeed .rfrow')[ROWN],t=r.getBoundingClientRect().top;return [(r.querySelector('.rfplay').getBoundingClientRect().top-t)|0,r.querySelector('.rfq')?(r.querySelector('.rfq').getBoundingClientRect().top-t)|0:null,(r.querySelector('.rftt div').getBoundingClientRect().top-t)|0,r.querySelector('.rftt div').getBoundingClientRect().height|0]})()"
+    P8 = POS.replace("ROWN", "8"); POS = POS.replace("ROWN", "5")  # row 8 has the arrow; row 5 is in Backlog (no arrow there) and has the long title
+    q0 = pg.evaluate(P8); pg.locator("#rffeed .rfrow").nth(8).locator(".rftt").click(); pg.wait_for_timeout(400); q1 = pg.evaluate(P8); pg.locator("#rffeed .rfrow").nth(8).locator(".rftt div").first.click(); pg.wait_for_timeout(400)
     a0 = pg.evaluate(POS); pg.locator("#rffeed .rfrow").nth(5).locator(".rftt").click(); pg.wait_for_timeout(400); a1 = pg.evaluate(POS)
-    rec("F23 opening a description: picture, \u2192 and title stay where they were; the description opens below", a0 == a1 and "About" in pg.locator("#rffeed .rfrow").nth(5).inner_text(), [a0, a1])
+    rec("F23 opening a description: picture, \u2192 and title stay where they were; the description opens below", a0 == a1 and q0 == q1 and q0[1] is not None and "About" in pg.locator("#rffeed .rfrow").nth(5).inner_text(), [a0, a1, q0, q1])
     rec("F27 a long title shows in full on up to 3 lines, the same open or closed", a0[3] > 30 and a0[3] < 56 and a1[3] == a0[3], [a0[3], a1[3]])
     pg.locator("#rdf .rfnow").click(); pg.wait_for_timeout(300)
     # 6 Dec (Javier): the chips stay at the top when scrolling
@@ -124,7 +126,7 @@ with sync_playwright() as p:
     rec("F29 once the Founders card scrolls away, a one-line bar shows \u2039 Founders \u00b7 Tech at the top (mockup B)", hb["show"] and hb["top"] == 0 and hb["h"] == 50 and hb["t"] == "FoundersTech", hb)
     pg.evaluate("document.querySelector('#rfbar1 .rfback').click()"); pg.wait_for_timeout(200)
     rec("F30 its \u2039 goes back to Radio home (V1.4 staging)", pg.evaluate("!!document.querySelector('#rdf .rhcover') && !document.getElementById('rfbar1').classList.contains('show')"))
-    pg.evaluate("document.querySelector('#rdf .rhcover').click()"); pg.wait_for_timeout(500)
+    pg.evaluate("document.querySelector('#rdf .rhhero:not(.off) .rhcover').click()"); pg.wait_for_timeout(500)
     pg.evaluate("document.querySelector('#rdf .rfscroll').scrollTop=0"); pg.wait_for_timeout(300)
     rec("F31 back at the top: the one-line bar hides again", not pg.evaluate("document.getElementById('rfbar1').classList.contains('show')"))
     pg.locator("#rdf .rfnow").click(); pg.wait_for_timeout(300)

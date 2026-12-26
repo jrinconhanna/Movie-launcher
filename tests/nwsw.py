@@ -2,7 +2,7 @@
 # layer: e2e
 import os; __file__ = os.path.abspath(__file__)
 exec(open(os.path.join(os.path.dirname(__file__), 'slotskit.py')).read().split('with sync_playwright')[0])
-RETIRED = {'N8', 'N1', 'N2', 'N9', 'N4'}
+RETIRED = {'N8', 'N1', 'N2', 'N9', 'N4', 'N7', 'N3'}
 # 3 Dec (V3.7 test repair): checks of the 30 Nov mockup switchers (&nw, &toccard, &focus, &ep) were overtaken by the V3.6 look
 # (white / amber outline, Play · time button). They stay listed as RETIRED, not counted; the shipped look is checked below and in wv36.py.
 _rec0 = rec

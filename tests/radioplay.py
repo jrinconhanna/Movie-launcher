@@ -9,10 +9,10 @@ R = []; T0 = time.time()
 def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
 JENSEN = "497d58c6-ad43-11f0-864d-bff3f4ddb337"; ELON = "aef7de2c-81d5-11f0-8fa2-a3b724b9d80b"
 PLAYF = "i=>document.querySelectorAll('#rfnowbox .rfrow .rfplay')[i].click()"
-def founders(pg): pg.evaluate("document.querySelector('#rdf .rhcover').click()"); pg.wait_for_timeout(400)
+def founders(pg): pg.evaluate("document.querySelector('#rdf .rhhero:not(.off) .rhcover').click()"); pg.wait_for_timeout(400)
 with K.sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
-    pg, errs = K.go(b, "?staging", fresh=True); founders(pg)
+    pg, errs = K.go(b, "?staging", fresh=True, top="founders"); founders(pg)
     pg.evaluate(PLAYF, 0); pg.wait_for_timeout(2500)
     m = pg.evaluate("(()=>{var x=navigator.mediaSession&&navigator.mediaSession.metadata;return x?[x.title,x.artist]:null})()")
     rec("P1 lock screen shows the episode title and Founders", m == ["#403 How Jensen Works", "Founders"], m)
@@ -22,7 +22,7 @@ with K.sync_playwright() as p:
     pg.close()
     K.ST["s"] = K.RS.merge(K.ST["s"], {"p": {ELON: {"t": 12.0, "at": int(time.time() * 1000) + 5000}}})
     s0 = K.ST["s"]
-    pg, errs2 = K.go(b, "?staging", seed=s0); founders(pg)
+    pg, errs2 = K.go(b, "?staging", seed=s0, top="founders"); founders(pg)
     meta = pg.evaluate("document.querySelectorAll('#rfnowbox .rfrow')[1].textContent")
     rec("P3 a row I stopped in says resume at (12 s → 0:10)", "resume at 0:10" in meta, meta)
     pg.evaluate(PLAYF, 1); pg.wait_for_timeout(2500)
@@ -36,7 +36,7 @@ with K.sync_playwright() as p:
     # Whatbox refuses: kept on the phone, sent next time
     st = K.state_route
     K.state_route = lambda r: r.fulfill(status=401, body="{}") if r.request.method != "OPTIONS" else r.fulfill(status=204, body="")
-    pg, errs = K.go(b, "?staging", seed=K.ST["s"]); founders(pg)
+    pg, errs = K.go(b, "?staging", seed=K.ST["s"], top="founders"); founders(pg)
     rec("P8a a new phone while Whatbox refuses: my starred are not moved over (it waits for Whatbox)", pg.evaluate("document.querySelectorAll('#rfnowbox .rfrow').length") == 0)
     pg.evaluate("document.querySelector('#rdf .rfall').click()"); pg.wait_for_timeout(300)
     pg.evaluate("document.querySelectorAll('#rffeed .rfrow .rfplay')[2].click()"); pg.wait_for_timeout(2500); pg.evaluate("document.querySelector('#rfbar .rfpp').click()"); pg.wait_for_timeout(800)
@@ -46,7 +46,7 @@ with K.sync_playwright() as p:
     rec("P9 next time Whatbox answers, the kept place is sent", "27066cd2-b92e-11f0-9dc5-9381e59b6094" in K.ST["s"]["p"] and pg.evaluate("JSON.parse(localStorage.getItem('radiodirty'))") is False)
     pg.close()
     # search in All
-    pg, errs = K.go(b, "?staging", seed=K.ST["s"]); founders(pg)
+    pg, errs = K.go(b, "?staging", seed=K.ST["s"], top="founders"); founders(pg)
     pg.evaluate("document.querySelector('#rdf .rfall').click()"); pg.wait_for_timeout(300)
     pg.locator("#rfsearch input").fill("ELON"); pg.wait_for_timeout(300)
     rows = pg.evaluate("[...document.querySelectorAll('#rffeed .rfrow')].map(x=>x.dataset.id)")

@@ -19,7 +19,7 @@ L = {"lists": {"Tech": ["f:TOC/GSP Series"], "Playlists": ["f:Steve Jobs/1996-19
 TODAY = datetime.date.today().isoformat()
 SEL = """(()=>{var h=document.querySelector('.nowc'),b=document.getElementById('nowbot'),r=document.querySelector('.p2list .p2r.pllk');
  return {hero:h?h.dataset.id:null,heroLk:h?h.classList.contains('pllk'):null,rows:[].map.call(document.querySelectorAll('.p2list .p2r[data-id]'),function(e){return e.dataset.id}),
- bot:b?b.querySelector('b').textContent:null,botLk:b?b.querySelector('.in').classList.contains('pllk'):null,rowF:r?getComputedStyle(r).filter:null,picF:r?getComputedStyle(r.querySelector('img,.th,.im')||r).filter:null}})()"""
+ bot:b?b.querySelector('.rfbt').textContent:null,botLk:b?b.querySelector('.in').classList.contains('pllk'):null,rowF:r?getComputedStyle(r).filter:null,picF:r?getComputedStyle(r.querySelector('.p2v,.th,.im')||r).filter:null}})()"""
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     def open_(q, fun):

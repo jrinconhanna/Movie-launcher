@@ -9,9 +9,9 @@ def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + (""
 with K.sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     for lab, q in (("staging", "?staging"), ("live", "")):
-        pg, errs = K.go(b, q, seed=K.SEED)
+        pg, errs = K.go(b, q, seed=K.SEED, top="founders")
         pg.evaluate("document.getElementById('rdf').hidden=true"); pg.wait_for_timeout(300)
-        pg.evaluate("window.scrollTo(0,300)"); pg.wait_for_timeout(300); y0 = pg.evaluate("scrollY")
+        pg.set_viewport_size({"width": 390, "height": 500}); pg.evaluate("window.scrollTo(0,300)"); pg.wait_for_timeout(300); y0 = pg.evaluate("scrollY")
         pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1200)
         pg.mouse.move(200, 400); pg.mouse.wheel(0, 600); pg.wait_for_timeout(400)
         st = pg.evaluate("({fixed:getComputedStyle(document.body).position,can:document.scrollingElement.scrollHeight>innerHeight+1,y:scrollY})")
@@ -20,7 +20,7 @@ with K.sync_playwright() as p:
             pg.evaluate("document.querySelector('#rdf .rhtv').click()"); pg.wait_for_timeout(400)
             y1 = pg.evaluate("scrollY")
             rec("L2 [staging] back to Watching: it is where I left it, and scrolls again", y0 >= 250 and y1 == y0 and pg.evaluate("getComputedStyle(document.body).position") != "fixed", [y0, y1])
-            pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1000); pg.evaluate("document.querySelector('#rdf .rhcover').click()"); pg.wait_for_timeout(500); pg.evaluate("document.querySelector('#rdf .rfall').click()"); pg.wait_for_timeout(500)
+            pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1000); pg.evaluate("document.querySelector('#rdf .rhhero:not(.off) .rhcover').click()"); pg.wait_for_timeout(500); pg.evaluate("document.querySelector('#rdf .rfall').click()"); pg.wait_for_timeout(500)
             pg.evaluate("document.querySelector('#rdf .rfscroll').scrollTop=400"); pg.wait_for_timeout(200)
             rec("L3 [staging] Founders still scrolls inside Radio", pg.evaluate("document.querySelector('#rdf .rfscroll').scrollTop") > 100)
         else:

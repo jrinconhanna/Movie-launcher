@@ -18,5 +18,7 @@ def open_next(b, q, who="javier", chip="Docs"):
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{P}/") else r.abort())
     pg.add_init_script(init(who)); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(4000)
     pg.evaluate("()=>{var b=[...document.querySelectorAll('button')].filter(x=>x.offsetParent&&/^Next\\d*$/.test(x.textContent.trim()))[0];if(b)b.click();}"); pg.wait_for_timeout(1500)
+    PAR = {"Docs": "Tech-Chill", "Series": "Chill", "Movies": "Chill", "Tech": "Tech", "Playlists": "Tech"}  # PC24, 24 Dec: on the phone the category sits under its parent chip
+    if chip in PAR: pg.evaluate("(c)=>{var b=[...document.querySelectorAll('.p2par button')].filter(x=>x.offsetParent&&x.textContent.replace(/[^A-Za-z-]/g,'')===c)[0];if(b)b.click();}", PAR[chip]); pg.wait_for_timeout(400)
     if chip: pg.evaluate("(c)=>{var b=[...document.querySelectorAll('button')].filter(x=>x.offsetParent&&x.textContent.replace(/\\d+/g,'').trim().endsWith(c))[0];if(b)b.click();}", chip); pg.wait_for_timeout(1000)
     return pg, errs

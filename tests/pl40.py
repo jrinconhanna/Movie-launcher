@@ -22,9 +22,11 @@ def init(fun_min, lock=None, who="javier"):
     return s
 ST = """(()=>{var o={};document.querySelectorAll('.p2list .p2r[data-id]').forEach(function(r){o[r.dataset.id.split('/').pop()]=r.classList.contains('pllk')});
  var l=document.querySelector('.nowlbl.nwtl'),n=document.querySelector('.nowc');return {pl:document.documentElement.classList.contains('pl40'),rows:o,hero:n?n.classList.contains('pllk'):null,chip:l?l.getAttribute('data-pt'):null,
+ car:[].map.call(document.querySelectorAll('.nwcar .nowc'),function(e){return [e.dataset.id,e.classList.contains('pllk')]}),
  red:l?getComputedStyle(l,'::after').color:null}})()"""
 FUN = ("Djokovic - The wolf in winter (2026).mp4", "i:tv|Rick and Morty", "The Social Reckoning (2026).mp4")
 GROW = ("GSP Series", "1996-1999 (Apple Comeback)")
+def open_pl(c): return any(GROW[1] in (i or "") and not lk for i, lk in c["car"])  # 20 Dec (V7.2): the playlist is the 2nd card of the Tech swipe
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     def open_(q, ini):
@@ -35,7 +37,7 @@ with sync_playwright() as p:
     pg, errs = open_("?staging", init(42)); c = pg.evaluate(ST); rows = c["rows"]
     rec("P1 [staging] at ⚡ −42 the lock is on and the chip shows −42", c["pl"] and c["chip"] and "-42" in c["chip"], c)
     rec("P2 [staging] Fun rows grey + 🔒: tennis doc, series, movie", all(rows.get(k) for k in FUN), rows)
-    rec("P3 [staging] Growth stays open: Tech hero and Playlists row", c["hero"] is False and rows.get(GROW[1]) is False, c)
+    rec("P3 [staging] Growth stays open: Tech hero and the playlist beside it", c["hero"] is False and open_pl(c), c)
     rec("P4 [staging] the ⚡ chip turns red", c["red"] == "rgb(255, 107, 94)", c["red"])
     pg.locator(".p2list .p2r.pllk").first.click(); pg.wait_for_timeout(400)
     t = pg.evaluate("(()=>{var t=document.getElementById('toast');return t&&!t.hidden?t.textContent:''})()")
@@ -70,7 +72,7 @@ with sync_playwright() as p:
     rec("P15 [staging] Chrissi: no page errors", not errs, errs); pg.close()
     # live unchanged
     pg, errs = open_("", init(42)); c = pg.evaluate(ST)
-    rec("P16 [live] live since 9 Dec 17:0x (Javier's go): at ⚡ −42 Fun locks, Growth open, chip red", c["pl"] and all(c["rows"].get(k) for k in FUN) and c["hero"] is False and c["rows"].get(GROW[1]) is False and c["red"] == "rgb(255, 107, 94)", c)
+    rec("P16 [live] live since 9 Dec 17:0x (Javier's go): at ⚡ −42 Fun locks, Growth open, chip red", c["pl"] and all(c["rows"].get(k) for k in FUN) and c["hero"] is False and open_pl(c) and c["red"] == "rgb(255, 107, 94)", c)
     rec("P17 [live] no page errors", not errs, errs); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0))

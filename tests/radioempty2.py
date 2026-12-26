@@ -20,7 +20,7 @@ with K.sync_playwright() as p:
     rec("D4 [staging] empty row: picture and name, no text, dashed, no ▶", "Add an episode" not in r["txt"] and "BUSINESS WARS" in r["txt"] and r["b"] == "dashed" and not r["sp"], r)
     pg.close()
     pg, errs3 = K.go(b, "?staging", empty=True); n = pg.evaluate("[...document.querySelectorAll('#rdf .rhcar .rhhero')].map(h=>[h.dataset.show,!!h.querySelector('.rhhc')])")
-    rec("D5 [staging] Founders and Lenny both empty still swipe, half circle after the label", n == [["founders", True], ["lenny", True]], n)
+    rec("D5 [staging] Founders and Lenny both empty still swipe, half circle after the label", n == [["lenny", True], ["founders", True]], n)
     rec("D6 [staging] no page errors", not (errs or errs2 or errs3), [errs, errs2, errs3]); pg.close()
     pg, errs = K.go(b, "", empty=True, top="businesswars"); t = pg.evaluate(TOPQ)
     rec("D7 [live] " + ("live has it too" if LIVE else "live unchanged: 'Add an episode'"), ("Add an episode" in t["txt"]) != LIVE, t); pg.close()

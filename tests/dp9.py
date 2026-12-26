@@ -45,7 +45,7 @@ def run(b, q, iph, ext="mp4", vcodec="h264", acodec="aac", fail_direct=False, pi
         "HTMLMediaElement.prototype.play=function(){return Promise.resolve()};window.__srcs=[];var _s=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');Object.defineProperty(HTMLMediaElement.prototype,'src',{configurable:true,get:function(){return this.__src||''},set:function(x){this.__src=x;window.__srcs.push(x)}});" +
         "document.addEventListener('error',function(e){var t=e.target;if(t&&t.__src&&/m3u8/.test(t.__src)&&!e.__mine)e.stopImmediatePropagation()},true);window.__seeks=[];Object.defineProperty(HTMLMediaElement.prototype,'currentTime',{configurable:true,get:function(){return this.__t||0},set:function(x){this.__t=x;window.__seeks.push(x)}});")
     pg.goto(f"http://127.0.0.1:{P}/index.html{q}&play" if q else f"http://127.0.0.1:{P}/index.html?play"); pg.wait_for_timeout(4500)
-    pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text=pick).first.click(); pg.wait_for_timeout(1200)
+    pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text=pick).first.locator(".p2v, .im").first.click(); pg.wait_for_timeout(1200)
     pg.evaluate("(()=>{var v=document.querySelector('#plov video');if(v.onloadedmetadata)v.onloadedmetadata();})()"); pg.wait_for_timeout(300)
     out = {"srcs": pg.evaluate("window.__srcs.slice()"), "seeks": pg.evaluate("window.__seeks.slice()")}
     if fail_direct:

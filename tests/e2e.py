@@ -378,7 +378,7 @@ with sync_playwright() as p:
         rec(f"X3 [{size}] places per kind are respected (Docs ≤2, Series ≤2, others ≤1)", all(v <= (2 if k in ("Docs", "Series") else 1) for k, v in cnt.items()), cnt)
         tab(pg, "Next")
         chips = pg.evaluate("[...document.querySelectorAll('.p2chips button')].map(b=>[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim())")
-        rec(f"X4 [{size}] Next shows chips per kind", chips == ["Tech", "Playlists", "Docs", "Series", "Movies", "Other"], chips)
+        rec(f"X4 [{size}] Next shows chips per kind", chips == ["Tech", "Playlists", "Docs", "Series", "Movies"], chips)  # no empty Other chip since 21 Dec (NO21)
         pg.evaluate("[...document.querySelectorAll('.p2chips button')][3].click()"); pg.wait_for_timeout(200)
         names = pg.evaluate("[...document.querySelectorAll('.p2n .nm')].map(x=>x.firstChild.textContent)")
         if len(names) >= 3:

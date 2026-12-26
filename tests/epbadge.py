@@ -2,6 +2,7 @@
 # layer: e2e
 # 9 Dec: label line now small caps on top of the title (V3-Fix2 item 10), so text checks ignore case
 import os; __file__ = os.path.abspath(__file__)
+import libpin  # 26 Dec: a few series pinned, so the test does not change with what Javier watches
 exec(open(os.path.join(os.path.dirname(__file__), 'slotskit.py')).read().split('with sync_playwright')[0])
 def btn(pg, label): pg.evaluate("l=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith(l)||[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim().startsWith(l))?.click()", label); pg.wait_for_timeout(250)
 RETIRED = {'E4', 'E13'}
@@ -16,7 +17,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     for q in ["?staging&ep", "?staging", ""]:
         pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_selector(".p2list")
+        pg.route("**/api.trakt.tv/**", lambda r: r.abort()); libpin.pin(pg); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_selector(".p2list")
         pg.evaluate(SEED, LISTS); pg.reload(); pg.wait_for_selector(".p2list"); pg.wait_for_timeout(300); tag = "[phone" + ({"?staging&ep": " &ep]", "?staging": " staging]", "": " live]"}[q])
         row = lambda id: pg.evaluate("id=>{const d=document.querySelector('.p2list [data-id=\"'+id+'\"]'); return d ? [d.querySelector('.badge')?.textContent||'', d.innerText] : null}", id)
         mu = row("i:tv|Murder She Wrote")

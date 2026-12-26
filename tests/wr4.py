@@ -3,6 +3,7 @@
 # year/month), series the next episode's air year (eps file), docs and movies the release year; nothing when unknown (GSP). Same gaps on
 # the hero and rows: label to title 4px, title to date 3px. Live since 9 Dec 13:1x.
 import http.server, socketserver, threading, os, time, json
+import libpin  # 26 Dec: a few series pinned, so the test does not change with what Javier watches
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -22,13 +23,14 @@ with sync_playwright() as p:
     for q, lab in (("?staging", "staging"), ("", "live")):
         pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{P}/") else r.abort())
-        pg.add_init_script(INIT); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(4500)
+        libpin.pin(pg); pg.add_init_script(INIT); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(4500)
         c = pg.evaluate(CHK); rows = c["rows"]; g = lambda k: next((v for t, v in rows.items() if t and t.startswith(k)), {})
+        gsp = pg.evaluate("(()=>{var e=[...document.querySelectorAll('.nowc[data-id=\"f:TOC/GSP Series\"],.p2r[data-id=\"f:TOC/GSP Series\"]')][0];return e?e.textContent:''})()")
         if True:  # live since 9 Dec 13:1x (Javier's go): staging and live run the same checks
-            rec("D1 [staging] series: the next episode's air year (Rick S6 E2 = 2022)", g("Rick").get("d") == "2022", rows)
+            rec("D1 [staging] series: the next episode's air year (Rick S6 E2 = 2022)", g("Rick: A Mort").get("d") == "2022", rows)
             rec("D2 [staging] docs and movies: release year (Djokovic 2026, The Social Reckoning 2026)", g("Novak").get("d") == "2026" and g("The Social").get("d") == "2026", rows)
-            rec("D3 [staging] GSP: the course year from data/courses.json (1999, since 9 Dec 11:0x)", g("Managing").get("d") == "1999", rows)
-            rec("D4 [staging] hero talk: month + year", c["hero"] is not None and len(c["hero"].split()) == 2 and c["hero"].split()[1].isdigit(), c["hero"])
+            rec("D3 [staging] GSP: the course year from data/courses.json (1999, since 9 Dec 11:0x)", "1999" in gsp, gsp)
+            rec("D4 [staging] the card opens on GSP and shows the course year (25 Dec, SP25: a fresh open starts on TOC)", c["hero"] == "1999", c["hero"])
             rec("D5 [staging] same gaps hero and rows: label to title 4px, title to date 3px (hero date sits in the label since 18 Dec, WV18)", c["hg1"] == 4 and (c["hg2"] in (None, 3) or c["hg2"] < 0) and all(v["g1"] == 4 and (v["g2"] in (None, 3) or v["g2"] < 0) for v in rows.values()), c)
         else:
             rec("D6 [live] unchanged: no date lines", c["hero"] is None and all(v["d"] is None for v in rows.values()), c)

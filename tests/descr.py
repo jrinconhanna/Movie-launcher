@@ -1,6 +1,7 @@
 # Fast area test (18 Nov): tap a title on Watching (card + rows) or Next to read its description (staging)
 # layer: e2e
 import http.server, socketserver, threading, os, time
+import libpin  # 26 Dec: a few series pinned, so the test does not change with what Javier watches
 from playwright.sync_api import sync_playwright
 T0 = time.time()
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,7 +21,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     for size, vp in [("desktop", {"width": 1280, "height": 900}), ("phone", {"width": 390, "height": 844})]:
         pg = b.new_page(viewport=vp); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.route("**/api.trakt.tv/**", lambda r: r.abort())
+        pg.route("**/api.trakt.tv/**", lambda r: r.abort()); libpin.pin(pg)
         pg.goto(f"http://127.0.0.1:{P}/index.html?staging"); pg.wait_for_selector("#grid, .p2list", timeout=8000)
         pg.evaluate(SEED, [TNG, FILM, SJ]); pg.reload(); pg.wait_for_timeout(600)
         pg.evaluate("window.__plays=0; window.__go=()=>{window.__plays++}; 0")
@@ -71,18 +72,18 @@ with sync_playwright() as p:
         rec(f"D18 [{size}] Next: one separator (Waiting; Up next; 9 Dec: BACKLOG + count) between the On Watching rows and the rest", bool(sep) and (sep['txt'] in ('Waiting', 'Up next') or sep['txt'].startswith('Backlog')) and sep['before'] and sep['after'] and sep['n'] == 1, sep)
         ow = pg.evaluate("""(()=>{const r=document.querySelector('.p2list .p2n.live'), o=document.querySelectorAll('.p2list .p2n:not(.live)')[0]; const st=r.querySelector('.st'); return {starts:!st.textContent.startsWith('●'), tag:st.querySelector('.ow')?.offsetParent?'shown':'hidden', hc:(()=>{const h=document.querySelector('.p2sep.nwtl');return h?getComputedStyle(h).color+'|'+getComputedStyle(h,'::before').clipPath+'|'+getComputedStyle(document.body).color:''})(), x:Math.abs(st.getBoundingClientRect().left-o.querySelector('.st').getBoundingClientRect().left)}})()""")
         rec(f"D19 [{size}] Next: On Watching rows keep the count first, no per-row tag; 9 Dec: NOW WATCHING heading in Radio's grey, no ▶", ow['starts'] and ow['tag'] == 'hidden' and ow['x'] < 2 and ow['hc'].split('|')[0] == 'rgb(201, 201, 204)', ow)
-        pg.evaluate("window.scrollTo(0, document.body.scrollHeight)"); pg.wait_for_timeout(250)
+        pg.set_viewport_size({"width": vp["width"], "height": 420}); pg.evaluate("window.scrollTo(0, document.body.scrollHeight)"); pg.wait_for_timeout(250)  # a low window: the list is short now
         stk = pg.evaluate("""(()=>{const c=document.querySelector('.p2chips'), r=c.getBoundingClientRect(), h=document.querySelector('header'), hb=h?Math.max(0,h.getBoundingClientRect().bottom):0; const b=[...c.querySelectorAll('button')].find(x=>[...x.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim().startsWith('Series')); const br=b.getBoundingClientRect(); const hit=document.elementFromPoint(br.x+br.width/2, br.y+br.height/2); return {sy:scrollY, top:r.top, hb:hb, hit:!!hit && b.contains(hit)}})()""")
-        rec(f"D20 [{size}] Next: chips stay at the top after scrolling down, and tappable", stk['sy'] > 100 and abs(stk['top'] - stk['hb']) < 12 and stk['hit'], stk)
+        rec(f"D20 [{size}] Next: chips stay at the top after scrolling down, and tappable", stk['sy'] > 100 and abs(stk['top'] - stk['hb'] - (40 if size == "phone" else 0)) < 12 and stk['hit'], stk); pg.set_viewport_size(vp)  # phone, 24 Dec (PC24): the parent chips sit above, 40px
         # D21 (staging 24 Nov, phone): Next's chips sit exactly like Discover's: same height at rest and stuck, same gap, run to the screen edge
         G = "s=>{const b=[...document.querySelectorAll(s)].filter(e=>e.offsetParent); const r=b.map(e=>e.getBoundingClientRect()); const c=b[0].parentElement.getBoundingClientRect(); return {top:Math.round(r[0].top), left:Math.round(r[0].left), gap:Math.round(r[1].left-r[0].right), edge:Math.round(c.right)}}"
         pg.evaluate("document.querySelector('.p2chips').scrollLeft=0"); pg.wait_for_timeout(100)  # 30 Nov: the bar now slides a chip past the edge into view; measure the layout from the start of the bar
-        stuck = pg.evaluate(G, ".p2chips button") if size == "phone" else None
+        stuck = pg.evaluate(G, ".p2par button") if size == "phone" else None
         if size == "phone":
-          pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(150); rest = pg.evaluate(G, ".p2chips button")
+          pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(150); rest = pg.evaluate(G, ".p2par button")
           pg.evaluate("[...document.querySelectorAll('#top button')].find(b=>b.textContent.includes('Discover')).click()"); pg.wait_for_timeout(400); dsc = pg.evaluate(G, "#tabs button")
           W = vp["width"]
-          rec(f"D21 [{size}] Next chips line up with Discover's (height at rest and stuck, gap, screen edge)", rest['top'] == dsc['top'] == stuck['top'] and rest['left'] == dsc['left'] and rest['gap'] == dsc['gap'] and rest['edge'] >= W - 1, {"next": rest, "stuck": stuck, "discover": dsc})
+          rec(f"D21 [{size}] Next's top chips (the parents since 24 Dec) line up with Discover's (height at rest and stuck, gap, screen edge)", rest['top'] == dsc['top'] == stuck['top'] and rest['left'] == dsc['left'] and rest['gap'] == dsc['gap'] and rest['edge'] >= W - 1, {"next": rest, "stuck": stuck, "discover": dsc})
         # D22 (staging 25 Nov): section titles: 'Now watching' above the card on Watching (badge gone), 'On Watching' above the top rows on Next
         pg.evaluate("[...document.querySelectorAll('#top button')].find(b=>b.textContent.includes('Watching')).click()"); pg.wait_for_timeout(400)
         w = pg.evaluate("(()=>{const l=document.querySelector('.nowlbl.nwtl'), c=document.querySelector('.nowc'), b=c&&c.querySelector('.lb'); return {txt:l&&l.offsetParent?l.firstChild.textContent:'', above:!!(l&&c)&&l.getBoundingClientRect().bottom<=c.getBoundingClientRect().top, badge:!!(b&&b.offsetParent)}})()")
@@ -98,13 +99,13 @@ with sync_playwright() as p:
         pg.screenshot(path=f"/tmp/descr-{size}.png")
         rec(f"D11 [{size}] no page errors", not errs, errs); pg.close()
     # live (no ?staging): same as staging since V2.4.2 went live (18 Nov)
-    pg = b.new_page(viewport={"width": 390, "height": 844}); pg.route("**/api.trakt.tv/**", lambda r: r.abort())
+    pg = b.new_page(viewport={"width": 390, "height": 844}); pg.route("**/api.trakt.tv/**", lambda r: r.abort()); libpin.pin(pg)
     pg.goto(f"http://127.0.0.1:{P}/index.html"); pg.wait_for_selector("#grid, .p2list", timeout=8000); pg.wait_for_timeout(500)
     rec("D12 [live] titles are tappable (V2.4.2 live)", pg.evaluate("document.querySelectorAll('.dtap').length") > 0)
     pg.evaluate("[...document.querySelectorAll('#top button')].find(b=>b.textContent.includes('Watching')).click()"); pg.wait_for_timeout(400)
     lw = pg.evaluate("(()=>{const l=document.querySelector('.nowlbl.nwtl');return l&&l.offsetParent?getComputedStyle(l).color+'|'+l.textContent:''})()")
     pg.evaluate("[...document.querySelectorAll('#top button')].find(b=>b.textContent.includes('Next')).click()"); pg.wait_for_timeout(400)
-    ln = pg.evaluate("(()=>{const h=document.querySelector('.p2sep.nwtl'), o=document.querySelector('.p2n .st .ow'), c=document.querySelectorAll('.p2chips button'); return {h:h&&h.offsetParent?h.textContent:'', tag:!!(o&&o.offsetParent), gap:Math.round(c[1].getBoundingClientRect().left-c[0].getBoundingClientRect().right), pill:!!document.getElementById('nwtpill'), white:!!h&&getComputedStyle(h).color===getComputedStyle(document.body).color&&getComputedStyle(h,'::before').clipPath.includes('polygon'), grid:document.getElementById('grid').className}})()")
+    ln = pg.evaluate("(()=>{const h=document.querySelector('.p2sep.nwtl'), o=document.querySelector('.p2n .st .ow'), c=[...document.querySelectorAll('.p2par button')].filter(e=>e.offsetParent); return {h:h&&h.offsetParent?h.textContent:'', tag:!!(o&&o.offsetParent), gap:Math.round(c[1].getBoundingClientRect().left-c[0].getBoundingClientRect().right), pill:!!document.getElementById('nwtpill'), white:!!h&&getComputedStyle(h).color===getComputedStyle(document.body).color&&getComputedStyle(h,'::before').clipPath.includes('polygon'), grid:document.getElementById('grid').className}})()")
     rec("D24 [live] 25 Nov tweaks live, with V3.6's white Now watching label: 9 Dec: NOW WATCHING on Next (Radio grey, no ▶), no per-row tag, chips gap 6, tight spacing, no mockup pill", lw.startswith('rgb(242, 241, 238)|Now watching') and ln['h'].lower() == 'now watching' and not ln['tag'] and ln['gap'] == 6 and not ln['pill'] and 'p2g' in ln['grid'], {"watching": lw, "next": ln}); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed · {time.time()-T0:.0f}s")

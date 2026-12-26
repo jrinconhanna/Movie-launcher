@@ -40,7 +40,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     for q, lab in (("?staging&play", "staging"), ("?play", "live")):
         pg, errs, hang = page(b, q, 39 * 60 + 50)  # ⚡ −39 (and 50 s): the next 30 s save of Fun reaches −40
-        pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text="Social Reckoning").first.click(); pg.wait_for_timeout(800)
+        pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text="Social Reckoning").first.locator(".p2v, .im").first.click(); pg.wait_for_timeout(800)
         opened = pg.evaluate("!!document.querySelector('#plov video')")
         if opened: pg.evaluate(FAKE)
         play(pg, 90); pg.wait_for_timeout(400)
@@ -54,7 +54,7 @@ with sync_playwright() as p:
         rec(f"S5 [{lab}] no page errors", not errs, errs); pg.close()
     # Growth keeps playing when locked
     pg, errs, hang = page(b, "?staging&play", 45 * 60)
-    pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text="GSP").first.click(); pg.wait_for_timeout(800); pg.evaluate(FAKE); play(pg, 40); pg.wait_for_timeout(300)
+    pg.locator(".p2r:not(.p2empty), .nowc").filter(has_text="GSP").first.locator(".p2v, .im").first.click(); pg.wait_for_timeout(800); pg.evaluate(FAKE); play(pg, 40); pg.wait_for_timeout(300)
     rec("S6 [staging] while locked, a Tech talk keeps playing", pg.evaluate("!!document.getElementById('plov')"))
     rec("S7 [staging] no page errors", not errs, errs); pg.close()
     b.close()

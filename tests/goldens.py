@@ -4,6 +4,7 @@
 # quietly change the other's screen. Same fixed data every run: lists below, no Trakt, no Jellyfin, no network pictures.
 # A picture that should change on purpose: delete its file in tests/golden/ and run once to save the new one.
 import http.server, socketserver, threading, os, time, json, io
+import libpin  # 26 Dec: a few series pinned, so the test does not change with what Javier watches
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageChops
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G = os.path.join(ROOT, "tests", "golden"); os.makedirs(G, exist_ok=True)
@@ -23,7 +24,7 @@ STILL = "*,*::before,*::after{animation:none!important;transition:none!important
 def shot(b, who, q):
     pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{P}/") else r.abort())
-    pg.add_init_script(init(who)); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3500)
+    libpin.pin(pg); pg.add_init_script(init(who)); pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3500)
     pg.add_style_tag(content=STILL); pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300)
     png = pg.screenshot(); pg.close(); return Image.open(io.BytesIO(png)).convert("RGB"), errs
 def diff(a, b):

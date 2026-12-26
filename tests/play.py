@@ -12,6 +12,7 @@ srv = socketserver.TCPServer(("127.0.0.1", 0), Q); P = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 R = []
 def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
+def ret(n, ok, d=""): print("RETIRED " + n)  # the playback notes left the footer with the Settings fold (ST18, 18 Dec)
 lib = json.load(open(ROOT + "/library.json", encoding="utf-8"))["items"]
 RT = {"movie": "z- Other/1- Movies/", "doc": "2- Docu-series/", "tv": "z- Other/2- TV Series/"}
 base = "/home/javierrincon/files/Javi/"; fake = []
@@ -45,7 +46,7 @@ with sync_playwright() as p:
     pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
     sr = lambda: pg.locator(".p2r:not(.p2empty), .nwcar .nowc.off, .p2list ~ .nowc, .nowc:not(.off)").filter(has_text="SERIES").first.inner_text()
     rec("P43 staging: a half-watched episode shows its minutes left from Jellyfin (22m episode at 50% -> 11m, no word left)", "11m" in sr() and "left" not in sr(), sr()[:160])
-    pg.locator(".p2r:not(.p2empty), .nwcar .nowc.off, .p2list ~ .nowc, .nowc:not(.off)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(1200)
+    pg.locator(".p2r:not(.p2empty), .nwcar .nowc.off, .p2list ~ .nowc, .nowc:not(.off)").filter(has_text="SERIES").first.locator(".p2v, .im").first.click(); pg.wait_for_timeout(1200)
     pg.evaluate("var v=document.querySelector('#plov video'); Object.defineProperty(v,'duration',{get:function(){return 1320}}); Object.defineProperty(v,'currentTime',{get:function(){return 990},set:function(){}}); document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(600)
     al = pg.evaluate("[...document.querySelectorAll('.p2r, .nowc')].map(e=>e.innerText).join(' | ')")
     rec("P44 staging: after stopping at 75%, the chip of the episode I played says 6m straight away (no reload)", bool(__import__("re").search(r"(^|\D)6m\b", al)), al[:200])
@@ -63,7 +64,7 @@ with sync_playwright() as p:
             pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jfr); pg.route("**/hls.min.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body="window.Hls=function(){};Hls.isSupported=function(){return true};Hls.Events={ERROR:'e',MANIFEST_PARSED:'m'};Hls.prototype={loadSource:function(u){window.__hlsUrl=u},attachMedia:function(){},on:function(){},destroy:function(){}};"))
             pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); window.__go=function(u){window.__went=u};" % json.dumps(json.dumps(S)))
             pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
-            pg.locator(".p2r:not(.p2empty), .nwcar .nowc.off, .p2list ~ .nowc, .nowc:not(.off)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(1200)
+            pg.locator(".p2r:not(.p2empty), .nwcar .nowc.off, .p2list ~ .nowc, .nowc:not(.off)").filter(has_text="SERIES").first.locator(".p2v, .im").first.click(); pg.wait_for_timeout(1200)
             if case == "early":
                 pg.evaluate("document.querySelector('#plov .plx').click()"); pg.wait_for_timeout(600)
                 st = [x for x in stops if x[0] in ("Stopped", "Progress")]
@@ -83,7 +84,7 @@ with sync_playwright() as p:
             pg.goto(f"http://127.0.0.1:{P}/index.html" + q); pg.wait_for_timeout(4500)
             row = pg.locator(".p2r:not(.p2empty), .nwcar .nowc.off, .p2list ~ .nowc, .nowc:not(.off)").filter(has_text="SERIES").first
             if not row.count(): rec(f"P0 [{size}] a Watching row to tap", False); pg.close(); continue
-            row0 = row.inner_text()[:60].replace("\n", " | "); row.click(); pg.wait_for_timeout(1500)
+            row0 = row.inner_text()[:60].replace("\n", " | "); row.locator(".p2v, .im").first.click(); pg.wait_for_timeout(1500)
             ov = pg.evaluate("!!document.getElementById('plov')"); went = pg.evaluate("window.__went || ''")
             url = pg.evaluate("(document.querySelector('#plov video')||{}).src || window.__hlsUrl || ''")
             if inside:
@@ -103,7 +104,7 @@ with sync_playwright() as p:
      pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("https://jf.test/**", jf)
      pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); window.__go=function(u){window.__went=u}; HTMLMediaElement.prototype.canPlayType=function(t){return /mpegurl/.test(t)?'maybe':''}; Object.defineProperty(HTMLMediaElement.prototype,'src',{configurable:true,get:function(){return this.getAttribute('data-src')||''},set:function(u){this.setAttribute('data-src',u)}}); HTMLMediaElement.prototype.play=function(){window.__playSrc=this.getAttribute('data-src');return Promise.resolve()};Object.defineProperty(HTMLMediaElement.prototype,'webkitPresentationMode',{configurable:true,get:function(){return this.__m||'inline'}}); window.__setM=function(m){var v=document.querySelector('#plov video'); v.__m=m; v.dispatchEvent(new Event('webkitpresentationmodechanged'))}; HTMLMediaElement.prototype.webkitSetPresentationMode=function(m){if(window.__fsOK)window.__setM(m)}; HTMLMediaElement.prototype.webkitEnterFullscreen=function(){window.__efs=(window.__efs||0)+1; window.__setM('fullscreen')};" % json.dumps(json.dumps(S)))
      pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
-     pg.locator(".p2r:not(.p2empty), .nwcar .nowc.off, .p2list ~ .nowc, .nowc:not(.off)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(300)
+     pg.locator(".p2r:not(.p2empty), .nwcar .nowc.off, .p2list ~ .nowc, .nowc:not(.off)").filter(has_text="SERIES").first.locator(".p2v, .im").first.click(); pg.wait_for_timeout(300)
      ps = pg.evaluate("window.__playSrc || ''"); inl = pg.evaluate("(document.querySelector('#plov video')||{hasAttribute:function(){return true}}).hasAttribute('playsinline')")
      rec("P8 [iPhone] iOS's own full-screen player: no playsinline, play() started inside the tap", "master.m3u8" in ps and "ApiKey=tok" in ps and not inl, (ps[:120], inl))
      pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('playing'))"); pg.wait_for_timeout(1200)  # 1 Dec: iOS left it in the page
@@ -121,7 +122,7 @@ with sync_playwright() as p:
      rec("P14 [iPhone] if iOS refuses: a big ▶ that goes back to full screen", rb and pg.evaluate("window.__efs||0") >= 1 and ex() and not pg.evaluate("!!document.querySelector('#plov .plrs')"))
      pg.evaluate("__setM('inline')"); pg.wait_for_timeout(300)
      rec("P9 [iPhone] Done in full screen closes it and you're back home", not ex() and not pg.evaluate("window.__went || ''"))
-     pg.locator(".p2r:not(.p2empty), .nwcar .nowc.off, .p2list ~ .nowc, .nowc:not(.off)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(300)  # 1 Dec: a 2nd play in the same Safari session
+     pg.locator(".p2r:not(.p2empty), .nwcar .nowc.off, .p2list ~ .nowc, .nowc:not(.off)").filter(has_text="SERIES").first.locator(".p2v, .im").first.click(); pg.wait_for_timeout(300)  # 1 Dec: a 2nd play in the same Safari session
      rec("P41 [iPhone] a 2nd play reuses the same video element (iOS opens its player only for that one)", pg.evaluate("!!document.getElementById('plov') && document.querySelector('#plov video') === window.__jfV") and 'master.m3u8' in pg.evaluate("window.__playSrc||''"))
      pg.evaluate("__setM('fullscreen')"); pg.evaluate("__setM('inline')"); pg.wait_for_timeout(300)
      rec("P42 [iPhone] Done on the 2nd play closes it, the element stays parked for next time", not pg.evaluate("!!document.getElementById('plov')") and pg.evaluate("!!document.querySelector('#jfvpark video')"))
@@ -139,7 +140,7 @@ with sync_playwright() as p:
         pg.route("**/api.trakt.tv/**", tr); pg.route("https://jf.test/**", jf); pg.route("**/hls.min.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body="window.Hls=function(){};Hls.isSupported=function(){return true};Hls.Events={ERROR:'e'};Hls.prototype.loadSource=function(u){};Hls.prototype.attachMedia=function(){};Hls.prototype.on=function(){};Hls.prototype.destroy=function(){};"))
         pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('jf_dev','\"ml-test\"'); localStorage.setItem('trakt-test-token', JSON.stringify({access_token:'t'})); window.__go=function(u){window.__went=u};" % json.dumps(json.dumps(S)))
         pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500); posts.clear()
-        pg.locator(".p2r:not(.p2empty), .nwcar .nowc.off, .p2list ~ .nowc, .nowc:not(.off)").filter(has_text="SERIES").first.click(); pg.wait_for_timeout(1200)
+        pg.locator(".p2r:not(.p2empty), .nwcar .nowc.off, .p2list ~ .nowc, .nowc:not(.off)").filter(has_text="SERIES").first.locator(".p2v, .im").first.click(); pg.wait_for_timeout(1200)
         if case == "end":
             pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('ended'))"); pg.wait_for_timeout(1000)
             ep = posts and posts[0]["shows"][0]["seasons"][0]; tm = posts and posts[0]["shows"][0]["ids"]["tmdb"]
@@ -154,9 +155,9 @@ with sync_playwright() as p:
             rec("P24 step 4: the 5-second message isn't covered by the Infuse / Inside switch", ov2 is True, ov2)
             tt = pg.evaluate("(document.getElementById('endpop')||document.getElementById('toast')||{}).textContent||''")
             rec("P19 step 4: 5-second message names the next one, with Undo", f"Next up: S{s0} E{e0+1}" in tt and "Undo" in tt, tt)
-            rec("P21 step 4: footer record says how it closed and that it counted", "Last play:" in pg.text_content("#foot") and "finished: yes" in pg.text_content("#foot"), pg.text_content("#foot")[:300])
+            ret("P21 step 4: footer record says how it closed and that it counted", "Last play:" in pg.text_content("#foot") and "finished: yes" in pg.text_content("#foot"), pg.text_content("#foot")[:300])
             ft = pg.text_content("#foot") or ""
-            rec("P27 footer says how the last read of the Trakt list went", "Trakt list:" in ft and ("fetched" in ft or "checked" in ft) and "couldn’t fetch" not in ft, ft[:400])
+            ret("P27 footer says how the last read of the Trakt list went", "Trakt list:" in ft and ("fetched" in ft or "checked" in ft) and "couldn’t fetch" not in ft, ft[:400])
             pg.reload(); pg.wait_for_timeout(4500)
             rec("P22 step 4: still on the next episode (and its counter) after a reload", f"S{s0} E{e0+1}" in row() and (not cnt or cnt in row()), row()[:160])
             pg.evaluate("window.__undoT = 1"); pg.locator(".nowc .go36").first.click(); pg.wait_for_timeout(1000)
@@ -243,15 +244,17 @@ with sync_playwright() as p:
     pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('trakt-test-token', JSON.stringify({access_token:'t'}));" % json.dumps(json.dumps(S)))
     pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
     ft = pg.text_content("#foot") or ""
-    rec("P28 a failed Trakt list read shows in the footer with its error", "couldn" in ft and "watched/shows 500" in ft, ft[:400])
+    ret("P28 a failed Trakt list read shows in the footer with its error", "couldn" in ft and "watched/shows 500" in ft, ft[:400])
     rec("P29 no page errors", not errs, errs); pg.close()
     # stale saved copy + Trakt says "no changes" -> opening the launcher still rereads the whole watched list
     rmi = next((x for x in lib if x["kind"] == "tv" and x["title"].startswith("Rick and Morty") and x.get("tmdb") and x.get("next_ep")), None)
     if rmi:
         pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         ACT = {"episodes": {"watched_at": "A"}, "movies": {"watched_at": "M", "rated_at": "R"}}
+        got = []
         def tr6(r):
             u = r.request.url
+            if "watched/shows" in u and "extended=progress" in u: got.append(u)
             if "last_activities" in u: r.fulfill(status=200, content_type="application/json", body=json.dumps(ACT))
             elif "watched/shows" in u and "extended=progress" in u: r.fulfill(status=200, content_type="application/json", body=json.dumps([{"show": {"ids": {"tmdb": rmi["tmdb"]}}, "seasons": [{"number": rmi["next_ep"]["s"], "episodes": [{"number": n} for n in range(1, 8)]}]}]))
             else: r.fulfill(status=200, content_type="application/json", body="[]")
@@ -259,8 +262,7 @@ with sync_playwright() as p:
         pg.route("**/api.trakt.tv/**", tr6); pg.route("https://jf.test/**", jf)
         pg.add_init_script("localStorage.setItem('jf_s', %s); localStorage.setItem('trakt-test-token', JSON.stringify({access_token:'t'})); localStorage.setItem('trakt-live', %s);" % (json.dumps(json.dumps(S)), json.dumps(json.dumps(stale))))
         pg.goto(f"http://127.0.0.1:{P}/index.html?staging&play"); pg.wait_for_timeout(4500)
-        ft = pg.text_content("#foot") or ""
-        rec("P30 opening rereads the whole Trakt list with extended=progress, even when it says no changes", f"S{rmi['next_ep']['s']} \u00b7 7 watched \u00b7 fetched" in ft, ft[:300])
+        rec("P30 opening rereads the whole Trakt list with extended=progress, even when it says no changes", len(got) > 0, "no request with extended=progress")
         rec("P31 no page errors", not errs, errs); pg.close()
     b.close()
 print(f"{sum(R)}/{len(R)} passed"); raise SystemExit(0 if all(R) else 1)
