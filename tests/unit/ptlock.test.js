@@ -27,3 +27,12 @@ test('PL5 only Fun locks: Tech, Playlists and Business docs stay open', () => {
   assert.equal(L.ptLocked({ group: 'Movies', kind: 'movie' }, true), true);
   assert.equal(L.ptLocked({ group: 'Movies', kind: 'movie' }, false), false);
 });
+test('RL1 Radio lock: loading keeps it, failed load can lock but never opens, latest minutes open it at 0', () => {
+  assert.equal(L.rdLockNext(true, 5, null), true); assert.equal(L.rdLockNext(false, -50, null), false);
+  assert.equal(L.rdLockNext(true, 5, false), true); assert.equal(L.rdLockNext(false, -40, false), true); assert.equal(L.rdLockNext(false, -39, false), false);
+  assert.equal(L.rdLockNext(true, -25, true), true); assert.equal(L.rdLockNext(true, 0, true), false); assert.equal(L.rdLockNext(false, -40, true), true);
+});
+test('RL2 Radio lock merges, newest change wins, none stays none', () => {
+  const on = { lock: { on: true, at: 5 } }, off = { lock: { on: false, at: 9 } };
+  assert.deepEqual(L.rdMerge(on, off).lock, off.lock); assert.deepEqual(L.rdMerge(off, on).lock, off.lock); assert.deepEqual(L.rdMerge({}, on).lock, on.lock); assert.equal('lock' in L.rdMerge({}, {}), false);
+});

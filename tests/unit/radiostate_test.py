@@ -106,5 +106,10 @@ ok("TV1 merge keeps Tech video seconds, bigger count wins", _m == {"g": 90, "f":
 _f = state.merge({"pts": {"m": {"2026-12-28": {"g": 90, "f": 0, "fo": 30}}}}, {"pts": {"m": {"2026-12-28": {"g": 60, "f": 0, "fo": 45}}}})["pts"]["m"]["2026-12-28"]
 ok("FO1 merge keeps Founders seconds, bigger count wins", _f == {"g": 90, "f": 0, "fo": 45}, _f)
 ok("TV2 clean keeps tv, drops it when out of range", state.clean({"pts": {"m": {"2026-12-22": {"g": 1, "f": 0, "tv": 50}, "2026-12-23": {"g": 1, "f": 0, "tv": 99999}}}})["pts"] == {"m": {"2026-12-22": {"g": 1, "f": 0, "tv": 50}}})
+# 26 Dec (Podcasts Bugs 9): the Radio lock is shared, newest change wins
+ok("LK1 merge keeps the newest lock", state.merge({"lock": {"on": True, "at": 5}}, {"lock": {"on": False, "at": 9}})["lock"] == {"on": False, "at": 9} and state.merge({"lock": {"on": True, "at": 9}}, {"lock": {"on": False, "at": 5}})["lock"]["on"] is True)
+_d3 = tempfile.mkdtemp(); state.save(_d3, "uid-lock", {"lock": {"on": True, "at": 5}}); state.save(_d3, "uid-lock", {"p": {"a": {"t": 9, "at": 6}}})
+ok("LK2 a save without a lock (old copy of the app) keeps it", state.load(_d3, "uid-lock").get("lock") == {"on": True, "at": 5})
+ok("LK3 odd locks are dropped, no lock stays no lock", "lock" not in state.clean({"lock": {"on": 1, "at": 5}}) and "lock" not in state.clean({}))
 print("%d of %d passed" % (sum(R), len(R))); sys.exit(0 if all(R) else 1)
 

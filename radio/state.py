@@ -4,6 +4,7 @@
 #         "lists": {"now": [episode ids], "back": [episode ids], "at": ms},   (V1.3: Now box and Backlog)
 #         "pts": {device: {"YYYY-MM-DD": {"g": seconds, "f": seconds, "gf": seconds, "tv": seconds, "fo": seconds}}},   (V1.4: listening minutes for the fire balance)
 #         "sl": {show id: {"now": [...], "back": [...], "at": ms}}}   (V2.3: each other show's Now box and Backlog; newest change per show wins)
+#         "lock": {"on": true/false, "at": ms}   (26 Dec: fun is locked at 🔥 −40 until 0; newest change wins; missing until the first lock)
 #         "star": {episode id: {"on": true/false, "at": ms}}   (21 Dec: my favourite episodes; newest save per episode wins)
 # pts: each device only ever adds to its own counts, so merging takes the bigger number per device and day.
 # Two devices can save in any order: for each episode the newest save (largest "at") wins; for the lists, the newest change wins.
@@ -40,6 +41,9 @@ def clean(s):
             if isinstance(v, dict) and isinstance(v.get("on"), bool) and isinstance(v.get("at"), (int, float)):
                 out[part][str(k)[:300]] = {"on": v["on"], "at": int(v["at"])}
     out["lists"] = clean_lists(s.get("lists"))
+    k = s.get("lock")
+    if isinstance(k, dict) and isinstance(k.get("on"), bool) and isinstance(k.get("at"), (int, float)):
+        out["lock"] = {"on": k["on"], "at": int(k["at"])}
     sl = s.get("sl")
     if isinstance(sl, dict):
         for sid, l in list(sl.items())[:30]:
@@ -65,6 +69,9 @@ def merge(a, b):
             x, y = a[part].get(k), b[part].get(k)
             out[part][k] = x if y is None or (x is not None and x["at"] >= y["at"]) else y
     out["lists"] = a["lists"] if a["lists"]["at"] >= b["lists"]["at"] else b["lists"]
+    ks = [x["lock"] for x in (a, b) if "lock" in x]
+    if ks:
+        out["lock"] = max(ks, key=lambda x: x["at"])
     for sid in set(a["sl"]) | set(b["sl"]):
         x, y = a["sl"].get(sid), b["sl"].get(sid)
         out["sl"][sid] = x if y is None or (x is not None and x["at"] >= y["at"]) else y
