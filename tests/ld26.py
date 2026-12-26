@@ -25,6 +25,7 @@ with K.sync_playwright() as p:
         for mode in ("down", "half"):
             pg, st, errs = page(q, mode); t = pg.evaluate(TXT); rec(f"F1 [{nm}] {'no connection' if mode == 'down' else 'a cut-off download'}: " + ("says it couldn't load, tap to retry" if on else "unchanged until the go"), ("Couldn\u2019t load the library" in t and "Tap to retry" in t) if on else "built yet" in t, t)
             if on:
+                bx = pg.evaluate("(()=>{var r=document.getElementById('ldfail').getBoundingClientRect();return [r.width,(r.left+r.right)/2]})()"); rec(f"F9 [{nm}] the message is wide and centred", bx[0] > 300 and abs(bx[1] - 195) < 3, bx)
                 if os.environ.get("SHOT") and mode == "down": pg.screenshot(path=os.environ["SHOT"])
                 pg.locator("#ldfail").click(); pg.wait_for_timeout(800); rec(f"F2 [{nm}] a tap that fails again shows the message again", "Tap to retry" in pg.evaluate(TXT) and st["n"] == 2, [pg.evaluate(TXT), st]); st["mode"] = "ok"
                 pg.locator("#ldfail").click(); pg.wait_for_timeout(1500); rec(f"F3 [{nm}] a tap that works shows Watching", pg.evaluate(UP) and not pg.evaluate(TXT) and not errs, errs)
