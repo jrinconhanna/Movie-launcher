@@ -25,7 +25,7 @@ with K.sync_playwright() as p:
     rec("L3 the covers load", pg.evaluate("[...document.querySelectorAll('#lbf img')].every(i=>i.complete&&i.naturalWidth>100)"))
     pg.close(); pg, errs = home(b, day="2026-12-26T15:00:00"); pg.evaluate("window.scrollTo(0,40)"); y0 = pg.evaluate("window.scrollY"); slide(pg, "lib")
     pg.locator("#lbf .lbg").click(); one = pg.evaluate(P); pg.locator("#lbf .lbg").click(); two = pg.evaluate(P); pg.locator("#lbf .lbg").click(); pg.mouse.click(200, 600); three = pg.evaluate(P)
-    rec("L24 the gift: a tap says the bonus, and the speed bonus with its last day, inside the screen, above it; the next tap or a tap elsewhere closes it", one == ["+30 \U0001F4A5|+15 \U0001F4A5 by 28 Dec", True, True] and two is None and three is None, [one, two, three])
+    rec("L24 the gift: a tap says the total by the last fast day and the total after it, inside the screen, above it; the next tap or a tap elsewhere closes it", one == ["+45 \U0001F4A5 by 28 Dec|+30 \U0001F4A5 after", True, True] and two is None and three is None, [one, two, three])
     pg.locator("#lbf nav [data-tab=next]").click(); pg.wait_for_timeout(300); t = pg.locator("#lbf .lbs").inner_text(); g = pg.evaluate(BARS); a = pg.evaluate("(()=>{var a=document.querySelector('#lbf .lbr a');return [a.textContent,a.href,a.target,document.querySelector('#lbf img').naturalWidth>100]})()")
     rec("L23 Up Next: Critical Chain Project Management, 0/11, its Chapter 1 guide, no points chip", t.upper().startswith("UP NEXT") and "Critical Chain Project Management" in t and "0/11" in t and "\U0001F4A5" not in t and g == [11, 0, 0] and a == ["Explore Chapter 1", "https://claude.ai/artifact/ADWFg7JMX6FcNcSsxSf8fG", "_blank", True], [t, g, a])
     pg.locator("#lbf nav [data-tab=read]").click(); t = pg.locator("#lbf .lbs").inner_text(); im = pg.locator("#lbf img"); pg.wait_for_timeout(300)
@@ -50,8 +50,8 @@ with K.sync_playwright() as p:
     on = slide(pg, "radio"); rec("L10 slide to Radio opens Radio", on == "radio" and pg.evaluate(OPEN + "('rdf')"), on)
     w = pg.evaluate("document.documentElement.scrollWidth"); rec("L11 nothing wider than the phone, no page errors", w <= 390 and not errs, [w, errs]); pg.close()
     for day, want in (("2026-12-26T00:30:00", True), ("2026-12-28T23:30:00", True), ("2026-12-29T00:30:00", False)):
-        pg, errs = home(b, day=day); slide(pg, "lib"); d = pg.evaluate("(document.querySelector('#lbf .lbg')||{dataset:{}}).dataset.f")
-        rec("L16 the 3-day rule on %s: %s" % (day[:10], "speed bonus by 28 Dec" if want else "gift with the bonus only"), d == ("+15 \U0001F4A5 by 28 Dec" if want else "") and not errs, d); pg.close()
+        pg, errs = home(b, day=day); slide(pg, "lib"); d = pg.evaluate("document.querySelector('#lbf .lbg').dataset.b+'|'+document.querySelector('#lbf .lbg').dataset.f")
+        rec("L16 the 3-day rule on %s: %s" % (day[:10], "+45 by 28 Dec, +30 after" if want else "only +30"), d == ("+45 \U0001F4A5 by 28 Dec|+30 \U0001F4A5 after" if want else "+30 \U0001F4A5|") and not errs, d); pg.close()
     # a real finger: touch events, not the mouse
     cx = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
     class B:  # the kit opens pages from a browser; this one opens them from a touch context
