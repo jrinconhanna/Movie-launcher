@@ -1,7 +1,7 @@
 # layer: e2e
 # Books, first test (staging 26 Dec): the three dots on Watching (hold, slide, let go; or tap, tap) open Radio or Library; Library has Reading, Up Next and Read.
 # Live keeps its Radio button and has none of it; Chrissi has none of it.
-import os, sys, time
+import os, sys, time, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import radiofounders_kit as K
 R = []; T0 = time.time()
@@ -12,7 +12,7 @@ def home(b, q="?staging", day=None):
 def dots(pg, sel=".nowlbl .rdc"): x = pg.locator(sel).bounding_box(); return x["x"] + x["width"] / 2, x["y"] + x["height"] / 2
 def slide(pg, to, sel=".nowlbl .rdc"):
     x, y = dots(pg, sel); pg.mouse.move(x, y); pg.mouse.down(); m = pg.locator("#lbm [data-go=%s]" % to).bounding_box()
-    pg.mouse.move(m["x"] + 60, m["y"] + 30, steps=5); on = pg.evaluate("[...document.querySelectorAll('#lbm .on')].map(b=>b.dataset.go).join()"); pg.mouse.up(); pg.wait_for_timeout(300); return on
+    pg.mouse.move(m["x"] + 60, m["y"] + 24, steps=5); on = pg.evaluate("[...document.querySelectorAll('#lbm .on')].map(b=>b.dataset.go).join()"); pg.mouse.up(); pg.wait_for_timeout(300); return on
 with K.sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
     pg, errs = home(b); pg.evaluate("window.scrollTo(0,40)"); y0 = pg.evaluate("window.scrollY")
@@ -70,6 +70,19 @@ with K.sync_playwright() as p:
     rec("L14 live: the Radio button as today, one tap opens Radio, no dots, no Library", lab == "Radio" and pg.evaluate(OPEN + "('rdf')") and pg.locator("#lbm").count() == 0 and "lbf .lbs" not in pg.evaluate("document.head.innerHTML") and not errs, [lab, errs])
     tv = pg.locator("#rdf .rhtv").get_attribute("aria-label"); pg.locator("#rdf .rhtv").click(); pg.wait_for_timeout(300)
     rec("L20 live: Radio keeps its TV button, one tap goes back to Watching", tv == "Switch to TV" and not pg.evaluate(OPEN + "('rdf')"), tv); pg.close()
+    SRC = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "index.html")).read(); NEW = re.sub(r"var BUILT = '[^']+'", "var BUILT = '2099-01-01 00:00'", SRC, count=1)
+    TAB = "(()=>{var o=document.getElementById('lbf'),c=o&&!o.hidden&&o.querySelector('nav [aria-current]');return c?c.dataset.tab:null})()"
+    PILL = "(()=>{var b=document.getElementById('newver');if(!b)return null;var r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return [e===b,r.bottom<=document.querySelector('#lbf nav').getBoundingClientRect().top,b.textContent]})()"
+    pg, errs = home(b); slide(pg, "lib"); pg.locator("#lbf nav [data-tab=next]").click()
+    pg.route("**/index.html?nv=*", lambda r: r.fulfill(status=200, content_type="text/html", body=NEW)); pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(1500); t = pg.evaluate(PILL)
+    if os.environ.get("SHOT"): pg.screenshot(path=os.environ["SHOT"])
+    rec("L25 a newer build shows the New version pill on top of Library, above its tabs", t and t[0] and t[1] and "tap to reload" in t[2], t)
+    pg.unroute("**/index.html?nv=*"); pg.locator("#newver").click(); pg.wait_for_timeout(3500)
+    rec("L26 tapping it reloads and comes back to the same page of Library", pg.evaluate(TAB) == "next" and not pg.evaluate(OPEN + "('rdf')") and pg.evaluate("document.body.classList.contains('rflock')"), pg.evaluate(TAB))
+    slide(pg, "watch", "#lbf .lbx"); pg.reload(); pg.wait_for_timeout(3500)
+    rec("L27 back on Watching, a refresh stays on Watching, with no page errors", not pg.evaluate(OPEN + "('lbf')") and not pg.evaluate(OPEN + "('rdf')") and not errs, errs)
+    slide(pg, "lib"); slide(pg, "radio", "#lbf .lbx"); pg.wait_for_timeout(600); pg.reload(); pg.wait_for_timeout(3500)
+    rec("L28 from Library to Radio, a refresh stays on Radio", pg.evaluate(OPEN + "('rdf')") and not pg.evaluate(OPEN + "('lbf')")); pg.close()
     pg = b.new_page(viewport={"width": 390, "height": 844}); pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith("http://127.0.0.1:%d/" % K.P) else r.abort()); pg.add_init_script("localStorage.setItem('ff-profile','chrissi')"); pg.goto("http://127.0.0.1:%d/index.html?staging" % K.P); pg.wait_for_timeout(2500)
     rec("L15 Chrissi on staging: no dots, no Library", pg.locator(".rdc, .lbd").count() == 0 and pg.evaluate("window.FFProfile") == "chrissi"); pg.close(); b.close()
 print("%d/%d in %.0fs" % (sum(R), len(R), time.time() - T0)); sys.exit(0 if all(R) else 1)
