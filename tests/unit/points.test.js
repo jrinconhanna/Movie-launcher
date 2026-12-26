@@ -180,3 +180,8 @@ test('SB3 clocks and payments survive the merge between devices; a double start 
   L.spEnd(a, p, 'v', 3600, '2026-12-27'); assert.equal(L.ptMergeInto(b, a), false); assert.equal(L.spGet(b, p), '2026-12-27'); assert.equal(L.bnWk(b, new Date('2026-12-27T12:00:00')), 18);
   assert.equal(L.ptBal(a, true), 0); assert.equal(L.bnRound(a, p), 1);
 });
+test('LN1 a podcast bonus counts as 🔥 only, not as ⚡', () => {
+  const a = {}, W = new Date('2026-12-29T12:00:00'), p = 'radio/lenny', vs = [{ id: 'a', s: 82 * 60, d: false }, { id: 'b', s: 59 * 60, d: false }]; L.spSet(a, p, '2026-12-27');
+  assert.equal(L.pkPts(a, p, vs), 14); assert.equal(L.spEnd(a, p, 'a', 82 * 60, '2026-12-29').paid, 25); L.pkEnd(a, p, 'a', vs, false, '2026-12-29'); assert.equal(L.bnWk(a, W, 2), 25);
+  vs[0].d = true; assert.equal(L.spEnd(a, p, 'b', 59 * 60, '2026-12-29').paid, 18); L.pkEnd(a, p, 'b', vs, true, '2026-12-29'); assert.equal(L.bnWk(a, W, 2), 57); assert.equal(L.bnWk(a, W), 0);
+});
