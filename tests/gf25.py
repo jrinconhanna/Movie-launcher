@@ -10,6 +10,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = socketserver.TCPServer(("127.0.0.1", 0), Q); P = srv.server_address[1]; threading.Thread(target=srv.serve_forever, daemon=True).start()
 R = []; T0 = time.time()
 def rec(n, ok, d=""): R.append(bool(ok)); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
+SB = "var SB26 = true" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()  # 26 Dec: with the speed bonus the popup says "for all"; the clock here is long past, so only that line shows (sb26.py tests the rest)
 LIVE = "var GF25 = true" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
 G = [v for v in json.load(open(ROOT + "/library.json", encoding="utf-8"))["learn"] if v.get("trail") == ["TOC", "GSP Series"] and not v.get("old")]
 G.sort(key=lambda v: v["n"]); ids = [v["id"] for v in G]; N = len(G); TOTAL = 1278 * 60
@@ -31,7 +32,7 @@ with sync_playwright() as p:
     def start(q, done, prof="javier", top=True):
         pg = b.new_page(viewport={"width": 375, "height": 812}, device_scale_factor=2); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{P}/") else r.abort()); pg.route("https://jf.test/**", jf)
-        kv = {"ff-profile": prof, "proto2": json.dumps(L if top else ROW), "learndone": json.dumps(done), "jf_s": json.dumps({"srv": "https://jf.test", "token": "t", "uid": "u", "name": "javierrincon"}), "jf_dev": '"ml-test"'}
+        kv = {"ptlog": json.dumps({"sp:TOC/GSP Series": {"c": {"b": 20260101, "n": 1}}}), "ff-profile": prof, "proto2": json.dumps(L if top else ROW), "learndone": json.dumps(done), "jf_s": json.dumps({"srv": "https://jf.test", "token": "t", "uid": "u", "name": "javierrincon"}), "jf_dev": '"ml-test"'}
         pg.add_init_script("if(!sessionStorage.s){sessionStorage.s=1;var k=%s;for(var i in k)localStorage.setItem(i,k[i])}window.__go=function(u){window.__went=u}" % json.dumps(kv))
         pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3500)
         pg.evaluate("window.__pt.add('g', 7800)"); pg.wait_for_timeout(200); return pg, errs   # 130 min of Tech this week = 260 ⚡
@@ -51,7 +52,7 @@ with sync_playwright() as p:
                 rec(n + ": card height unchanged", abs(h0[0] - z["h"]) < .6, (h0, z["h"]))
                 rec(n + (": the row's bar keeps its length" if where == "row" else ": the bar is at most 10% shorter"), z["bar"] >= h0[1] * (.995 if where == "row" else .9), (h0[1], z["bar"]))
                 tap(pg, s); o = pg.evaluate(POP); pg.screenshot(path="/tmp/gf25_%s.png" % where)
-                rec(n + ": tap shows +128 above the gift, video not started", o and o["t"] == "+128 \u26a1" and o["b"] <= z["g"]["t"] and o["l"] > 0 and o["r"] < 375 and not pg.evaluate("!!document.querySelector('#plov')"), (o, z["g"]))
+                rec(n + ": tap shows +128 above the gift, video not started", o and o["t"] == "+128 \u26a1" + (" for all" if q or SB else "") and o["b"] <= z["g"]["t"] and o["l"] > 0 and o["r"] < 375 and not pg.evaluate("!!document.querySelector('#plov')"), (o, z["g"]))
                 go = pg.locator(".nowc .go36").first; go.click(); pg.wait_for_timeout(500)
                 rec(n + ": the next tap only closes it, even on Play", pg.evaluate(POP) is None and not pg.evaluate("!!document.querySelector('#plov')"))
                 go.click(); pg.wait_for_timeout(900); rec(n + ": then Play plays", pg.evaluate("!!document.querySelector('#plov')||!!window.__went"), pg.evaluate("window.__went||null"))  # in the row case the top card is a film the fake Jellyfin lacks, so Play goes to Infuse

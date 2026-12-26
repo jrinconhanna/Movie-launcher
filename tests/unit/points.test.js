@@ -161,3 +161,20 @@ test('U29 from 25 Dec Tech earns 2 ⚡, Playlists 1, Business docs half; before 
   const b = {}; assert.equal(L.ptMergeInto(b, BC(a)), false); assert.equal(L.ptBalWk(b, true, D), 105); const old = BC(a); delete old.x['2026-12-28'].pl; assert.equal(L.ptMergeInto(b, old), true); assert.equal(L.ptBalWk(b, true, D), 105);
   assert.deepEqual(L.ptWeek(a, D), { g: 60, gf: 30, f: 10 }); L.ptSetTier(false);
 });
+test('SB1 speed bonus: 30% of the minutes, 3 days per hour rounded up, from the day after the clock starts', () => {
+  assert.equal(L.spPts(139 * 60), 42); assert.equal(L.spDays(139 * 60), 7); assert.equal(L.spDays(3600), 3); assert.equal(L.spDays(20 * 60), 1); assert.equal(L.spDays(60), 1);
+  assert.equal(L.spDue('2026-12-26', 139 * 60), '2027-01-02'); assert.equal(L.spDue('2026-12-26', 139 * 60, '2026-12-27'), '2027-01-03'); assert.equal(L.spDue('2026-12-28', 3600, '2026-12-27'), '2026-12-31');
+});
+test('SB2 pays on the last day, not the day after, never on a replay or without a clock; the next clock starts; undo', () => {
+  const p = 'TOC/GSP Series', s = 139 * 60, W = (d) => new Date(d + 'T12:00:00'); let a = {};
+  assert.equal(L.spEnd(a, p, 'v1', s, true, '2026-12-26').paid, 0); assert.equal(L.spGet(a, p), '2026-12-26');
+  const u = L.spEnd(a, p, 'v2', s, true, '2027-01-02'); assert.equal(u.paid, 42); assert.equal(L.bnWk(a, W('2027-01-02'), 2), 42); assert.equal(L.spGet(a, p), '2027-01-02');
+  L.spUndo(a, u); assert.equal(L.bnWk(a, W('2027-01-02')), 0); assert.equal(L.spGet(a, p), '2026-12-26');
+  assert.equal(L.spEnd(a, p, 'v2', s, true, '2027-01-02').paid, 42); assert.equal(L.bnWk(a, W('2027-01-02')), 42);
+  assert.equal(L.spEnd(a, p, 'v2', s, false, '2027-01-03').paid, 0); assert.equal(L.spEnd(a, p, 'v3', s, true, '2027-01-11').paid, 0);
+});
+test('SB3 clocks and payments survive the merge between devices; a double start keeps the earlier day', () => {
+  const p = 'TOC/X', a = {}, b = {}; L.spSet(a, p, '2026-12-27'); L.spSet(b, p, '2026-12-26'); L.ptMergeInto(a, b); assert.equal(L.spGet(a, p), '2026-12-26');
+  L.spEnd(a, p, 'v', 3600, true, '2026-12-27'); assert.equal(L.ptMergeInto(b, a), false); assert.equal(L.spGet(b, p), '2026-12-27'); assert.equal(L.bnWk(b, new Date('2026-12-27T12:00:00')), 18);
+  assert.equal(L.ptBal(a, true), 0); assert.equal(L.bnRound(a, p), 1);
+});

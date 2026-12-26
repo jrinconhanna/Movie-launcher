@@ -26,7 +26,7 @@ with sync_playwright() as p:
     def start(q, done, pin=None):
         pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{P}/") else r.abort()); pg.route("https://jf.test/**", jf)
-        kv = {"ff-profile": "javier", "proto2": json.dumps(dict(L, pin={"f:TOC/GSP Series": pin}) if pin else L), "learndone": json.dumps(done), "jf_s": json.dumps({"srv": "https://jf.test", "token": "t", "uid": "u", "name": "javierrincon"}), "jf_dev": '"ml-test"'}
+        kv = {"ptlog": json.dumps({"sp:TOC/GSP Series": {"c": {"b": 20260101, "n": 1}}}), "ff-profile": "javier", "proto2": json.dumps(dict(L, pin={"f:TOC/GSP Series": pin}) if pin else L), "learndone": json.dumps(done), "jf_s": json.dumps({"srv": "https://jf.test", "token": "t", "uid": "u", "name": "javierrincon"}), "jf_dev": '"ml-test"'}
         pg.add_init_script("if(!sessionStorage.s){sessionStorage.s=1;var k=%s;for(var i in k)localStorage.setItem(i,k[i])}window.__go=function(u){window.__went=u}" % json.dumps(kv))
         pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3500)
         pg.evaluate("window.__pt.add('g', 7800)"); pg.wait_for_timeout(200); return pg, errs   # 130 min of Tech this week = 260 ⚡
