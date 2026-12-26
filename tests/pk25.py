@@ -65,12 +65,12 @@ with sync_playwright() as p:
     c, pg, errs = start("?staging", now=None); rec("nothing picked: as today, 2/20", "2/%d" % N in txt(pg) and T[2] in txt(pg) and gift(pg) == 25, txt(pg)); c.close()
     c, pg, errs = start("?staging"); xy = pg.evaluate("d=>{const v=[...document.querySelectorAll('.p2r')].find(x=>x.dataset.id===d).querySelector('.p2v'),r=v.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}", DOC[0]); pg.mouse.click(*xy); pg.wait_for_timeout(900); pg.evaluate("()=>{const x=document.querySelector('#plov .plx');if(x)x.click()}"); pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(700)
     r = pg.evaluate("s=>{const w=[...document.querySelectorAll(s)].find(x=>x.getBoundingClientRect().width);return w?w.innerText:null}", ROW); g = pg.evaluate("s=>{const w=[...document.querySelectorAll(s)].find(x=>x.getBoundingClientRect().width),g=w&&w.querySelector('.gf25');return g?+g.dataset.b:null}", ROW); pg.screenshot(path="/tmp/pk3.png"); rec("the row below the top card shows my picks too: 0/3, +4", r and "0/3" in r and T[7] in r and g == 4, (r, g)); c.close()
-    for pth, kind, want in (("Lean/Lean Videos", "Tech", (12, 12)), ("Playlists/Coaching", "Playlists", (2, 0))):
+    for pth, kind, gf, want in (("Lean/Lean Videos", "Tech", 12, (48, 48)), ("Playlists/Coaching", "Playlists", 2, (2, 0))):  # 27 Dec: SB26 is live, so Tech on time also pays 30% of the 120 min (36)
         F = "f:" + pth; CARD = ".nowc[data-id='%s']" % F; k = [v["id"] for v in A["learn"] if v.get("trail") == pth.split("/") and not v.get("old")][:3]; ls = {x: [] for x in ("Tech", "Playlists", "Docu-series", "Series", "Movies", "Other")}; ls[kind] = [F]
         c, pg, errs = start("?staging", done=(), lists=ls, pl={pth: {"now": k, "back": [], "at": 100}}); g = pg.evaluate("s=>+document.querySelector(s+' .gf25').dataset.b", CARD)
         for _ in range(3):
             pg.evaluate("s=>document.querySelector(s+' .go36').click()", CARD); pg.wait_for_timeout(600); pg.evaluate("document.querySelector('#plov video').dispatchEvent(new Event('ended'))"); pg.wait_for_timeout(600)
-        rec("%s, 3 × 40 min: +%d ⚡, +%d 🔥 on Radio" % ((pth,) + want), g == want[0] and (bal(pg), fire(pg)) == want and not errs, (g, bal(pg), fire(pg), errs)); c.close()
+        rec("%s, 3 × 40 min: +%d ⚡, +%d 🔥 on Radio" % ((pth,) + want), g == gf and (bal(pg), fire(pg)) == want and not errs, (g, bal(pg), fire(pg), errs)); c.close()
     CARD = ".nowc[data-id='%s']" % FID
     c, pg, errs = start("?staging", w=1200, h=800); x = pg.locator(CARD).count() and txt(pg) or pg.evaluate("s=>document.querySelector(s)?.innerText", ROW); rec("Mac: the same picks, 0/3", "0/3" in x and T[7] in x and not errs, (x, errs)); pg.screenshot(path="/tmp/pk4.png"); c.close(); b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0)); sys.exit(0 if all(R) else 1)
