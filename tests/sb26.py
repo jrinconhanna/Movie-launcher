@@ -59,6 +59,9 @@ with sync_playwright() as p:
         pg, errs = start(q, [], day=str(T)); g = pg.evaluate(GIFT); rec(nm + ": new playlist: in 9 days, no clock yet", g and g[0] == "+49 \u26a1 in 9 days\n+128 \u26a1 for all" and CK(pg) is None, (g, CK(pg)))
         play(pg, False); g = pg.evaluate(GIFT); rec(nm + ": the first play starts the clock", CK(pg) == 20261229 and g and g[0].startswith("+49 \u26a1 by 7 Jan"), (g, CK(pg)))
         ok = play(pg); g = pg.evaluate("()=>{const x=document.querySelector('#endpop .epft button:last-child');return 1}"); rec(nm + ": video 1 of 8 on time pays +49 alone", ok and bal(pg) == 309, bal(pg)); rec(nm + ": new playlist: no page errors", not errs, errs); pg.close()
+        LP = {"lists": L["lists"], "pin": {"f:TOC/GSP Series": ids[-1]}}
+        pg, errs = start(q, ids, log=clock(20261101), lists=LP, day=str(T)); ok = play(pg); rec(nm + ": a finished playlist played again: the replay pays +42", ok and bal(pg) == 302, bal(pg))
+        pg.evaluate("(i)=>{var s=JSON.parse(localStorage.proto2);s.pin={'f:TOC/GSP Series':i};localStorage.proto2=JSON.stringify(s)}", ids[-1]); pg.reload(); pg.wait_for_timeout(2500); ok = play(pg); rec(nm + ": and once more, the same day", ok and bal(pg) == 344, bal(pg)); rec(nm + ": replay: no page errors", not errs, errs); pg.close()
         SJ = {"lists": dict(L["lists"], Tech=[], Playlists=["f:Steve Jobs/1996-1999 (Apple Comeback)"])}
         pg, errs = start(q, [], lists=SJ, day=str(T)); rec(nm + ": Steve Jobs has no clock", "sp:" not in pg.evaluate("localStorage.ptlog")); rec(nm + ": Steve Jobs: no page errors", not errs, errs); pg.close()
     b.close()
