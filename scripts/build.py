@@ -320,6 +320,53 @@ def trakt_get(path, client_id):
         time.sleep(0.3)
 
 
+def merge_watched(store, films, eps):
+    """Add Trakt's newest plays to the saved list. A play this build added before, that is gone from the newest plays
+    although it is recent enough to be there, was undone in Trakt: take it off again. Returns (new, taken off)."""
+    added, new, off = store.setdefault("added", {}), 0, 0
+    for kind, plays in (("m", films), ("e", eps)):
+        now, oldest = {}, None
+        for h in plays:
+            at = h.get("watched_at") or ""
+            tid = (h.get("movie" if kind == "m" else "show") or {}).get("ids", {}).get("tmdb")
+            ep = h.get("episode") or {}
+            oldest = min(oldest or at, at)
+            if not tid or (kind == "e" and (ep.get("season") is None or ep.get("number") is None)):
+                continue
+            k = f"m:{tid}" if kind == "m" else f"e:{tid}:{ep['season']}:{ep['number']}"
+            now[k] = max(now.get(k, ""), at)
+        for k, at in now.items():
+            if _watched(store, k):
+                if k in added:
+                    added[k] = at
+            else:
+                _watched(store, k, True); added[k] = at; new += 1
+        for k in [x for x in added if x[0] == kind and x not in now]:
+            if oldest and added[k] > oldest:
+                _watched(store, k, False); off += 1
+            del added[k]  # older than the newest plays: it stays for good
+    return new, off
+
+
+def _watched(store, k, put=None):
+    p = k.split(":")
+    if p[0] == "m":
+        l, v = store["movies"], int(p[1])
+    else:
+        l, v = store["shows"].setdefault(p[1], {}).setdefault(p[2], []), int(p[3])
+    if put is None:
+        r = v in l
+    elif put:
+        l.append(v); l.sort(); r = True
+    else:
+        l.remove(v); r = False
+    if p[0] == "e" and not l:
+        del store["shows"][p[1]][p[2]]
+        if not store["shows"][p[1]]:
+            del store["shows"][p[1]]
+    return r
+
+
 def main():
     token, client = os.environ.get("TMDB_TOKEN"), os.environ.get("TRAKT_CLIENT_ID")
     if not token:
@@ -373,34 +420,21 @@ def main():
     save("matches.json", cache)
     print(f"{len(items)} titles, {looked_up} looked up on TMDB")
 
-    watched_movies, watched_eps, watched_shows = set(), {}, set()
+    # 26 Dec (Movies Bugs 19): since 10 Dec Trakt gives a build that isn't signed in only the newest 25 plays, so the full list is kept here and new plays are added to it
+    store = load("watched.json", {"movies": [], "shows": {}, "added": {}})
     if client:
         try:
-            for m in trakt_get(f"/users/{TRAKT_USER}/watched/movies", client):
-                tid = (m.get("movie") or {}).get("ids", {}).get("tmdb")
-                if tid:
-                    watched_movies.add(tid)
-            for s in trakt_get(f"/users/{TRAKT_USER}/watched/shows", client):
-                tid = (s.get("show") or {}).get("ids", {}).get("tmdb")
-                if not tid:
-                    continue
-                watched_shows.add(tid)
-                watched_eps[tid] = {(se["number"], ep["number"])
-                                    for se in s.get("seasons", []) for ep in se.get("episodes", [])}
-            for h in trakt_get(f"/users/{TRAKT_USER}/history/movies", client):
-                tid = (h.get("movie") or {}).get("ids", {}).get("tmdb")
-                if tid:
-                    watched_movies.add(tid)
-            for h in trakt_get(f"/users/{TRAKT_USER}/history/episodes", client):
-                tid = (h.get("show") or {}).get("ids", {}).get("tmdb")
-                ep = h.get("episode") or {}
-                if tid and ep.get("season") is not None:
-                    watched_shows.add(tid)
-                    watched_eps.setdefault(tid, set()).add((ep["season"], ep["number"]))
-            print(f"Trakt: {len(watched_movies)} films, {len(watched_shows)} shows, "
-                  f"{sum(len(v) for v in watched_eps.values())} episodes watched")
-        except Exception as e:  # keep building without watched status
-            print("Trakt failed:", e)
+            films = trakt_get(f"/users/{TRAKT_USER}/history/movies", client)
+            eps_ = trakt_get(f"/users/{TRAKT_USER}/history/episodes", client)
+            n = merge_watched(store, films, eps_)
+            save("watched.json", store)
+            print(f"Trakt: {n[0]} new, {n[1]} taken off")
+        except Exception as e:  # keep building with the list we have
+            print("Trakt failed, using the saved list:", e)
+    watched_movies = set(store["movies"])
+    watched_eps = {int(t): {(int(sn), e) for sn, es in v.items() for e in es} for t, v in store["shows"].items()}
+    watched_shows = set(watched_eps)
+    print(f"Watched: {len(watched_movies)} films, {len(watched_shows)} shows, {sum(len(v) for v in watched_eps.values())} episodes")
 
     epc = load("epcounts.json", {})
     def ep_total(tid):
