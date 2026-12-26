@@ -34,6 +34,7 @@ with sync_playwright() as p:
         pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(f"http://127.0.0.1:{P}/") else r.abort()); pg.route("https://jf.test/**", jf)
         kv = {"ptlog": json.dumps({"sp:TOC/GSP Series": {"c": {"b": 20260101, "n": 1}}}), "ff-profile": prof, "proto2": json.dumps(L if top else ROW), "learndone": json.dumps(done), "jf_s": json.dumps({"srv": "https://jf.test", "token": "t", "uid": "u", "name": "javierrincon"}), "jf_dev": '"ml-test"'}
         pg.add_init_script("if(!sessionStorage.s){sessionStorage.s=1;var k=%s;for(var i in k)localStorage.setItem(i,k[i])}window.__go=function(u){window.__went=u}" % json.dumps(kv))
+        pg.clock.set_fixed_time("2027-03-02T12:00:00")  # long after the seeded speed-bonus clock
         pg.goto(f"http://127.0.0.1:{P}/index.html{q}"); pg.wait_for_timeout(3500)
         pg.evaluate("window.__pt.add('g', 7800)"); pg.wait_for_timeout(200); return pg, errs   # 130 min of Tech this week = 260 ⚡
     def tap(pg, s): pg.evaluate("(s)=>[...document.querySelectorAll(s+' .gf25')].find(x=>x.getBoundingClientRect().width).click()", s); pg.wait_for_timeout(200)
