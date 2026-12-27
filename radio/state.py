@@ -7,6 +7,7 @@
 #         "lock": {"on": true/false, "at": ms}   (26 Dec: fun is locked at 🔥 −40 until 0; newest change wins; missing until the first lock)
 #         "star": {episode id: {"on": true/false, "at": ms}}   (21 Dec: my favourite episodes; newest save per episode wins)
 #         "books": {book id: {"done": chapters, "got": points, "from": "YYYY-MM-DD", "at": ms}}   (27 Dec: Library; newest save per book wins; missing until the first tick)
+#         "move": {id: {"k": "m"/"r", "n": points, "day": "YYYY-MM-DD", "at": ms}}   (27 Dec: reading points moved to movies or Radio; one per run of taps, n = 0 after Undo; newest save per id wins; missing until the first)
 # pts: each device only ever adds to its own counts, so merging takes the bigger number per device and day.
 # Two devices can save in any order: for each episode the newest save (largest "at") wins; for the lists, the newest change wins.
 import threading, json, os, re
@@ -48,6 +49,9 @@ def clean(s):
     for k, v in list((s.get("books") if isinstance(s.get("books"), dict) else {}).items())[:200]:
         if re.match(r"^[a-z0-9-]{1,60}$", str(k)) and isinstance(v, dict) and all(isinstance(v.get(x), int) and not isinstance(v.get(x), bool) and v[x] >= 0 for x in ("done", "got", "at")) and v["done"] <= 500 and v["got"] <= 100000 and re.match(r"^\d{4}-\d{2}-\d{2}$", str(v.get("from"))):
             out.setdefault("books", {})[str(k)] = {"done": v["done"], "got": v["got"], "from": v["from"], "at": v["at"]}
+    for k, v in list((s.get("move") if isinstance(s.get("move"), dict) else {}).items())[-3000:]:
+        if re.match(r"^[A-Za-z0-9_-]{1,80}$", str(k)) and isinstance(v, dict) and v.get("k") in ("m", "r") and all(isinstance(v.get(x), int) and not isinstance(v.get(x), bool) and v[x] >= 0 for x in ("n", "at")) and v["n"] <= 100000 and re.match(r"^\d{4}-\d{2}-\d{2}$", str(v.get("day"))):
+            out.setdefault("move", {})[str(k)] = {"k": v["k"], "n": v["n"], "day": v["day"], "at": v["at"]}
     sl = s.get("sl")
     if isinstance(sl, dict):
         for sid, l in list(sl.items())[:30]:
@@ -76,9 +80,10 @@ def merge(a, b):
     ks = [x["lock"] for x in (a, b) if "lock" in x]
     if ks:
         out["lock"] = max(ks, key=lambda x: x["at"])
-    A, B = a.get("books", {}), b.get("books", {})
-    if A or B:
-        out["books"] = {k: max((x[k] for x in (A, B) if k in x), key=lambda x: x["at"]) for k in set(A) | set(B)}
+    for part in ("books", "move"):
+        A, B = a.get(part, {}), b.get(part, {})
+        if A or B:
+            out[part] = {k: max((x[k] for x in (A, B) if k in x), key=lambda x: x["at"]) for k in list(A) + [k for k in B if k not in A]}
     for sid in set(a["sl"]) | set(b["sl"]):
         x, y = a["sl"].get(sid), b["sl"].get(sid)
         out["sl"][sid] = x if y is None or (x is not None and x["at"] >= y["at"]) else y

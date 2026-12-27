@@ -117,5 +117,11 @@ ok("BK1 newest save per book wins, both ways", state.merge({"books": _k(10, 9)},
 _d4 = tempfile.mkdtemp(); state.save(_d4, "uid-book", {"books": _k(10, 5)}); state.save(_d4, "uid-book", {"p": {"a": {"t": 9, "at": 6}}})
 ok("BK2 a save without books (old copy of the app) keeps them", state.load(_d4, "uid-book").get("books") == _k(10, 5))
 ok("BK3 odd books are dropped, none stays none", "books" not in state.clean({"books": {"A b": _k(1, 1)["rules-of-flow"], "x": {"done": True, "got": 1, "from": "2026-12-27", "at": 1}, "y": {"done": 1, "got": 1, "from": "soon", "at": 1}, "z": 3}}) and "books" not in state.clean({"books": []}) and "books" not in state.clean({}))
+# 27 Dec: reading points moved to movies or Radio
+_v = lambda n, at, k="r": {"d1-1": {"k": k, "n": n, "day": "2026-12-30", "at": at}}
+ok("MV1 newest save per run wins, both ways, different runs both stay", state.merge({"move": _v(25, 5)}, {"move": _v(0, 6)})["move"] == _v(0, 6) and state.merge({"move": _v(0, 6)}, {"move": _v(25, 5)})["move"] == _v(0, 6) and len(state.merge({"move": _v(5, 1)}, {"move": {"d2-1": _v(5, 1)["d1-1"]}})["move"]) == 2)
+_d5 = tempfile.mkdtemp(); state.save(_d5, "uid-move", {"move": _v(25, 5), "books": _k(10, 5)}); state.save(_d5, "uid-move", {"p": {"a": {"t": 9, "at": 6}}})
+ok("MV2 a save without moves (old copy of the app) keeps them, and the books", state.load(_d5, "uid-move").get("move") == _v(25, 5) and state.load(_d5, "uid-move").get("books") == _k(10, 5))
+ok("MV3 odd moves are dropped, none stays none", "move" not in state.clean({"move": {"a b": _v(1, 1)["d1-1"], "x": dict(_v(1, 1)["d1-1"], k="z"), "y": dict(_v(1, 1)["d1-1"], n=-5), "w": dict(_v(1, 1)["d1-1"], day="soon")}}) and "move" not in state.clean({}))
 print("%d of %d passed" % (sum(R), len(R))); sys.exit(0 if all(R) else 1)
 
