@@ -48,14 +48,14 @@ with sync_playwright() as p:
         pg.close()
         pg, e3 = watch(q, ids[:2], {2}); a = [x for x in pg.evaluate(WJ) if x["id"].startswith("f:")]; x = a[0]; pg.screenshot(path="/tmp/sg27_w%s.png" % ("" if q else "_live"))
         if on: rec(nm + "Watching: GSP 2/8, third video started: third slot in squares, 2 full, nothing behind", x["red"] and x["g"] and abs(x["g"]["l"] - 2 / 8) < .01 and abs(x["g"]["w"] - 1 / 8) < .012 and x["g"]["h"] == x["h"] and len(x["g"]["S"]) == 8 and x["g"]["d"] == 2 and x["g"]["mask"] == "none" and x["g"]["b0"] == "rgba(0, 0, 0, 0)" and abs(x["g"]["end"]) < .6 and "242, 241, 238" in x["g"]["bg"], a)
-        if on:
+        if on and q:  # the test hook (__ffT) is staging only
             many = pg.evaluate("""()=>{const c=document.querySelector('.nowc[data-id^="f:"]'),b=c.querySelector('.pgr .pg'),n=b.parentNode.querySelector('.cnt');n.textContent='12/28';b.parentNode.style.width='220px';sgMarkT(c);const w=[...b.querySelectorAll('.sgl>s')].map(e=>e.getBoundingClientRect());return {n:w.length,c:w[12].width,o:w[0].width,end:w[27].right-b.getBoundingClientRect().right}}""".replace("sgMarkT(c)", "window.__ffT.sg(c)"))
             rec(nm + "Watching, 28 small slots: the started one keeps 10px, all fit", many["n"] == 28 and abs(many["c"] - 10) < .1 and 1 < many["o"] < 6 and abs(many["end"]) < .6, many)
-        else: rec(nm + "Watching unchanged", x["red"] and not x["g"], a)
+        elif not on: rec(nm + "Watching unchanged", x["red"] and not x["g"], a)
         pg.close(); pg, e4 = watch(q, ids[:2], set()); a = pg.evaluate(WJ); rec(nm + "Watching: not started, none", a and not any(x["g"] for x in a), a); pg.close()
         pg, e5 = K.go(b, q, seed=SEED); pg.evaluate("document.getElementById('rdf').hidden=true"); x = pg.locator(".nowlbl .rdc").bounding_box(); pg.mouse.click(x["x"] + x["width"] / 2, x["y"] + x["height"] / 2); pg.locator("#lbm [data-go=lib]").click(); pg.wait_for_timeout(500)
-        l = pg.evaluate("(()=>{const L=[...document.querySelectorAll('#lbf .lbbar i')],w=L.map(e=>e.getBoundingClientRect().width);const a=document.querySelector('#lbf .lbbar i.a');return {n:L.length,w0:w[0],w1:w[1],bg:getComputedStyle(a).backgroundImage,af:getComputedStyle(a,'::after').backgroundImage,sw:document.documentElement.scrollWidth}})()"); pg.screenshot(path="/tmp/sg27_b%s.png" % ("" if q else "_live"))
-        if on: rec(nm + "Library: 27 chapters, the first is squares in 10px, the rest about 5", l["n"] == 27 and abs(l["w0"] - 10) < .1 and 4.5 < l["w1"] < 6.2 and l["bg"] == "none" and "50%" in l["af"] and l["sw"] <= 390, l)
+        l = pg.evaluate("(()=>{const L=[...document.querySelectorAll('#lbf .lbbar i')],w=L.map(e=>e.getBoundingClientRect().width);const a=document.querySelector('#lbf .lbbar i.a');return {n:L.length,w0:w[5],w1:w[7],bg:getComputedStyle(a).backgroundImage,af:getComputedStyle(a,'::after').backgroundImage,sw:document.documentElement.scrollWidth}})()"); pg.screenshot(path="/tmp/sg27_b%s.png" % ("" if q else "_live"))
+        if on: rec(nm + "Library: 27 chapters, the sixth is squares in 10px, the rest about 5", l["n"] == 27 and abs(l["w0"] - 10) < .1 and 4.5 < l["w1"] < 6.2 and l["bg"] == "none" and "50%" in l["af"] and l["sw"] <= 390, l)
         else: rec(nm + "Library unchanged", abs(l["w0"] - l["w1"]) < .1 and "repeating" in l["bg"], l)
         pg.close(); errs += e5
         rec(nm + "no page errors", not (errs + e3 + e4), errs + e3 + e4)
