@@ -26,9 +26,10 @@ with K.sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
     def go(q, log, sd, top="lenny"): return K.go(B(b, log), q, seed=copy.deepcopy(sd), top=top, line0=True)
     for q, on in (("?staging", True), ("", LIVE)):
-        nm = q or "live"; pg, errs = go(q, {}, seed()); g = pg.evaluate(GIFT)
+        nm = q or "live"; hf = bool(q) or "var RD27 = true" in open(os.path.join(K.ROOT, "index.html"), encoding="utf-8").read(); by, dd = ("16", "4") if hf else ("17", "5")  # RD27 (27 Dec): up to half a day rounds down
+        pg, errs = go(q, {}, seed()); g = pg.evaluate(GIFT)
         if not on: rec(nm + ": no gift on Lenny yet, no clock", g is None and pg.evaluate(CK) is None, g); rec(nm + ": no page errors", not errs, errs); pg.close(); continue
-        rec(nm + ": Lenny 0/2: +25 by 17 Jan, +14 for all; the clock started", g and g["t"] == "+25 \U0001F525 by 17 Jan\n+14 \U0001F525 for all" and pg.evaluate(CK) == 20270112, (g, pg.evaluate(CK)))
+        rec(nm + ": Lenny 0/2: +25 on its date (1h 22m, 4.1 days), +14 for all; the clock started", g and g["t"] == "+25 \U0001F525 by %s Jan\n+14 \U0001F525 for all" % by and pg.evaluate(CK) == 20270112, (g, pg.evaluate(CK)))
         rec(nm + ": popup on the screen, above the gift, on top; the tap plays and opens nothing", g and g["on"] and g["up"] and g["top"] and g["home"] and not g["play"] and g["n"] == 1, g)
         pg.evaluate("document.querySelector('#rdf .gf25').click()"); pg.screenshot(path="/tmp/ln26_top.png"); pg.evaluate("document.querySelector('#rdf .gf25').click()")
         f0 = int(pg.evaluate(FIRE)); y0 = pg.evaluate("window.__pt.bal()"); finish(pg); f1 = int(pg.evaluate(FIRE)); g = pg.evaluate(GIFT)
@@ -38,8 +39,8 @@ with K.sync_playwright() as p:
         pg.reload(); pg.wait_for_timeout(2500); rec(nm + ": still there after a reload", int(pg.evaluate(FIRE)) == f2, pg.evaluate(FIRE)); finish(pg); f3 = int(pg.evaluate(FIRE)); rec(nm + ": a replay on time pays its speed bonus again", f3 - f2 in (18, 25), (f2, f3))
         rec(nm + ": no page errors", not errs, errs); pg.close()
         pg, errs = go(q, clock(20270101), seed()); g = pg.evaluate(GIFT); f0 = int(pg.evaluate(FIRE)); finish(pg); rec(nm + ": late: only for all, no speed bonus", g and g["t"] == "+14 \U0001F525 for all" and int(pg.evaluate(FIRE)) == f0, (g, f0, pg.evaluate(FIRE))); pg.close()
-        pg, errs = go(q, {}, seed(), top="rogan"); g = pg.evaluate(GIFT); rec(nm + ": as a row under Rogan: same gift", g and g["t"].startswith("+25 \U0001F525 by 17 Jan") and g["on"] and g["home"] and g["n"] == 1, g)
+        pg, errs = go(q, {}, seed(), top="rogan"); g = pg.evaluate(GIFT); rec(nm + ": as a row under Rogan: same gift", g and g["t"].startswith("+25 \U0001F525 by %s Jan" % by) and g["on"] and g["home"] and g["n"] == 1, g)
         pg.evaluate("[...document.querySelectorAll('#rdf .gf25')].find(x=>x.getBoundingClientRect().width).click()"); pg.screenshot(path="/tmp/ln26_row.png"); pg.close()
-        pg, errs = go(q, {}, seed(pos=False)); g = pg.evaluate(GIFT); rec(nm + ": never listened to Lenny: in 5 days", g and g["t"].startswith("+25 \U0001F525 in 5 days") and pg.evaluate(CK) is None, g); pg.close()
+        pg, errs = go(q, {}, seed(pos=False)); g = pg.evaluate(GIFT); rec(nm + ": never listened to Lenny: the days, no date", g and g["t"].startswith("+25 \U0001F525 in %s days" % dd) and pg.evaluate(CK) is None, g); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0)); sys.exit(0 if all(R) else 1)

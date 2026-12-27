@@ -43,7 +43,7 @@ with sync_playwright() as p:
     def f(d): return "%d %s" % (d.day, d.strftime("%b"))
     T = D.date(2027, 1, 12)  # a Tuesday; the page's clock is set to it
     for q, on in (("?staging", True), ("", LIVE)):
-        nm = q or "live"
+        nm = q or "live"; hf = bool(q) or "var RD27 = true" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read(); by, dd = ("20", "8") if hf else ("21", "9")  # RD27 (27 Dec): up to half a day rounds down
         pg, errs = start(q, ids[:-1], day=str(T)); g = pg.evaluate(GIFT)
         if not on:
             rec(nm + ": the gift is unchanged", g and g[0] == "+128 \u26a1", g); ok = play(pg); rec(nm + ": only the finish bonus pays", ok and bal(pg) == 388 and CK(pg) is None, bal(pg)); rec(nm + ": no page errors", not errs, errs); pg.close(); continue
@@ -56,8 +56,8 @@ with sync_playwright() as p:
         ok = play(pg); pg.reload(); pg.wait_for_timeout(3000); rec(nm + ": finished again: once, and still there after a reload", ok and bal(pg) == 430, bal(pg)); rec(nm + ": no page errors", not errs, errs); pg.close()
         pg, errs = start(q, ids[:-1], log=clock(20270105), day=str(T)); g = pg.evaluate(GIFT); rec(nm + ": on the last day it still says by today", g and g[0].startswith("+42 \u26a1 by 12 Jan"), g); ok = play(pg); rec(nm + ": and still pays", ok and bal(pg) == 430, bal(pg)); pg.close()
         pg, errs = start(q, ids[:-1], log=clock(20270104), day=str(T)); g = pg.evaluate(GIFT); rec(nm + ": date passed: only +128 for all", g and g[0] == "+128 \u26a1 for all", g); ok = play(pg); rec(nm + ": late pays only the finish bonus", ok and bal(pg) == 388, bal(pg)); pg.close()
-        pg, errs = start(q, [], day=str(T)); g = pg.evaluate(GIFT); rec(nm + ": new playlist: in 9 days, no clock yet", g and g[0] == "+49 \u26a1 in 9 days\n+128 \u26a1 for all" and CK(pg) is None, (g, CK(pg)))
-        play(pg, False); g = pg.evaluate(GIFT); rec(nm + ": the first play starts the clock", CK(pg) == 20270112 and g and g[0].startswith("+49 \u26a1 by 21 Jan"), (g, CK(pg)))
+        pg, errs = start(q, [], day=str(T)); g = pg.evaluate(GIFT); rec(nm + ": new playlist: the days, no clock yet", g and g[0] == "+49 \u26a1 in %s days\n+128 \u26a1 for all" % dd and CK(pg) is None, (g, CK(pg)))
+        play(pg, False); g = pg.evaluate(GIFT); rec(nm + ": the first play starts the clock", CK(pg) == 20270112 and g and g[0].startswith("+49 \u26a1 by %s Jan" % by), (g, CK(pg)))
         ok = play(pg); g = pg.evaluate("()=>{const x=document.querySelector('#endpop .epft button:last-child');return 1}"); rec(nm + ": video 1 of 8 on time pays +49 alone", ok and bal(pg) == 309, bal(pg)); rec(nm + ": new playlist: no page errors", not errs, errs); pg.close()
         LP = {"lists": L["lists"], "pin": {"f:TOC/GSP Series": ids[-1]}}
         pg, errs = start(q, ids, log=clock(20261101), lists=LP, day=str(T)); ok = play(pg); rec(nm + ": a finished playlist played again: the replay pays +42", ok and bal(pg) == 302, bal(pg))

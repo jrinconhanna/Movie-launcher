@@ -527,7 +527,7 @@ html.rt17 .rhslot .rhsp{width:26px!important;flex:0 0 26px!important} /* 18 Dec 
 <footer id="foot"></footer>
 <div class="toast" id="toast" hidden></div>
 
-<script src="logic.js?v=20261227c"></script><!-- bump ?v= when logic.js changes, so phones skip the cached copy -->
+<script src="logic.js?v=20261227d"></script><!-- bump ?v= when logic.js changes, so phones skip the cached copy -->
 <script>
 /* V4.2 piece 1 (staging 4 Dec): who's watching. Every read and write of this device's storage goes to the picked person's space (FFLogic.profKey):
    Javier keeps today's space, Chrissi gets "chrissi:" keys, so her data can never land in his. First open on ?staging shows the picker; the device remembers it. */
@@ -624,6 +624,7 @@ html.rt17 .rhslot .rhsp{width:26px!important;flex:0 0 26px!important} /* 18 Dec 
     if (!st) { n = FL.spDays(s); return t + 'in ' + n + (n === 1 ? ' day' : ' days'); }
     due = FL.spDue(st, s, from); return ptDay() > due ? '' : t + 'by ' + (+due.slice(8)) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+due.slice(5, 7) - 1]; }
   var LN26 = true; /* live 27 Dec on Javier's go 00:03 */ /* staging 27 Dec (Javier's go 26 Dec 23:52): Lenny on Radio gets the bonus of Tech videos, in 🔥: 30% of an episode's minutes when it's finished on time (3 days per hour from when the one before ended), 10% of all when every episode in Now is played. The gift after the 0/2 shows both. Kept in the points log under 'radio/lenny'. Flip LN26 to true and set LN_FROM to that day on Javier's go */
+  var RD27 = false; /* staging 27 Dec (Javier's go 15:27): the speed bonus's days round down up to half a day. Flip RD27 to true on Javier's go */ FL.spHalf(STAGE || RD27);
   var LN_FROM = '2026-12-27', LNP = 'radio/lenny';
   function lnOn() { return (STAGE || LN26) && bnOn(); }
   function lnVs() { var by = {}; ((rdShows.lenny && rdShows.lenny.episodes) || []).forEach(function (e) { by[e.id] = e; }); return rfLists('lenny').now.filter(function (id) { return by[id]; }).map(function (id) { var q = rdSt.played[id]; return { id: id, s: by[id].len || 0, d: !!(q && q.on) }; }); }
