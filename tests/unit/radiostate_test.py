@@ -111,5 +111,11 @@ ok("LK1 merge keeps the newest lock", state.merge({"lock": {"on": True, "at": 5}
 _d3 = tempfile.mkdtemp(); state.save(_d3, "uid-lock", {"lock": {"on": True, "at": 5}}); state.save(_d3, "uid-lock", {"p": {"a": {"t": 9, "at": 6}}})
 ok("LK2 a save without a lock (old copy of the app) keeps it", state.load(_d3, "uid-lock").get("lock") == {"on": True, "at": 5})
 ok("LK3 odd locks are dropped, no lock stays no lock", "lock" not in state.clean({"lock": {"on": 1, "at": 5}}) and "lock" not in state.clean({}))
+# 27 Dec: Library's books, newest save per book wins
+_k = lambda d, at: {"rules-of-flow": {"done": d, "got": 45, "from": "2026-12-27", "at": at}}
+ok("BK1 newest save per book wins, both ways", state.merge({"books": _k(10, 9)}, {"books": _k(5, 5)})["books"] == _k(10, 9) and state.merge({"books": _k(10, 5)}, {"books": _k(5, 9)})["books"] == _k(5, 9))
+_d4 = tempfile.mkdtemp(); state.save(_d4, "uid-book", {"books": _k(10, 5)}); state.save(_d4, "uid-book", {"p": {"a": {"t": 9, "at": 6}}})
+ok("BK2 a save without books (old copy of the app) keeps them", state.load(_d4, "uid-book").get("books") == _k(10, 5))
+ok("BK3 odd books are dropped, none stays none", "books" not in state.clean({"books": {"A b": _k(1, 1)["rules-of-flow"], "x": {"done": True, "got": 1, "from": "2026-12-27", "at": 1}, "y": {"done": 1, "got": 1, "from": "soon", "at": 1}, "z": 3}}) and "books" not in state.clean({"books": []}) and "books" not in state.clean({}))
 print("%d of %d passed" % (sum(R), len(R))); sys.exit(0 if all(R) else 1)
 

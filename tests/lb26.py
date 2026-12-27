@@ -20,7 +20,7 @@ with K.sync_playwright() as p:
     BARS = "['i','i.a','i.d'].map(q=>document.querySelectorAll('#lbf .lbbar '+q).length)"
     t = pg.locator("#lbf .lbs").inner_text(); g = pg.evaluate(BARS)
     a = pg.evaluate("(()=>{var a=document.querySelector('#lbf .lbc a');return [a.textContent,a.href,a.target]})()")
-    rec("L2 Reading: Rules of Flow, about 2½ hours left, 5/27 with chapter 6 marked, 45 points, points chip, Explore opens its cheatbook", "NOW READING" in t.upper() and "Rules of Flow" in t and "About 2½ hours left" in t and "5/27" in t and "\U0001F4A5 45" in t and "Finish" not in t and g == [27, 1, 5] and a == ["Explore Chapters 1 to 5", "https://claude.ai/artifact/VjsjnzfUVwUN2WjDRZqVSa", "_blank"], [t, g, a])
+    rec("L2 Reading: Rules of Flow, about 2½ hours left, 5/27 with the second goal marked, 45 points, points chip, Explore opens its cheatbook", "NOW READING" in t.upper() and "Rules of Flow" in t and "About 2½ hours left" in t and "5/27" in t and "\U0001F4A5 45" in t and "Finish" not in t and g == [6, 1, 1] and a == ["Explore Chapters 1 to 5", "https://claude.ai/artifact/VjsjnzfUVwUN2WjDRZqVSa", "_blank"], [t, g, a])
     P = "(()=>{var p=document.getElementById('lbgp');if(!p)return null;var r=p.getBoundingClientRect();return [p.innerText.replace(/\\n+/g,'|'),r.left>=0&&r.right<=innerWidth&&r.top>=0,r.bottom<=document.querySelector('#lbf .lbg').getBoundingClientRect().top]})()"
     rec("L3 the covers load", pg.evaluate("[...document.querySelectorAll('#lbf img')].every(i=>i.complete&&i.naturalWidth>100)"))
     pg.close(); pg, errs = home(b, day="2026-12-27T15:00:00"); pg.evaluate("window.scrollTo(0,40)"); y0 = pg.evaluate("window.scrollY"); slide(pg, "lib")

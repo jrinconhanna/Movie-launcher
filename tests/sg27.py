@@ -55,7 +55,8 @@ with sync_playwright() as p:
         pg.close(); pg, e4 = watch(q, ids[:2], set()); a = pg.evaluate(WJ); rec(nm + "Watching: not started, none", a and not any(x["g"] for x in a), a); pg.close()
         pg, e5 = K.go(b, q, seed=SEED); pg.evaluate("document.getElementById('rdf').hidden=true"); x = pg.locator(".nowlbl .rdc").bounding_box(); pg.mouse.click(x["x"] + x["width"] / 2, x["y"] + x["height"] / 2); pg.locator("#lbm [data-go=lib]").click(); pg.wait_for_timeout(500)
         l = pg.evaluate("(()=>{const L=[...document.querySelectorAll('#lbf .lbbar i')],w=L.map(e=>e.getBoundingClientRect().width);const a=document.querySelector('#lbf .lbbar i.a');return {n:L.length,w0:w[5],w1:w[7],bg:getComputedStyle(a).backgroundImage,af:getComputedStyle(a,'::after').backgroundImage,sw:document.documentElement.scrollWidth}})()"); pg.screenshot(path="/tmp/sg27_b%s.png" % ("" if q else "_live"))
-        if on: rec(nm + "Library: 27 chapters, the sixth is squares in 10px, the rest about 5", l["n"] == 27 and abs(l["w0"] - 10) < .1 and 4.5 < l["w1"] < 6.2 and l["bg"] == "none" and "50%" in l["af"] and l["sw"] <= 390, l)
+        if q or "var BK27 = true" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read(): rec(nm + "Library: one slot per goal (BK27), the second in squares", l["n"] == 6 and l["bg"] == "none" and "50%" in l["af"] and l["sw"] <= 390, l)
+        elif on: rec(nm + "Library: 27 chapters, the sixth is squares in 10px, the rest about 5", l["n"] == 27 and abs(l["w0"] - 10) < .1 and 4.5 < l["w1"] < 6.2 and l["bg"] == "none" and "50%" in l["af"] and l["sw"] <= 390, l)
         else: rec(nm + "Library unchanged", abs(l["w0"] - l["w1"]) < .1 and "repeating" in l["bg"], l)
         pg.close(); errs += e5
         rec(nm + "no page errors", not (errs + e3 + e4), errs + e3 + e4)
