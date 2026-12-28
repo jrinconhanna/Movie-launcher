@@ -42,7 +42,7 @@ with sync_playwright() as p:
     pg.locator(".p2list .p2r.pllk").first.click(); pg.wait_for_timeout(400)
     t = pg.evaluate("(()=>{var t=document.getElementById('toast');return t&&!t.hidden?t.textContent:''})()")
     rec("P5 [staging] a tap on a locked card says why and plays nothing", "Locked at" in t and not pg.evaluate("!!document.getElementById('plov')"), t)
-    rec("P6 [staging] the lock is saved on this device", pg.evaluate("localStorage.getItem('javier:ptlock')||localStorage.getItem('ptlock')") == "1")
+    rec("P6 [staging] the lock is saved on this device", pg.evaluate("localStorage.getItem('javier:oclock')||localStorage.getItem('oclock')||localStorage.getItem('javier:ptlock')||localStorage.getItem('ptlock')") == "1")
     pg.click("text=Next >> nth=-1"); pg.wait_for_timeout(1200)
     try: pg.click(".p2chips button:has-text('Movies')", timeout=3000); pg.wait_for_timeout(800)
     except Exception: pass

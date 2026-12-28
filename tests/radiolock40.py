@@ -52,7 +52,7 @@ with K.sync_playwright() as p:
     pg.evaluate("localStorage.setItem('firezero', JSON.stringify({day:'2026-12-01',g:0,f:0}));localStorage.setItem('rdlock','0')"); pg.reload(); pg.wait_for_timeout(2500)
     if pg.evaluate("document.querySelector('#rdf').hidden"): pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1500)
     play_rogan(pg); pg.wait_for_timeout(6000); a = pg.evaluate(SRC)
-    rec("R6 [staging] a Chill show playing at −39 pauses once it reaches −40", a[0].endswith("rogan0.mp3") and a[1] and pg.evaluate("localStorage.getItem('rdlock')") == "1", [a, pg.evaluate("localStorage.getItem('rdlock')")])
+    rec("R6 [staging] a Chill show playing at −39 pauses once it reaches −40", a[0].endswith("rogan0.mp3") and a[1] and pg.evaluate("(localStorage.getItem('oclock')||localStorage.getItem('rdlock'))") == "1", [a, pg.evaluate("(localStorage.getItem('oclock')||localStorage.getItem('rdlock'))")])
     rec("R7 [staging] no page errors", not errs, errs); pg.close()
     # 4. live has it too (live 12 Dec 01:3x on Javier's go)
     pg, errs = K.go(b, "", seed={"pts": {"phone": {TD: {"g": 0, "f": 2700}}}}, fresh=True)

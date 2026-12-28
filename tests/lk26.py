@@ -13,8 +13,13 @@ J = """({chip:(document.querySelector('#rdf .rhfire')||{}).textContent,red:docum
 def openr(pg):
     pg.wait_for_timeout(1800)
     if pg.evaluate("!document.querySelector('#rdf')||document.querySelector('#rdf').hidden"): pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1300)
+HTML = open(os.path.join(K.ROOT, "index.html"), encoding="utf-8").read()
+class F:  # 28 Dec: the page as it will be after the go (OC28 on), to rehearse the one shared lock
+    def __init__(s, b): s.b = b
+    def new_page(s, **k):
+        pg = s.b.new_page(**k); pg.route("**/index.html*", lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=HTML.replace("var OC28 = false", "var OC28 = true"))); return pg
 def dev(b, q, seed, **k):  # a new page = a new device (its own storage)
-    pg, e = K.go(b, q, seed=seed, top="rogan", fresh=True, **k); return pg, e
+    pg, e = K.go(F(b) if q else b, q, seed=seed, top="rogan", fresh=True, **k); return pg, e
 def srv(): return K.ST["s"].get("lock")
 with K.sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
