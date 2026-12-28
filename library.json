@@ -1111,7 +1111,7 @@
    "poster": "/4VvaFy9Z5C879akw3XJ31XK4lWO.jpg",
    "progress": null,
    "rt": 93,
-   "status": "unwatched",
+   "status": "watched",
    "title": "Novak Djokovic: The Wolf in Winter",
    "tmdb": 1626188
   },
@@ -1334,23 +1334,14 @@
    "group": "Docs",
    "key": "doc|2- Sports/2- Tennis/Rafa Nadal Academy",
    "kind": "tv",
-   "next_ep": {
-    "e": 1,
-    "name": "Episode 1",
-    "rt": 28,
-    "s": 1,
-    "sn": 4,
-    "still": "/n14mrJM41jlXci9DiewMhlVFxMo.jpg",
-    "sw": 0
-   },
    "order": "002.002",
    "overview": "",
    "poster": "/9sxBf5GzCMSOUmMlSKZSDIcpmVX.jpg",
    "progress": [
-    0,
+    4,
     4
    ],
-   "status": "unwatched",
+   "status": "watched",
    "title": "Rafa Nadal Academy",
    "tmdb": 133843
   },
@@ -28895,5 +28886,5 @@
    "year": 1959
   }
  ],
- "updated": "2026-12-28T11:45Z"
+ "updated": "2026-12-28T22:36Z"
 }
