@@ -6,6 +6,8 @@ import radiofounders_kit as K
 R = []; T0 = time.time()
 def rec(n, ok, d=""): R.append(bool(ok)); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
 LIVE = "var OT24 = true" in open(os.path.join(K.ROOT, "index.html"), encoding="utf-8").read()
+OC = "var OC28 = true" in open(os.path.join(K.ROOT, "index.html"), encoding="utf-8").read()  # 28 Dec: one ⚡ balance; staging has it, live once OC28 is true
+if OC: print("PASS replaced by oc28.py: Radio's box shows only what I heard"); sys.exit(0)
 class B:  # new pages start on 31 Dec
     def __init__(s, b): s.b = b
     def new_page(s, **k): pg = s.b.new_page(**k); pg.clock.install(time=datetime.datetime(2026, 12, 31, 12, 0)); return pg
@@ -19,7 +21,7 @@ with K.sync_playwright() as p:
         pg, errs = K.go(B(b), q, seed=seed(now, last), line0=True); pg.wait_for_timeout(500); x = pg.evaluate(BOX)
         if shot: pg.screenshot(path=shot)
         pg.close(); x["errs"] = errs; return x
-    s = "?staging"
+    s = ""  # 28 Dec: staging has one balance (oc28.py); this checks live until then
     x = box(s, {"g": 180, "tv": 240, "gf": 5220, "f": 7320}, None, "/tmp/ot1.png")
     rec("his numbers: one Tech row, 7 min; Tech-Chill and Chill as before", x["rows"] == ["Tech 7 min", "Tech-Chill 87 min", "Chill 122 min"] and not x["over"], x)
     rec("no last week: 3 yellow then 4 purple out of 60, joined, no white line", [k[0] for k in x["b"]] == [Y, V] and near(x["b"][0][2], 5) and near(x["b"][1][1], 5) and near(x["b"][1][2], 6.7) and x["u"] is None, x)

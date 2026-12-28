@@ -11,6 +11,7 @@ srv = socketserver.TCPServer(("127.0.0.1", 0), Q); P = srv.server_address[1]; th
 R = []; T0 = time.time()
 def rec(n, ok, d=""): R.append(bool(ok)); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
 LIVE = "var BN24 = true" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+OC = "var OC28 = true" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()  # 28 Dec: one balance; the box shows both halves of a Tech bonus
 G = [v for v in json.load(open(ROOT + "/library.json", encoding="utf-8"))["learn"] if v.get("trail") == ["TOC", "GSP Series"] and not v.get("old")]
 G.sort(key=lambda v: v["n"]); ids = [v["id"] for v in G]; N = len(G); TOTAL = 1278 * 60
 fake = [{"Id": "g%d" % i, "Path": "/home/javierrincon/files/Javi/" + v["key"].split("|", 1)[1], "RunTimeTicks": int(TOTAL / N * 1e7)} for i, v in enumerate(G)]
@@ -45,8 +46,8 @@ with sync_playwright() as p:
         ok = play(pg); c = bal(pg); x = pg.evaluate("(" + BOX + ")()")
         rec(nm + ": last GSP video played to the end pays " + ("128 ⚡" if on else "nothing yet"), ok and c == (388 if on else 260), (ok, c))
         if on:
-            rec(nm + ": the box says 260 +128", x["n"] == "260 +128", x)
-            rec(nm + ": blue piece joined to the bar, in proportion", x["k"] == 2 and x["c"] == "rgb(124, 196, 255)" and x["gap"] < .6 and abs(x["share"] - 128 / 388) < .01, x)
+            rec(nm + ": the box says 260 +128", x["n"] == "260 +%d" % (128 * (2 if q or OC else 1)), x)
+            rec(nm + ": blue piece joined to the bar, in proportion", x["k"] == 2 and x["c"] == "rgb(124, 196, 255)" and x["gap"] < .6 and abs(x["share"] - (256 / 516 if q or OC else 128 / 388)) < .01, x)
             rec(nm + ": the minutes didn't change, nothing cut", x["rows"][0] == "130 min" and not x["over"], x); pg.screenshot(path="/tmp/bn24.png")
             pg.evaluate("document.getElementById('ptpop').remove()"); pg.locator("#endpop .epft button").click(); pg.wait_for_timeout(600); rec(nm + ": Undo takes the bonus off again", bal(pg) == 260, bal(pg))
             ok = play(pg); rec(nm + ": finishing it again pays again", ok and bal(pg) == 388, bal(pg))
@@ -59,7 +60,7 @@ with sync_playwright() as p:
     def again(i):
         pg.evaluate("(i)=>{var s=JSON.parse(localStorage.proto2);s.pin={'f:TOC/GSP Series':i};localStorage.proto2=JSON.stringify(s)}", i); pg.reload(); pg.wait_for_timeout(2500); return play(pg)
     oks = [again(i) for i in ids[:-2]]; m = fin(pg); ok = again(ids[-2]); x = pg.evaluate("(" + BOX + ")()")
-    rec("7 of 8 replayed: still no bonus", all(oks) and m == 260, (oks, m)); rec("all 8 replayed: +128 again", ok and fin(pg) == 388 and x["n"] == "260 +%d" % (128 + pg.evaluate(SPD)), (fin(pg), x))
+    rec("7 of 8 replayed: still no bonus", all(oks) and m == 260, (oks, m)); rec("all 8 replayed: +128 again", ok and fin(pg) == 388 and x["n"] == "260 +%d" % (2 * (128 + pg.evaluate(SPD))), (fin(pg), x))
     rec("replay: no page errors", not errs, errs); pg.close()
     b.close()
 print("%d of %d passed in %.0f s" % (sum(R), len(R), time.time() - T0)); sys.exit(0 if all(R) else 1)

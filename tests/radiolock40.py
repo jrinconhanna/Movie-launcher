@@ -38,7 +38,7 @@ with K.sync_playwright() as p:
     pg.evaluate("window.__rl=1"); pg.evaluate("document.documentElement.classList.remove('rl40')")
     pg.evaluate("(()=>{var b=document.querySelector('#rdf .rhslot[data-show=rogan]');b.classList.remove('rllk');})()")
     play_rogan(pg); a = pg.evaluate(SRC); t = pg.evaluate("document.body.innerText")
-    rec("R3 [staging] at 🔥 −45 a Chill show won't play, and says why", ch == "\U0001F525 -45" and (not a[0].endswith("rogan0.mp3") or a[1]) and "Locked at" in t, [ch, a])
+    rec("R3 [staging] at 🔥 −45 a Chill show won't play, and says why", ch == "\u26a1 -45" and (not a[0].endswith("rogan0.mp3") or a[1]) and "Locked at" in t, [ch, a])
     pg.goto(pg.url); pg.wait_for_timeout(2500)
     if pg.evaluate("document.querySelector('#rdf').hidden"): pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1500)
     pg.evaluate("(document.querySelector('#rdf .rhslot[data-show=lenny]')||document.querySelector('#rdf .rhhero[data-show=lenny] .rhcover')).click()"); pg.wait_for_timeout(400)

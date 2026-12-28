@@ -23,8 +23,8 @@ with K.sync_playwright() as p:
         # 1. the iPhone reaches −40: the lock goes to Whatbox
         pg, e = dev(b, q, day(2700)); openr(pg); s = pg.evaluate(J); L = srv()
         rec(nm + "K1 at −45 it locks and the lock is saved on Whatbox", s["red"] and s["grey"] and L and L["on"], [s, L])
-        # 2. 20 min of Business Wars: −25, still locked, on the same device after a restart
-        seed = dict(day(2700, 1200), lock=L); K.ST["s"] = K.RS.merge(K.ST["s"], seed); pg.reload(); openr(pg); s = pg.evaluate(J)
+        # 2. 40 min of Business Wars (half a point since 28 Dec): −25, still locked, on the same device after a restart
+        seed = dict(day(2700, 2400), lock=L); K.ST["s"] = K.RS.merge(K.ST["s"], seed); pg.reload(); openr(pg); s = pg.evaluate(J)
         rec(nm + "K2 back at −25 it stays locked after a restart", s["chip"].endswith("-25") and s["red"] and s["grey"], s)
         # 3. the bug: the app starts with an old copy of the minutes (0) and Whatbox answers late
         pg.evaluate("(()=>{var r=JSON.parse(localStorage.getItem('radiost'));r.pts={};localStorage.setItem('radiost',JSON.stringify(r))})()"); pg.reload(); openr(pg); s = pg.evaluate(J)
@@ -36,7 +36,7 @@ with K.sync_playwright() as p:
         pg, e = dev(b, q, seed); openr(pg); s = pg.evaluate(J)
         rec(nm + "K6 the web opens at −25 and is locked too", s["chip"].endswith("-25") and s["red"] and s["grey"], s)
         # 6. back to 0 there: opens, and Whatbox knows
-        K.ST["s"] = K.RS.merge(K.ST["s"], day(2700, 2760)); pg.reload(); openr(pg); s = pg.evaluate(J); L = srv()
+        K.ST["s"] = K.RS.merge(K.ST["s"], day(2700, 5520)); pg.reload(); openr(pg); s = pg.evaluate(J); L = srv()
         rec(nm + "K7 at 0 or more it opens, on Whatbox too", not s["red"] and not s["grey"] and L["on"] is False, [s, L]); pg.close()
         # 7. never locked: −25 stays open
         pg, e2 = dev(b, q, day(1500)); openr(pg); s = pg.evaluate(J)

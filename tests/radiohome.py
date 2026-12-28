@@ -14,7 +14,7 @@ with K.sync_playwright() as p:
       img:hr&&hr.querySelector('.rhcover img')?hr.querySelector('.rhcover img').getAttribute('src'):'',date:hr?hr.querySelector('h1').previousElementSibling.textContent:'',title:hr?hr.querySelector('h1').textContent:'',sub:hr?hr.querySelector('h1').nextElementSibling.textContent:'',
       cnt:hr.querySelector('.rhcount').textContent,play:hr.querySelector('.rhplay').textContent,video:!!o.querySelector('.rhvideo'),slots:[...o.querySelectorAll('.rfscroll > div[style*=dashed]')].map(x=>x.innerText.split('\\n')[0]),
       bg:getComputedStyle(hr).backgroundColor,bd:getComputedStyle(hr).borderTopColor,rad:getComputedStyle(hr).borderTopLeftRadius,bar1:document.getElementById('rfbar1').classList.contains('show'),bar:document.getElementById('rfbar').hidden}})()""")
-    rec("H1 staging: Radio opens Radio home: NOW LISTENING, a fire chip, the TV button", h["lab"] == "NOW LISTENING" and h["fire"].startswith("\U0001F525") and h["tv"], h)
+    rec("H1 staging: Radio opens Radio home: NOW LISTENING, a fire chip, the TV button", h["lab"] == "NOW LISTENING" and h["fire"].startswith("\u26a1") and h["tv"], h)
     rec("H2 Founders is the hero: real cover, label TECH · FOUNDERS on top, title, date · length below (12 Dec, mockup v1.2), #3a3a3e, light border, 22px", h["img"] == "https://img.test/founders.jpg" and h["date"] == "TECH · FOUNDERS" and h["title"] == "#403 How Jensen Works" and h["sub"] == "20 Oct · 55m" and h["bg"] == "rgb(58, 58, 62)" and h["bd"] == "rgb(207, 207, 207)" and h["rad"] == "22px", h)
     rec("H3 the hero counts Now (0/3) and offers Play · 55m and the video button", h["cnt"] == "0/3" and h["play"] == "Play · 55m" and h["video"], h)
     rec("H4 staging (12 Dec): no dashed slots; below the top card: Tech-Chill (Business Wars, All-In) and Chill (Rogan, Kill Tony) rows, Lenny swipes on top", h["slots"] == [] and pg.evaluate("[...document.querySelectorAll('#rdf .rhslot')].map(b=>b.dataset.show).join()") == "businesswars,allin,rogan,killtony", h["slots"])
@@ -36,7 +36,7 @@ with K.sync_playwright() as p:
     base = pg.evaluate("Math.floor(" + G + "/60)*2")
     pg.reload(); pg.wait_for_timeout(2500); pg.evaluate("document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1800)
     fire = pg.evaluate("document.querySelector('#rdf .rhfire').textContent")
-    rec("H11 the fire chip adds another device: its 10 min Tech (+20) minus 2 min fun (-2) on top of this one's", fire == "\U0001F525 " + str(base + 18), [fire, base])
+    rec("H11 the fire chip adds another device: its 10 min Tech (+20) minus 2 min fun (-2) on top of this one's", fire == "\u26a1 " + str(base + 18), [fire, base])
     pg.evaluate("document.querySelector('#rdf .rhfire').click()"); pg.wait_for_timeout(300)
     wk = pg.evaluate("(()=>{var p=document.getElementById('rhweek');return p?p.innerText:''})()")
     rec("H12 tap the fire chip: This week with Tech, Tech-Chill and Chill minutes (12 Dec)", "This week" in wk and "Tech-Chill" in wk and "Chill" in wk, wk)

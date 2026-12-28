@@ -4,6 +4,7 @@
 import http.server, socketserver, threading, os, json, time, sys
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OC = "var OC28 = true" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()  # 28 Dec: one ⚡ balance; staging has it, live once OC28 is true
 class Q(http.server.SimpleHTTPRequestHandler):
     def __init__(s, *a, **k): super().__init__(*a, directory=ROOT, **k)
     def log_message(s, *a): pass
@@ -53,7 +54,7 @@ with sync_playwright() as p:
                 rec(n + ": card height unchanged", abs(h0[0] - z["h"]) < .6, (h0, z["h"]))
                 rec(n + (": the row's bar keeps its length" if where == "row" else ": the bar is at most 10% shorter"), z["bar"] >= h0[1] * (.995 if where == "row" else .9), (h0[1], z["bar"]))
                 tap(pg, s); o = pg.evaluate(POP); pg.screenshot(path="/tmp/gf25_%s.png" % where)
-                rec(n + ": tap shows +128 above the gift, video not started", o and o["t"] == "+128 \u26a1" + (" for all" if q or SB else "") and o["b"] <= z["g"]["t"] and o["l"] > 0 and o["r"] < 375 and not pg.evaluate("!!document.querySelector('#plov')"), (o, z["g"]))
+                rec(n + ": tap shows +128 above the gift, video not started", o and o["t"] == ("+256 \u26a1" if q or OC else "+128 \u26a1") + (" for all" if q or SB else "") and o["b"] <= z["g"]["t"] and o["l"] > 0 and o["r"] < 375 and not pg.evaluate("!!document.querySelector('#plov')"), (o, z["g"]))
                 go = pg.locator(".nowc .go36").first; go.click(); pg.wait_for_timeout(500)
                 rec(n + ": the next tap only closes it, even on Play", pg.evaluate(POP) is None and not pg.evaluate("!!document.querySelector('#plov')"))
                 go.click(); pg.wait_for_timeout(900); rec(n + ": then Play plays", pg.evaluate("!!document.querySelector('#plov')||!!window.__went"), pg.evaluate("window.__went||null"))  # in the row case the top card is a film the fake Jellyfin lacks, so Play goes to Infuse

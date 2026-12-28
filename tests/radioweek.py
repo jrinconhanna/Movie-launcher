@@ -34,6 +34,6 @@ with K.sync_playwright() as p:
     pg, errs = K.go(b, "?staging", seed={"pts": {"phone": {TD: {"g": 0, "f": 3800}}}}, fresh=True)
     pg.evaluate("localStorage.removeItem('firezero')"); pg.reload(); pg.wait_for_timeout(2500); pg.evaluate("document.querySelector('.nowlbl .rdc') && document.querySelector('#rdf') && document.querySelector('#rdf').hidden && document.querySelector('.nowlbl .rdc').click()"); pg.wait_for_timeout(1800)
     ch = pg.evaluate("document.querySelector('#rdf .rhfire').textContent")
-    rec("W8 [staging] a new device counts the minutes already heard this week (LK26, 26 Dec; was: starts at 0): 63 fun minutes, the chip shows −63", ch == "\U0001F525 -63", ch)
+    rec("W8 [staging] a new device counts the minutes already heard this week (LK26, 26 Dec; was: starts at 0): 63 fun minutes, the chip shows −63", ch == "\u26a1 -63", ch)
     rec("W9 [staging] no page errors", not errs, errs); pg.close()
 print(f"{sum(R)} of {len(R)} passed in {round(time.time()-T0)} s"); sys.exit(0 if all(R) else 1)

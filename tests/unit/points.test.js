@@ -185,3 +185,8 @@ test('LN1 a podcast bonus counts as 🔥 only, not as ⚡', () => {
   assert.equal(L.pkPts(a, p, vs), 14); assert.equal(L.spEnd(a, p, 'a', 82 * 60, '2026-12-29').paid, 25); L.pkEnd(a, p, 'a', vs, false, '2026-12-29'); assert.equal(L.bnWk(a, W, 2), 25);
   vs[0].d = true; assert.equal(L.spEnd(a, p, 'b', 59 * 60, '2026-12-29').paid, 18); L.pkEnd(a, p, 'b', vs, true, '2026-12-29'); assert.equal(L.bnWk(a, W, 2), 57); assert.equal(L.bnWk(a, W), 0);
 });
+test('OC1 bnRad is only the podcast part of the bonuses', () => {
+  const a = {}, W = new Date('2026-12-29T12:00:00'); L.spSet(a, 'radio/lenny', '2026-12-27'); L.spSet(a, 'TOC/X', '2026-12-27');
+  assert.equal(L.spEnd(a, 'radio/lenny', 'a', 3600, '2026-12-29').paid, 18); assert.equal(L.spEnd(a, 'TOC/X', 'v', 3600, '2026-12-29').paid, 18);
+  assert.equal(L.bnRad(a, W), 18); assert.equal(L.bnWk(a, W), 18); assert.equal(L.bnWk(a, W, 2), 36);
+});

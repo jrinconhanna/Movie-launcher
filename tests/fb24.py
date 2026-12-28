@@ -6,6 +6,8 @@ import radiofounders_kit as K
 R = []; T0 = time.time()
 def rec(n, ok, d=""): R.append(bool(ok)); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
 LIVE = "var FB24 = true" in open(os.path.join(K.ROOT, "index.html"), encoding="utf-8").read()
+OC = "var OC28 = true" in open(os.path.join(K.ROOT, "index.html"), encoding="utf-8").read()  # 28 Dec: one ⚡ balance; staging has it, live once OC28 is true
+if OC: print("PASS replaced by oc28.py: Radio's box shows only what I heard"); sys.exit(0)
 class B:
     def __init__(s, b, log, lock): s.b, s.log, s.lock = b, log, lock
     def new_page(s, **k):
@@ -21,7 +23,7 @@ with K.sync_playwright() as p:
         pg, errs = K.go(B(b, log, lock), q, seed={"pts": {"mac": {D: now, **({W: last} if last else {})}}}, line0=True); pg.wait_for_timeout(500); x = pg.evaluate(BOX)
         if shot: pg.evaluate("document.querySelector('#rdf .rhfire').click()"); pg.screenshot(path=shot)
         pg.close(); x["errs"] = errs; return x
-    s = "?staging"; now = {"tv": 3600, "f": 1200}
+    s = ""; now = {"tv": 3600, "f": 1200}
     a = box(s, now, {}); x = box(s, now, GSP, last={"g": 7200}, shot="/tmp/fb.png")
     rec("without a bonus: 60 earned, 40 left, one yellow piece", a["n"] == "60" and a["chip"] == "40" and len(a["c"]) == 1, a)
     rec("with GSP's bonus: 60 +128 and 168 left", x["n"] == "60 +128" and x["chip"] == "168", x)

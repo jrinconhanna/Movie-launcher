@@ -11,6 +11,9 @@ srv = socketserver.TCPServer(("127.0.0.1", 0), Q); P = srv.server_address[1]; th
 R = []; T0 = time.time()
 def rec(n, ok, d=""): R.append(bool(ok)); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
 LIVE = "var SB26 = true" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+OC = "var OC28 = true" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()  # 28 Dec: one ⚡ balance; staging has it, live once OC28 is true
+import re
+def half(g, q): return g and [re.sub(r"\+(\d+)", lambda m: "+%g" % (int(m[1]) / 2), g[0])] + list(g[1:]) if q or OC else g  # one balance: the gift shows both halves of a Tech bonus
 G = [v for v in json.load(open(ROOT + "/library.json", encoding="utf-8"))["learn"] if v.get("trail") == ["TOC", "GSP Series"] and not v.get("old")]
 G.sort(key=lambda v: v["n"]); ids = [v["id"] for v in G]; N = len(G); TOTAL = 1278 * 60
 fake = [{"Id": "g%d" % i, "Path": "/home/javierrincon/files/Javi/" + v["key"].split("|", 1)[1], "RunTimeTicks": int((139 * 60 if i == N - 1 else (TOTAL - 139 * 60) / (N - 1)) * 1e7)} for i, v in enumerate(G)]
@@ -44,7 +47,7 @@ with sync_playwright() as p:
     T = D.date(2027, 1, 12)  # a Tuesday; the page's clock is set to it
     for q, on in (("?staging", True), ("", LIVE)):
         nm = q or "live"; hf = bool(q) or "var RD27 = true" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read(); by, dd = ("20", "8") if hf else ("21", "9")  # RD27 (27 Dec): up to half a day rounds down
-        pg, errs = start(q, ids[:-1], day=str(T)); g = pg.evaluate(GIFT)
+        pg, errs = start(q, ids[:-1], day=str(T)); g = half(pg.evaluate(GIFT), q)
         if not on:
             rec(nm + ": the gift is unchanged", g and g[0] == "+128 \u26a1", g); ok = play(pg); rec(nm + ": only the finish bonus pays", ok and bal(pg) == 388 and CK(pg) is None, bal(pg)); rec(nm + ": no page errors", not errs, errs); pg.close(); continue
         due = T + D.timedelta(days=7)
@@ -52,17 +55,17 @@ with sync_playwright() as p:
         rec(nm + ": the popup is as in the mockup, on the screen and above the gift", g and g[1] and g[2] and g[3:] == ["11px 14px", "24px", "16px"], g)
         pg.evaluate("[...document.querySelectorAll('.nowc .gf25')].find(x=>x.getBoundingClientRect().width).click()"); pg.screenshot(path="/tmp/sb26.png"); pg.evaluate("document.querySelector('.nowc .gf25').click()")
         ok = play(pg); rec(nm + ": finished on time: +42 and +128", ok and bal(pg) == 260 + 42 + 128, bal(pg)); rec(nm + ": Radio counts it like the finish bonus", pg.evaluate("window.__pt.fire()") == 170, pg.evaluate("window.__pt.fire()"))
-        pg.locator("#endpop .epft button").click(); pg.wait_for_timeout(600); rec(nm + ": Undo takes both off, same date again", bal(pg) == 260 and CK(pg) == 20270112 and (pg.evaluate(GIFT) or [0])[0] == g[0], (bal(pg), CK(pg), pg.evaluate(GIFT)))
+        pg.locator("#endpop .epft button").click(); pg.wait_for_timeout(600); rec(nm + ": Undo takes both off, same date again", bal(pg) == 260 and CK(pg) == 20270112 and (half(pg.evaluate(GIFT), q) or [0])[0] == g[0], (bal(pg), CK(pg), pg.evaluate(GIFT)))
         ok = play(pg); pg.reload(); pg.wait_for_timeout(3000); rec(nm + ": finished again: once, and still there after a reload", ok and bal(pg) == 430, bal(pg)); rec(nm + ": no page errors", not errs, errs); pg.close()
-        pg, errs = start(q, ids[:-1], log=clock(20270105), day=str(T)); g = pg.evaluate(GIFT); rec(nm + ": on the last day it still says by today", g and g[0].startswith("+42 \u26a1 by 12 Jan"), g); ok = play(pg); rec(nm + ": and still pays", ok and bal(pg) == 430, bal(pg)); pg.close()
-        pg, errs = start(q, ids[:-1], log=clock(20270104), day=str(T)); g = pg.evaluate(GIFT); rec(nm + ": date passed: only +128 for all", g and g[0] == "+128 \u26a1 for all", g); ok = play(pg); rec(nm + ": late pays only the finish bonus", ok and bal(pg) == 388, bal(pg)); pg.close()
-        pg, errs = start(q, [], day=str(T)); g = pg.evaluate(GIFT); rec(nm + ": new playlist: the days, no clock yet", g and g[0] == "+49 \u26a1 in %s days\n+128 \u26a1 for all" % dd and CK(pg) is None, (g, CK(pg)))
-        play(pg, False); g = pg.evaluate(GIFT); rec(nm + ": the first play starts the clock", CK(pg) == 20270112 and g and g[0].startswith("+49 \u26a1 by %s Jan" % by), (g, CK(pg)))
+        pg, errs = start(q, ids[:-1], log=clock(20270105), day=str(T)); g = half(pg.evaluate(GIFT), q); rec(nm + ": on the last day it still says by today", g and g[0].startswith("+42 \u26a1 by 12 Jan"), g); ok = play(pg); rec(nm + ": and still pays", ok and bal(pg) == 430, bal(pg)); pg.close()
+        pg, errs = start(q, ids[:-1], log=clock(20270104), day=str(T)); g = half(pg.evaluate(GIFT), q); rec(nm + ": date passed: only +128 for all", g and g[0] == "+128 \u26a1 for all", g); ok = play(pg); rec(nm + ": late pays only the finish bonus", ok and bal(pg) == 388, bal(pg)); pg.close()
+        pg, errs = start(q, [], day=str(T)); g = half(pg.evaluate(GIFT), q); rec(nm + ": new playlist: the days, no clock yet", g and g[0] == "+49 \u26a1 in %s days\n+128 \u26a1 for all" % dd and CK(pg) is None, (g, CK(pg)))
+        play(pg, False); g = half(pg.evaluate(GIFT), q); rec(nm + ": the first play starts the clock", CK(pg) == 20270112 and g and g[0].startswith("+49 \u26a1 by %s Jan" % by), (g, CK(pg)))
         ok = play(pg); g = pg.evaluate("()=>{const x=document.querySelector('#endpop .epft button:last-child');return 1}"); rec(nm + ": video 1 of 8 on time pays +49 alone", ok and bal(pg) == 309, bal(pg)); rec(nm + ": new playlist: no page errors", not errs, errs); pg.close()
         LP = {"lists": L["lists"], "pin": {"f:TOC/GSP Series": ids[-1]}}
         pg, errs = start(q, ids, log=clock(20261101), lists=LP, day=str(T)); ok = play(pg); rec(nm + ": a finished playlist played again: the replay pays +42", ok and bal(pg) == 302, bal(pg))
         pg.evaluate("(i)=>{var s=JSON.parse(localStorage.proto2);s.pin={'f:TOC/GSP Series':i};localStorage.proto2=JSON.stringify(s)}", ids[-1]); pg.reload(); pg.wait_for_timeout(2500); ok = play(pg); rec(nm + ": and once more, the same day", ok and bal(pg) == 344, bal(pg)); rec(nm + ": replay: no page errors", not errs, errs); pg.close()
-        pg, errs = start(q, ids[:-1], log=clock(20261210), day="2026-12-28"); g = pg.evaluate(GIFT); rec(nm + ": a clock from before the go live counts from 27 Dec", g and g[0].startswith("+42 \u26a1 by 3 Jan"), g); pg.close()
+        pg, errs = start(q, ids[:-1], log=clock(20261210), day="2026-12-28"); g = half(pg.evaluate(GIFT), q); rec(nm + ": a clock from before the go live counts from 27 Dec", g and g[0].startswith("+42 \u26a1 by 3 Jan"), g); pg.close()
         SJ = {"lists": dict(L["lists"], Tech=[], Playlists=["f:Steve Jobs/1996-1999 (Apple Comeback)"])}
         pg, errs = start(q, [], lists=SJ, day=str(T)); rec(nm + ": Steve Jobs has no clock", "sp:" not in pg.evaluate("localStorage.ptlog")); rec(nm + ": Steve Jobs: no page errors", not errs, errs); pg.close()
     b.close()
