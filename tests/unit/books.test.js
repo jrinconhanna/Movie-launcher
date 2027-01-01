@@ -22,3 +22,8 @@ test('BK5 a book with its own goals follows them: pages, points, time left (Mast
   assert.equal(seen[0][3], 'About 2\u00bd hours left'); assert.deepEqual([v.done, v.got, v.line], [11, 225, 'Read']);
   assert.deepEqual(L.bkGoals({ ch: 27 }).map(g => [g.to, g.pg]), [[5, 5], [10, 5], [15, 5], [20, 5], [25, 5], [27, 2]]);
 });
+test('BK6 a goal with its own pay and fast: one chapter each, in time 3 times the late points (1 Jan 21:14)', () => {
+  const M = { ch: 2, done: 0, pts: 1, fast: 1, days: 2, goals: [{ to: 1, pg: 15, min: 15, pay: 8, fast: 15 }, { to: 2, pg: 21, min: 20, pay: 10, fast: 20 }] };
+  const v = L.bkView(M), late = L.bkDone(v, false, '2027-01-03', 1), fast = L.bkDone(v, true, '2027-01-02', 1), n = L.bkView(M, fast);
+  assert.deepEqual([v.what, v.pts, v.fast, late.got, fast.got, n.what, n.pts, n.fast, v.days], ['chapter 1', 8, 15, 8, 23, 'chapter 2', 10, 20, 2]);
+});
