@@ -14,3 +14,11 @@ test('BK4 books merge, newest save wins, none stays none', () => {
   const a = { books: { x: { done: 10, at: 5 } } }, b = { books: { x: { done: 5, at: 9 }, y: { done: 1, at: 1 } } };
   assert.deepEqual(L.rdMerge(a, b).books, b.books); assert.deepEqual(L.rdMerge(b, a).books, b.books); assert.deepEqual(L.rdMerge({}, a).books, a.books); assert.equal('books' in L.rdMerge({}, {}), false);
 });
+test('BK5 a book with its own goals follows them: pages, points, time left (Mastering Flow, 1 Jan)', () => {
+  const M = { ch: 11, done: 0, pts: 1, fast: 1, goals: [{ to: 2, pg: 36, min: 25 }, { to: 4, pg: 39, min: 26 }, { to: 6, pg: 35, min: 24 }, { to: 8, pg: 44, min: 33 }, { to: 9, pg: 23, min: 17 }, { to: 11, pg: 34, min: 24 }] };
+  let v = L.bkView(M), s = null; const seen = [];
+  while (!v.end) { seen.push([v.what, v.pts, v.fast, v.line]); s = L.bkDone(v, true, '2027-01-02', 1); v = L.bkView(M, s); }
+  assert.deepEqual(seen.map(x => x.slice(0, 3)), [['chapters 1 and 2', 25, 13], ['chapters 3 and 4', 26, 13], ['chapters 5 and 6', 24, 12], ['chapters 7 and 8', 33, 17], ['chapter 9', 17, 9], ['chapters 10 and 11', 24, 12]]);
+  assert.equal(seen[0][3], 'About 2\u00bd hours left'); assert.deepEqual([v.done, v.got, v.line], [11, 225, 'Read']);
+  assert.deepEqual(L.bkGoals({ ch: 27 }).map(g => [g.to, g.pg]), [[5, 5], [10, 5], [15, 5], [20, 5], [25, 5], [27, 2]]);
+});
