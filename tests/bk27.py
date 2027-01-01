@@ -3,6 +3,7 @@
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import radiofounders_kit as K
+K.OLDBOOK = True  # Rules of Flow in Reading, see the kit
 R = []; T0 = time.time()
 def rec(n, ok, d=""): R.append(bool(ok)); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
 LIVE = "var BK27 = true" in open(os.path.join(K.ROOT, "index.html"), encoding="utf-8").read(); Z = "\U0001F4A5"

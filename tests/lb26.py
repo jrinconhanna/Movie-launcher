@@ -4,6 +4,7 @@
 import os, sys, time, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import radiofounders_kit as K
+K.OLDBOOK = True  # Rules of Flow in Reading, see the kit
 R = []; T0 = time.time()
 def rec(n, ok, d=""): R.append(ok); print(("PASS " if ok else "FAIL ") + n + ("" if ok else "  " + str(d)))
 OPEN = "(id=>{var o=document.getElementById(id);return !!o&&!o.hidden})"

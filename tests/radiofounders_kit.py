@@ -6,6 +6,11 @@ sys.path.insert(0, os.path.join(ROOT, 'radio')); import state as RS
 class Q(http.server.SimpleHTTPRequestHandler):
     def __init__(s, *a, **k): super().__init__(*a, directory=ROOT, **k)
     def log_message(s, *a): pass
+    def do_GET(s):  # 1 Jan 2027: OLDBOOK serves the page with Rules of Flow (5/27) still in Reading, for the checks of the tick, points and bar written on it; mf01 checks the real books
+        if not (OLDBOOK and s.path.split("?")[0] == "/index.html"): return super().do_GET()
+        t = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read(); a = "function mfOn() { return STAGE || MF01; }"; assert t.count(a) == 1
+        t = t.replace(a, "function mfOn() { return false; }").encode(); s.send_response(200); s.send_header("Content-Type", "text/html; charset=utf-8"); s.send_header("Content-Length", str(len(t))); s.end_headers(); s.wfile.write(t)
+OLDBOOK = False
 srv = socketserver.TCPServer(("127.0.0.1", 0), Q); P = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 STAR = [("497d58c6-ad43-11f0-864d-bff3f4ddb337", "#403 How Jensen Works", "2025-10-20", 3300), ("aef7de2c-81d5-11f0-8fa2-a3b724b9d80b", "#399 How Elon Works", "2025-08-25", 5580),

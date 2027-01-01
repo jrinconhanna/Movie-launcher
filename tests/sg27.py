@@ -2,6 +2,7 @@
 # SG27 (staging 27 Dec, Javier 00:37, mockup Started slot v5 option 3, Tiny fitted): the slot of what I've started is little squares, 2px on 2px off, nothing grey behind,
 # on Watching, Radio's cards and Library, never under 10px wide; played stays full, not started stays grey. Live follows the SG27 flag.
 import radiofounders_kit as K
+K.OLDBOOK = True  # Rules of Flow in Reading, see the kit
 import http.server, socketserver, threading, os, json, time, sys
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
