@@ -1,7 +1,9 @@
 {
+ "at": 1798886400000,
  "orderAt": 1798844563238,
  "books": [
   {
+   "id": "be078048",
    "title": "Goldratt’s Rules of Flow",
    "author": "Efrat Goldratt-Ashlag",
    "cover": "covers/books/rules-of-flow.jpg",
@@ -11,6 +13,7 @@
    "doc": "https://claude.ai/artifact/VjsjnzfUVwUN2WjDRZqVSa"
   },
   {
+   "id": "b3ab0204",
    "title": "Critical Chain",
    "author": "Eliyahu M. Goldratt",
    "cover": "covers/books/critical-chain.jpg",
@@ -19,6 +22,7 @@
    "days": 100
   },
   {
+   "id": "b10e0c84",
    "title": "The Goal",
    "author": "Eliyahu M. Goldratt, Jeff Cox",
    "cover": "covers/books/the-goal.jpg",
@@ -27,6 +31,7 @@
    "days": 125
   },
   {
+   "id": "ba83983f",
    "title": "Mastering Flow",
    "author": "Rami Goldratt, Ajai Kapoor",
    "cover": "covers/books/mastering-flow.jpg",
@@ -35,17 +40,317 @@
    "doc": "https://claude.ai/artifact/F4AGyJWuAc5Vw6LSnbnU6z"
   },
   {
+   "id": "b6a12ec8",
    "title": "WA: Project Management by Harmony",
    "author": "Yuji Kishira",
    "cover": "covers/books/project-harmony.jpg",
    "status": "Up Next"
   },
   {
+   "id": "bc819474",
    "title": "Critical Chain Project Management",
    "author": "Lawrence P. Leach",
    "cover": "covers/books/critical-chain-pm.jpg",
    "status": "Up Next",
    "doc": "https://claude.ai/artifact/ADWFg7JMX6FcNcSsxSf8fG"
+  },
+  {
+   "id": "bec7a9a7",
+   "title": "Difficult Conversations",
+   "author": "Stone, Patton, Heen",
+   "cover": "covers/books/bec7a9a7.jpg",
+   "doc": "https://claude.ai/artifact/VCoKk8neLfwTLmmyb23kf3"
+  },
+  {
+   "id": "bb61b030",
+   "title": "Crucial Conversations",
+   "author": "Patterson, Grenny, McMillan, Switzler",
+   "cover": "covers/books/bb61b030.jpg",
+   "doc": "https://claude.ai/artifact/D3c5MT5nFdsFoG2QCsTC55"
+  },
+  {
+   "id": "b8ea2839",
+   "title": "Nonviolent Communication",
+   "author": "Marshall B. Rosenberg",
+   "cover": "covers/books/b8ea2839.jpg",
+   "doc": "https://claude.ai/artifact/4QFa5xCUBj3ygGVP1m79h6"
+  },
+  {
+   "id": "bf8752f3",
+   "title": "Just Listen",
+   "author": "Mark Goulston",
+   "cover": "covers/books/bf8752f3.jpg",
+   "doc": "https://claude.ai/artifact/E9E4XRqW9hyGDjBRRGRZjf"
+  },
+  {
+   "id": "b9bd630a",
+   "title": "Changing the Conversation",
+   "author": "Dana Caspersen",
+   "cover": "covers/books/b9bd630a.jpg"
+  },
+  {
+   "id": "b60fa1ac",
+   "title": "Verbal Judo",
+   "author": "George J. Thompson",
+   "cover": "covers/books/b60fa1ac.jpg",
+   "doc": "https://claude.ai/artifact/GJPVy5DRw21ywMvx29ui45"
+  },
+  {
+   "id": "b7cf9c9c",
+   "title": "The Assertiveness Workbook",
+   "author": "Randy Paterson",
+   "cover": "covers/books/b7cf9c9c.jpg"
+  },
+  {
+   "id": "bba1a4a6",
+   "title": "Giving Effective Feedback",
+   "author": "Harvard Business Review",
+   "cover": "covers/books/bba1a4a6.jpg"
+  },
+  {
+   "id": "bb3d86e3",
+   "title": "Getting to Yes",
+   "author": "Fisher, Ury, Patton",
+   "cover": "covers/books/bb3d86e3.jpg",
+   "doc": "https://claude.ai/artifact/RWVJMyfwS4XKpo6amJHjh3"
+  },
+  {
+   "id": "b7c8d1d3",
+   "title": "Getting Past No",
+   "author": "William Ury",
+   "cover": "covers/books/b7c8d1d3.jpg",
+   "doc": "https://claude.ai/artifact/JnqCLi9rebr9o9t1niNiXR"
+  },
+  {
+   "id": "bf34d80f",
+   "title": "Never Split the Difference",
+   "author": "Chris Voss",
+   "cover": "covers/books/bf34d80f.jpg",
+   "doc": "https://claude.ai/artifact/ENTZPLp6PqxPQFDBAbCWpj"
+  },
+  {
+   "id": "bc3b401c",
+   "title": "Getting More",
+   "author": "Stuart Diamond",
+   "cover": "covers/books/bc3b401c.jpg"
+  },
+  {
+   "id": "b7f5ca36",
+   "title": "You Can Negotiate Anything",
+   "author": "Herb Cohen",
+   "cover": "covers/books/b7f5ca36.jpg"
+  },
+  {
+   "id": "b03ecfa6",
+   "title": "Influence",
+   "author": "Robert B. Cialdini",
+   "cover": "covers/books/b03ecfa6.jpg",
+   "doc": "https://claude.ai/artifact/6jnFC4jNCM1N7qxHTBYGA4"
+  },
+  {
+   "id": "b893dd5d",
+   "title": "How to Win Friends and Influence People",
+   "author": "Dale Carnegie",
+   "cover": "covers/books/b893dd5d.jpg",
+   "doc": "https://claude.ai/artifact/5EGKXWBPnjXBrHHMKz7ZMq"
+  },
+  {
+   "id": "bc3f207e",
+   "title": "Thank You for Arguing",
+   "author": "Jay Heinrichs",
+   "cover": "covers/books/bc3f207e.jpg"
+  },
+  {
+   "id": "bc50f5f6",
+   "title": "Persuasion",
+   "author": "James Borg",
+   "cover": "covers/books/bc50f5f6.jpg"
+  },
+  {
+   "id": "b14edcc7",
+   "title": "Persuade in a Minute",
+   "author": "Tony Wrighton",
+   "cover": "covers/books/b14edcc7.jpg"
+  },
+  {
+   "id": "bf6c2969",
+   "title": "Changing Minds",
+   "author": "Howard Gardner",
+   "cover": "covers/books/bf6c2969.jpg"
+  },
+  {
+   "id": "bb8907e0",
+   "title": "To Sell Is Human",
+   "author": "Daniel H. Pink",
+   "cover": "covers/books/bb8907e0.jpg"
+  },
+  {
+   "id": "be2a8785",
+   "title": "How to Get People to Do Things",
+   "author": "Robert Conklin",
+   "cover": "covers/books/be2a8785.jpg"
+  },
+  {
+   "id": "b5f13ef2",
+   "title": "Love Is the Killer App",
+   "author": "Tim Sanders",
+   "cover": "covers/books/b5f13ef2.jpg"
+  },
+  {
+   "id": "b0424b50",
+   "title": "Acting Techniques for Everyday Life",
+   "author": "Jane Marla Robbins",
+   "cover": "covers/books/b0424b50.jpg"
+  },
+  {
+   "id": "b64fa974",
+   "title": "Get Them on Your Side",
+   "author": "Samuel B. Bacharach",
+   "cover": "covers/books/b64fa974.jpg"
+  },
+  {
+   "id": "b5aa9c11",
+   "title": "SPIN Selling",
+   "author": "Neil Rackham",
+   "cover": "covers/books/b5aa9c11.jpg"
+  },
+  {
+   "id": "be48b8ec",
+   "title": "Sell It Like Serhant",
+   "author": "Ryan Serhant",
+   "cover": "covers/books/be48b8ec.jpg"
+  },
+  {
+   "id": "b921449a",
+   "title": "The 5 Levels of Leadership",
+   "author": "John C. Maxwell",
+   "cover": "covers/books/b921449a.jpg"
+  },
+  {
+   "id": "b248d433",
+   "title": "Quiet Leadership",
+   "author": "David Rock",
+   "cover": "covers/books/b248d433.jpg"
+  },
+  {
+   "id": "b993db5e",
+   "title": "The Servant Leader",
+   "author": "James A. Autry",
+   "cover": "covers/books/b993db5e.jpg"
+  },
+  {
+   "id": "b00f1c36",
+   "title": "The New One Minute Manager",
+   "author": "Blanchard, Johnson",
+   "cover": "covers/books/b00f1c36.jpg"
+  },
+  {
+   "id": "b66e60b2",
+   "title": "Managing by Values",
+   "author": "Blanchard, O'Connor",
+   "cover": "covers/books/b66e60b2.jpg"
+  },
+  {
+   "id": "ba02bb45",
+   "title": "Drive",
+   "author": "Daniel H. Pink",
+   "cover": "covers/books/ba02bb45.jpg"
+  },
+  {
+   "id": "b417e25d",
+   "title": "Emotional Intelligence",
+   "author": "Daniel Goleman",
+   "cover": "covers/books/b417e25d.jpg"
+  },
+  {
+   "id": "b706582c",
+   "title": "1001 Formas de Recompensar a los Empleados",
+   "author": "Bob Nelson",
+   "cover": "covers/books/b706582c.jpg"
+  },
+  {
+   "id": "b95eb1b2",
+   "title": "The 48 Laws of Power",
+   "author": "Robert Greene",
+   "cover": "covers/books/b95eb1b2.jpg"
+  },
+  {
+   "id": "bc3fa1dc",
+   "title": "Power: Why Some People Have It",
+   "author": "Jeffrey Pfeffer",
+   "cover": "covers/books/bc3fa1dc.jpg"
+  },
+  {
+   "id": "b6c06406",
+   "title": "Machiavelli: Philosopher of Power",
+   "author": "Ross King",
+   "cover": "covers/books/b6c06406.jpg"
+  },
+  {
+   "id": "bf526f40",
+   "title": "It’s Not Luck",
+   "author": "Eliyahu M. Goldratt",
+   "cover": "covers/books/bf526f40.jpg"
+  },
+  {
+   "id": "b2186fe9",
+   "title": "The Choice",
+   "author": "Eliyahu M. Goldratt, Efrat Goldratt-Ashlag",
+   "cover": "covers/books/b2186fe9.jpg"
+  },
+  {
+   "id": "bbaec59c",
+   "title": "Isn’t It Obvious?",
+   "author": "Eliyahu M. Goldratt, Ilan Eshkoli, Joe Brownleer",
+   "cover": "covers/books/bbaec59c.jpg"
+  },
+  {
+   "id": "b34e54e8",
+   "title": "Necessary but Not Sufficient",
+   "author": "Eliyahu M. Goldratt, Eli Schragenheim, Carol A. Ptak",
+   "cover": "covers/books/b34e54e8.jpg"
+  },
+  {
+   "id": "b5fa6b8e",
+   "title": "Projects in Less Time",
+   "author": "Mark J. Woeppel",
+   "cover": "covers/books/b5fa6b8e.jpg"
+  },
+  {
+   "id": "bd80a548",
+   "title": "Velocity",
+   "author": "Dee Jacob, Suzan Bergland, Jeff Cox",
+   "cover": "covers/books/bd80a548.jpg"
+  },
+  {
+   "id": "b0048f5e",
+   "title": "Production the TOC Way",
+   "author": "Eliyahu M. Goldratt",
+   "cover": "covers/books/b0048f5e.jpg"
+  },
+  {
+   "id": "b500c2aa",
+   "title": "Senior Managers’ and Project Managers’ Guide to Critical Chain",
+   "author": "Association of Project Managers",
+   "cover": "covers/books/b500c2aa.jpg"
+  },
+  {
+   "id": "b1626ebe",
+   "title": "Lean Six Sigma For Dummies",
+   "author": "Martin Brenig-Jones, Jo Dowdall",
+   "cover": "covers/books/b1626ebe.jpg"
+  },
+  {
+   "id": "b1e889e2",
+   "title": "My Life and Work",
+   "author": "Henry Ford, Samuel Crowther",
+   "cover": "covers/books/b1e889e2.jpg"
+  },
+  {
+   "id": "b293c4fc",
+   "title": "The Elon Musk Blog Series: Wait But Why",
+   "author": "Tim Urban",
+   "cover": "covers/books/b293c4fc.jpg"
   }
  ]
 }
