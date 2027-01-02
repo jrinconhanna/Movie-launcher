@@ -49,6 +49,7 @@ def state_route(r):
     if q.headers.get("x-emby-token") != "tok-J": return r.fulfill(status=401, body="{}")
     if q.method == "PUT": ST["puts"].append(json.loads(q.post_data)); ST["s"] = RS.merge(ST["s"], json.loads(q.post_data))
     r.fulfill(status=200, content_type="application/json", body=json.dumps(ST["s"]))
+BOOKS = None
 def go(b, q="?staging", seed=None, fresh=False, top=None, empty=False, line0=False):
     if seed is not None: ST["s"] = RS.merge(RS.empty(), seed)
     else: ST["s"] = RS.empty()
@@ -57,6 +58,7 @@ def go(b, q="?staging", seed=None, fresh=False, top=None, empty=False, line0=Fal
     pg = b.new_page(viewport={"width": 390, "height": 844}, has_touch=True); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/api.trakt.tv/**", lambda r: r.abort()); pg.route("**/jellyfin.test/**", lambda r: r.abort())
     pg.route("**/radio.comfypigeon.box.ca/state", state_route)
+    if BOOKS != "file": pg.route("**/data/books.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(BOOKS)) if BOOKS else r.fulfill(status=404, body=""))  # 2 Jan: the list from his Library page changes with it, so tests use the one in the code unless they say "file"
     pg.route("**/radio.comfypigeon.box.ca/founders.json", lambda r: r.fulfill(status=200, content_type="application/json", body=LIST))
     pg.route("**/radio.comfypigeon.box.ca/shows/*", shows_route)
     pg.route("**/www.youtube.com/iframe_api*", lambda r: r.fulfill(status=200, content_type="text/javascript", body=YTAPI))

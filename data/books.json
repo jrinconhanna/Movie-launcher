@@ -1,0 +1,51 @@
+{
+ "orderAt": 1798844563238,
+ "books": [
+  {
+   "title": "Goldratt’s Rules of Flow",
+   "author": "Efrat Goldratt-Ashlag",
+   "cover": "covers/books/rules-of-flow.jpg",
+   "status": "Read",
+   "start": "2026-12-26",
+   "days": 7,
+   "doc": "https://claude.ai/artifact/VjsjnzfUVwUN2WjDRZqVSa"
+  },
+  {
+   "title": "Critical Chain",
+   "author": "Eliyahu M. Goldratt",
+   "cover": "covers/books/critical-chain.jpg",
+   "status": "Read",
+   "start": "2026-03-03",
+   "days": 100
+  },
+  {
+   "title": "The Goal",
+   "author": "Eliyahu M. Goldratt, Jeff Cox",
+   "cover": "covers/books/the-goal.jpg",
+   "status": "Read",
+   "start": "2025-02-01",
+   "days": 125
+  },
+  {
+   "title": "Mastering Flow",
+   "author": "Rami Goldratt, Ajai Kapoor",
+   "cover": "covers/books/mastering-flow.jpg",
+   "status": "Reading",
+   "start": "2027-01-01",
+   "doc": "https://claude.ai/artifact/F4AGyJWuAc5Vw6LSnbnU6z"
+  },
+  {
+   "title": "WA: Project Management by Harmony",
+   "author": "Yuji Kishira",
+   "cover": "covers/books/project-harmony.jpg",
+   "status": "Up Next"
+  },
+  {
+   "title": "Critical Chain Project Management",
+   "author": "Lawrence P. Leach",
+   "cover": "covers/books/critical-chain-pm.jpg",
+   "status": "Up Next",
+   "doc": "https://claude.ai/artifact/ADWFg7JMX6FcNcSsxSf8fG"
+  }
+ ]
+}
